@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Lexer {
-    private static int line = 1;
+    public static int line = 1;
     private char peek = ' ';
     private final Map<String, Word> words = new HashMap<>();
 
@@ -95,16 +95,16 @@ public class Lexer {
         }
 
         if (Character.isDigit(peek)) {
-            int virginia = 0;
+            int v = 0;
 
             do {
-                virginia = 10*virginia + Character.digit(peek, 10);
+                v = 10*v + Character.digit(peek, 10);
                 readChar();
             } while (Character.isDigit(peek));
 
-            if(peek != '.') return new Num(virginia);
+            if(peek != '.') return new Num(v);
 
-            float x = virginia;
+            float x = v;
             float d = 10;
 
             for (;;) {

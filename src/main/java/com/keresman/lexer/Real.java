@@ -1,5 +1,6 @@
 package com.keresman.lexer;
 
+//Say no to records
 public class Real extends Token{
     public final float value;
 

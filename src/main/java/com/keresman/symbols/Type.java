@@ -2,6 +2,7 @@ package com.keresman.symbols;
 
 import com.keresman.lexer.Tag;
 import com.keresman.lexer.Word;
+import java.util.Optional;
 
 public class Type extends Word {
     public static final Type
@@ -15,5 +16,22 @@ public class Type extends Word {
     public Type(int tag, String lexeme, int width) {
         super(tag, lexeme);
         this.width = width;
+    }
+
+    public static boolean isNumeric(Type type) {
+        return type == Type.CHAR || 
+               type == Type.FLOAT || 
+               type == Type.INT;
+                
+    }
+
+    public static Optional<Type> max(Type t1, Type t2) {
+        if (!isNumeric(t1) || !isNumeric(t2)) {
+            return Optional.empty();
+        } else if (t1 == Type.FLOAT || t2 == Type.FLOAT) {
+            return Optional.of(Type.FLOAT);
+        } else if (t1 == Type.INT || t2 == Type.INT) {
+            return Optional.of(Type.INT);
+        } else return Optional.of(Type.CHAR);
     }
 }
