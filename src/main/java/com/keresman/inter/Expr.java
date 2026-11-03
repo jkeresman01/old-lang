@@ -32,7 +32,7 @@ public class Expr extends Node {
         } else if( t != 0 ) {
             emit("if " + test + " goto L" + t);
         } else if( f != 0 ) {
-            emit("ifflase " + test + " goto L" + f);
+            emit("iffalse " + test + " goto L" + f);
         } else ; // Nothing since both t and f falltrough
     }
 
