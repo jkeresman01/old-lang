@@ -31,6 +31,7 @@ public class Lexer {
         reserve(Type.BOOL);
     }
 
+    //read char is used to read next input character into variable peek
     private void readChar() throws IOException {
         peek = (char)System.in.read();
     }
@@ -121,7 +122,7 @@ public class Lexer {
         }
 
         if (Character.isLetter(peek)) {
-            var sb = new StringBuffer();
+            var sb = new StringBuilder();
 
             do {
                 sb.append(peek);
@@ -129,7 +130,7 @@ public class Lexer {
             } while (Character.isLetterOrDigit(peek));
 
             String lexeme = sb.toString();
-            Word word = (Word)words.get(lexeme);
+            Word word = words.get(lexeme);
 
             if( word != null )  {
                 return word;
@@ -145,4 +146,4 @@ public class Lexer {
 
         return new Token(peek);
     }
-}
+    }

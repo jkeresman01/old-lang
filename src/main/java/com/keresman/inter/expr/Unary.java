@@ -1,14 +1,15 @@
-package com.keresman.inter;
+package com.keresman.inter.expr;
 
 import java.util.Optional;
 import com.keresman.lexer.Token;
 import com.keresman.symbols.Type;
 
+//One operand counterpart to Arith
 public class Unary extends Expr {
 
     public Expr expr;
 
-    Unary(Token token, Expr expr) {
+    public Unary(Token token, Expr expr) {
         super(token, null);
         this.expr = expr;
 

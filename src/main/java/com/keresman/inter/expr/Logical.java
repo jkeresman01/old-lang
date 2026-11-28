@@ -1,10 +1,12 @@
-package com.keresman.inter;
+package com.keresman.inter.expr;
 
 import java.util.Optional;
 
 import com.keresman.lexer.Token;
 import com.keresman.symbols.Type;
 
+//Provides some common functionally for logical OR|AND|NOT
+// expr1 and expr2 are operands of the logical operator
 public class Logical extends Expr {
 
     public Expr expr1;

@@ -1,13 +1,13 @@
 package com.keresman.inter;
 
-import com.keresman.lexer.*;
+import com.keresman.lexer.Lexer;
 
 public class Node {
 
     private int lexline = Lexer.line;
     static int labels = 0;
 
-    void error(String error) {
+    public void error(String error) {
         throw new RuntimeException("Error near line %d: %s".formatted(lexline, error));
     }
 

@@ -1,5 +1,6 @@
-package com.keresman.inter;
+package com.keresman.inter.expr;
 
+import com.keresman.inter.Node;
 import com.keresman.lexer.Token;
 import com.keresman.symbols.Type;
 
@@ -33,7 +34,7 @@ public class Expr extends Node {
             emit("if " + test + " goto L" + t);
         } else if( f != 0 ) {
             emit("iffalse " + test + " goto L" + f);
-        } else ; // Nothing since both t and f falltrough
+        } else ; // Nothing since both t and f fallthrough
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.keresman.lexer;
 
+//Class word manages lexemes for reserved words, identifiers and composite tokens like <Tag.AND, "&&">
 public class Word extends Token{
     public static final Word AND = new Word(Tag.AND, "&&");
     public static final Word OR = new Word(Tag.OR, "||");

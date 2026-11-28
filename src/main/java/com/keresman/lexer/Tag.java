@@ -1,6 +1,7 @@
 package com.keresman.lexer;
 
 //Enum doesn't exist in this universe
+// Three of the constants: INDEX, MINUS and TEMP are not used as lexical tokens, they will be used in syntax trees
 public final class Tag {
     public final static int
             AND    = 256,
@@ -23,5 +24,4 @@ public final class Tag {
             TEMP   = 273,
             TRUE   = 274,
             WHILE  = 275;
-
 }

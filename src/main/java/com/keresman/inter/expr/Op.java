@@ -1,4 +1,4 @@
-package com.keresman.inter;
+package com.keresman.inter.expr;
 
 import com.keresman.symbols.Type;
 import com.keresman.lexer.Token;

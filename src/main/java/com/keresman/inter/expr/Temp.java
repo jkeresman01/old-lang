@@ -1,4 +1,4 @@
-package com.keresman.inter;
+package com.keresman.inter.expr;
 
 import com.keresman.lexer.Word;
 import com.keresman.symbols.Type;
@@ -10,7 +10,7 @@ public class Temp extends Expr {
 
     public Temp(Type type) {
         super(Word.TEMP, type);
-        number += number;
+        number = ++count;
     }
 
     @Override

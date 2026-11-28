@@ -3,7 +3,7 @@ package com.keresman.symbols;
 import java.util.HashMap;
 import java.util.Map;
 import com.keresman.lexer.Token;
-import com.keresman.inter.Id;
+import com.keresman.inter.expr.Id;
 
 public class Environment{
 
