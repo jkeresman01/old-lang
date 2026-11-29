@@ -3,6 +3,7 @@ package com.keresman.inter.expr;
 import com.keresman.inter.Node;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
+import lombok.Getter;
 
 /**
  * Base class for all expression nodes in the intermediate-representation tree.
@@ -13,7 +14,10 @@ import com.keresman.types.Type;
  */
 public class Expr extends Node {
 
+    @Getter
     Token op;
+
+    @Getter
     Type type;
 
     /**
@@ -92,14 +96,5 @@ public class Expr extends Node {
     @Override
     public String toString() {
         return op.toString();
-    }
-
-    /**
-     * Returns the static type of this expression.
-     *
-     * @return the type
-     */
-    public Type getType() {
-        return type;
     }
 }
