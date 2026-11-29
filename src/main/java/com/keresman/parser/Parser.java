@@ -31,9 +31,7 @@ import com.keresman.environement.Environment;
 import java.io.IOException;
 
 /**
- * A recursive-descent parser that reads tokens from a lexer, builds the
- * intermediate-representation tree and checks declarations and types on the
- * way.
+ * A recursive-descent parser.
  *
  * Grammar, where a name in lower case is a method of this class:
  *
