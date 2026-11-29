@@ -1,17 +1,37 @@
+
 package com.keresman.types;
 
-//Say no to records
-//For floating point numbers
-public class Real extends Token{
-    public final float value;
+import lombok.Getter;
 
+/**
+ * A token for a floating-point literal, such as 3.14.
+ *
+ * The lexer returns a Real when it reads digits followed by a decimal point
+ * and more digits. The parser wraps it in a Constant of type float. It is the
+ * floating-point counterpart of Num.
+ */
+public class Real extends Token {
+
+    @Getter
+    private final float value;
+
+    /**
+     * Creates a floating-point token.
+     *
+     * @param value the numeric value of the literal
+     */
     public Real(float value) {
         super(Tag.REAL);
         this.value = value;
     }
 
+    /**
+     * Returns the literal as it appears in emitted code.
+     *
+     * @return the decimal text of the value, for example "3.14"
+     */
     @Override
     public String toString() {
-        return "" + value;
+        return Float.toString(value);
     }
 }

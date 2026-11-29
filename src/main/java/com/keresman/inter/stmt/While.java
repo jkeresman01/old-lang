@@ -1,30 +1,57 @@
 package com.keresman.inter.stmt;
 
 import com.keresman.inter.expr.Expr;
-import com.keresman.symbols.Type;
+import com.keresman.types.Type;
 
+/**
+ * A while loop: the body repeats as long as the condition is true.
+ *
+ * The node is built in two steps. The parser creates it first, so that it can
+ * be registered as the enclosing statement for break, then parses the body
+ * and calls init to supply the parts. generate must not be called before init.
+ */
 public class While extends Stmt {
-    //Implicitly initialized to null;
-    private Expr expr;
-    private Stmt stmt;
 
-    public void init(Expr expr, Stmt stmt) {
-        this.expr = expr;
-        this.stmt = stmt;
+    private Expr condition;
+    private Stmt body;
 
-        if (expr.getType() != Type.BOOL){
-            error("Boolean expression is required in while, you dumb dumb");
+    /**
+     * Supplies the condition and body, and checks that the condition is boolean.
+     *
+     * @param condition the loop condition, evaluated before each pass of the body
+     * @param body the statement executed on each pass
+     */
+    public void init(Expr condition, Stmt body) {
+        this.condition = condition;
+        this.body = body;
+
+        if (condition.getType() != Type.BOOL) {
+            error("Boolean expression is required in while");
         }
     }
 
+    /**
+     * Emits code for the loop. The condition is tested first and jumps to the
+     * after label when false. When true it falls through into the body, and
+     * after the body a jump returns to the beginning, where the condition is
+     * tested again.
+     *
+     * The label for the beginning is emitted by the caller. The after label is
+     * saved so that a break inside the body can jump to it.
+     *
+     * @param beginLabel label marking the beginning of the loop
+     * @param afterLabel label marking the first instruction after the loop
+     */
     @Override
-    public void generate(int b, int a) {
-        after = a;      // save label a
-        expr.jumping(0, a);
+    public void generate(int beginLabel, int afterLabel) {
+        after = afterLabel;
 
-        int label = newLabel(); // label for statement
-        emitLabel(label);
-        stmt.generate(label, b);
-        emit("goto L" + b);
+        int bodyLabel = generateNewLabel();
+
+        condition.jumping(FALLTHROUGH, afterLabel);
+
+        emitLabel(bodyLabel);
+        body.generate(bodyLabel, beginLabel);
+        emit("goto L" + beginLabel);
     }
 }

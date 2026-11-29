@@ -1,30 +1,53 @@
+
 package com.keresman.inter.expr;
 
 import com.keresman.types.Token;
 
-public class Or extends Logical{
+/**
+ * Logical disjunction (a || b) with short-circuit evaluation.
+ *
+ * Generates jumping code: if the left operand is true, control goes straight
+ * to the true target without evaluating the right operand. And has the mirror
+ * image of this logic, with true and false swapped.
+ */
+public class Or extends Logical {
 
-    public Or(Token token, Expr expr1, Expr expr2) {
-        super(token, expr1, expr2);
+    /**
+     * Creates a disjunction node.
+     *
+     * @param token the operator token (||)
+     * @param left the left operand, evaluated first
+     * @param right the right operand, evaluated only if the left is false
+     */
+    public Or(Token token, Expr left, Expr right) {
+        super(token, left, right);
     }
 
-    /***
-     * Generates jumping code for a boolean expression B = B1 || B2.  Since B is true if B1 is true,
-     * the true exit of B1 must be t and the false exit corresponds to the
-     * first instruction of B2
+    /**
+     * Emits short-circuit jumping code for this disjunction.
      *
-     * @param t
-     * @param f
+     * The disjunction is true if the left operand is true, so the true exit of
+     * the left operand is the true target of the whole expression, and its
+     * false exit falls through to the first instruction of the right operand.
+     *
+     * If trueLabel is FALLTHROUGH, a fresh label is allocated as the exit for
+     * "left operand was true" and emitted after the right operand, so a true
+     * left operand skips past this expression's code. If trueLabel is given,
+     * the caller owns that label and it is not emitted here.
+     *
+     * @param trueLabel label to jump to if the disjunction is true, or FALLTHROUGH
+     * @param falseLabel label to jump to if the disjunction is false, or FALLTHROUGH
      */
     @Override
-    public void jumping(int t, int f) {
-        int label = t != 0 ? t : newLabel();
+    public void jumping(int trueLabel, int falseLabel) {
+        boolean ownsTrueExit = trueLabel == FALLTHROUGH;
+        int trueExit = ownsTrueExit ? generateNewLabel() : trueLabel;
 
-        firstExpr.jumping(label, 0);
-        secondExpr.jumping(t, f);
+        left.jumping(trueExit, FALLTHROUGH);
+        right.jumping(trueLabel, falseLabel);
 
-        if (t == 0) {
-            emitLabel(label);
+        if (ownsTrueExit) {
+            emitLabel(trueExit);
         }
     }
 }

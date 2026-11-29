@@ -1,29 +1,53 @@
 package com.keresman.inter.expr;
 
 import com.keresman.types.Token;
-import com.keresman.symbols.Type;
+import com.keresman.types.Type;
+import java.util.Optional;
 
-//One operand counterpart to Arith
+/**
+ * A unary arithmetic expression, such as the negation -x. This is the
+ * one-operand counterpart to Arith.
+ */
 public class Unary extends Expr {
 
-    private final Expr expr;
+    private final Expr operand;
 
-    public Unary(Token token, Expr expr) {
+    /**
+     * Creates a unary expression and computes its result type.
+     *
+     * @param token the operator token, for example the minus sign
+     * @param operand the expression the operator is applied to
+     */
+    public Unary(Token token, Expr operand) {
         super(token, null);
-        this.expr = expr;
-        this.type = Type.max(Type.INT, expr.type);
+        this.operand = operand;
 
-        if (type == null) {
+        Optional<Type> resultType = Type.max(Type.INT, operand.getType());
+        if (resultType.isEmpty()) {
             error("type error");
         }
+        this.type = resultType.get();
     }
 
+    /**
+     * Returns a unary expression whose operand has been reduced to a single
+     * address, so the result can appear directly in a three-address
+     * instruction.
+     *
+     * @return a new unary node with a reduced operand
+     */
+    @Override
     public Expr generate() {
-        return new Unary(op, expr.reduce());
+        return new Unary(op, operand.reduce());
     }
 
+    /**
+     * Returns the expression in source-like form, for example "- t1".
+     *
+     * @return the operator followed by the operand
+     */
     @Override
     public String toString() {
-        return op.toString() + " " + expr.toString();
+        return op + " " + operand;
     }
 }

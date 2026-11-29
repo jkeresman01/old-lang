@@ -1,37 +1,60 @@
 package com.keresman.inter.stmt;
 
 import com.keresman.inter.expr.Expr;
-import com.keresman.symbols.Type;
+import com.keresman.types.Type;
 
-//Handles conditionals with else parts
+/**
+ * A conditional with an else part: if (condition) thenBranch else elseBranch.
+ *
+ * The condition is compiled as jumping code that falls through into the then
+ * branch when true and jumps to the else branch when false. After the then
+ * branch, control jumps over the else branch to the first instruction after
+ * the whole statement.
+ */
 public class Else extends Stmt {
 
-    private final Expr expr;
-    private final Stmt stmt1;
-    private final Stmt stmt2;
+    private final Expr condition;
+    private final Stmt thenBranch;
+    private final Stmt elseBranch;
 
-    public Else(Expr expr, Stmt stmt1, Stmt stmt2) {
-        this.expr = expr;
-        this.stmt1 = stmt1;
-        this.stmt2 = stmt2;
+    /**
+     * Creates a conditional and checks that the condition is boolean.
+     *
+     * @param condition the expression to test
+     * @param thenBranch the statement executed when the condition is true
+     * @param elseBranch the statement executed when the condition is false
+     */
+    public Else(Expr condition, Stmt thenBranch, Stmt elseBranch) {
+        this.condition = condition;
+        this.thenBranch = thenBranch;
+        this.elseBranch = elseBranch;
 
-        if (expr.getType() != Type.BOOL){
-            error("Boolean expression is required in if(bool) stmt1 else stmt2 construct, you dumb dumb");
+        if (condition.getType() != Type.BOOL) {
+            error("Boolean expression is required in if (bool) stmt1 else stmt2");
         }
     }
 
+    /**
+     * Emits code for the conditional. Layout of the generated code:
+     *
+     * condition jumping code (jumps to the else label when false),
+     * then label, then branch, goto after, else label, else branch.
+     *
+     * @param beginLabel label marking the beginning of this statement
+     * @param afterLabel label marking the first instruction after this statement
+     */
     @Override
-    public void generate(int b, int a) {
-        int label1 = newLabel();    //Label for first statement
-        int label2 = newLabel();    //Label for second statement
+    public void generate(int beginLabel, int afterLabel) {
+        int thenLabel = generateNewLabel();
+        int elseLabel = generateNewLabel();
 
-        expr.jumping(0, label2);    //Fallthrough to first statement on true
+        condition.jumping(FALLTHROUGH, elseLabel);
 
-        emitLabel(label1);
-        stmt1.generate(label1, a);
-        emit("goto L " + a);
+        emitLabel(thenLabel);
+        thenBranch.generate(thenLabel, afterLabel);
+        emit("goto L" + afterLabel);
 
-        emitLabel(label2);
-        stmt2.generate(label2, a);
+        emitLabel(elseLabel);
+        elseBranch.generate(elseLabel, afterLabel);
     }
 }

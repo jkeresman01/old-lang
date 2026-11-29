@@ -1,28 +1,49 @@
 package com.keresman.inter.stmt;
 
 import com.keresman.inter.expr.Expr;
-import com.keresman.symbols.Type;
+import com.keresman.types.Type;
 
-// The If class builds a node for a statement if(E) S
-// Fields expr and stmt hold the nodes for E and S respectively
+/**
+ * A conditional without an else part: if (condition) body.
+ *
+ * The condition is compiled as jumping code that falls through into the body
+ * when true and jumps to the first instruction after the statement when
+ * false.
+ */
 public class If extends Stmt {
-    private final Expr expr;
-    private final Stmt stmt;
 
-    public If(Expr expr, Stmt stmt) {
-        this.expr = expr;
-        this.stmt = stmt;
+    private final Expr condition;
+    private final Stmt body;
 
-        if (expr.getType() != Type.BOOL){
-            error("Boolean expression is required in if, you dumb dumb");
+    /**
+     * Creates a conditional and checks that the condition is boolean.
+     *
+     * @param condition the expression to test
+     * @param body the statement executed when the condition is true
+     */
+    public If(Expr condition, Stmt body) {
+        this.condition = condition;
+        this.body = body;
+
+        if (condition.getType() != Type.BOOL) {
+            error("Boolean expression is required in if");
         }
     }
 
+    /**
+     * Emits code for the conditional. The condition jumps to the after label
+     * when false and falls through into the body when true.
+     *
+     * @param beginLabel label marking the beginning of this statement (unused)
+     * @param afterLabel label marking the first instruction after this statement
+     */
     @Override
-    public void generate(int b, int a) {
-        int label = newLabel(); //label for the code for stmt
-        expr.jumping(0, a); // specifies that control musth fallthrough the code for expr if expr evaluates to true and must flow to label a otherwise
-        emitLabel(label);
-        stmt.generate(label, a);
+    public void generate(int beginLabel, int afterLabel) {
+        int bodyLabel = generateNewLabel();
+
+        condition.jumping(FALLTHROUGH, afterLabel);
+
+        emitLabel(bodyLabel);
+        body.generate(bodyLabel, afterLabel);
     }
 }

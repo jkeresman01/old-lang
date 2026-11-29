@@ -1,24 +1,53 @@
 package com.keresman.lexer;
 
-import com.keresman.symbols.Type;
 import com.keresman.types.*;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The lexical analyzer: turns a stream of characters into tokens.
+ *
+ * It recognizes the reserved words (if, else, while, do, break, true, false
+ * and the basic type names), identifiers, integer and real numbers, the
+ * two-character operators &&, ||, ==, !=, <= and >=, and falls back to a
+ * single-character token for anything else. Identifiers are interned in a
+ * table, so every occurrence of the same name yields the same Word object.
+ * That is what lets the symbol table use tokens as map keys.
+ *
+ * The lexer always holds one character of lookahead. The current source line
+ * is kept in the static line field, which Node reads when a node is created.
+ */
 public class Lexer {
 
     public static int line = 1;
 
-    private final Map<String, Word> words = new HashMap<>();
-    private char peek = ' ';
+    private static final int EOF = -1;
 
-    private void reserve(Word word) {
-        words.put(word.getLexeme(), word);
+    private final Map<String, Word> words = new HashMap<>();
+    private final Reader input;
+    private int peek = ' ';
+
+    /**
+     * Creates a lexer that reads from standard input.
+     */
+    public Lexer() {
+        this(new BufferedReader(new InputStreamReader(System.in)));
     }
 
-    public Lexer() {
+    /**
+     * Creates a lexer that reads from the given source and registers the
+     * reserved words.
+     *
+     * @param input the character source to tokenize
+     */
+    public Lexer(Reader input) {
+        this.input = input;
+
         reserve(new Word(Tag.IF, "if"));
         reserve(new Word(Tag.ELSE, "else"));
         reserve(new Word(Tag.WHILE, "while"));
@@ -34,15 +63,25 @@ public class Lexer {
         reserve(Type.BOOL);
     }
 
-    //read char is used to read next input character into variable peek
-    private void readChar() throws IOException {
-        peek = (char)System.in.read();
+    private void reserve(Word word) {
+        words.put(word.getLexeme(), word);
     }
 
-    private boolean readChar(char c) throws IOException {
+    private void readChar() throws IOException {
+        peek = input.read();
+    }
+
+    /**
+     * Reads the next character and tests it against an expected one. If it
+     * matches, it is consumed. If not, it stays in peek as lookahead.
+     *
+     * @param expected the character that completes a two-character operator
+     * @return true if the next character was the expected one
+     */
+    private boolean readIfNext(char expected) throws IOException {
         readChar();
 
-        if (peek != c) {
+        if (peek != expected) {
             return false;
         }
 
@@ -50,99 +89,49 @@ public class Lexer {
         return true;
     }
 
+    /**
+     * Returns the two-character operator if the next character completes it,
+     * otherwise the single-character token for the first character.
+     */
+    private Token operator(char first, char second, Word twoCharToken) throws IOException {
+        return readIfNext(second) ? twoCharToken : new Token(first);
+    }
+
+    /**
+     * Reads and returns the next token. Whitespace is skipped and newlines
+     * advance the line counter. At the end of input it keeps returning a
+     * token whose tag is -1.
+     *
+     * @return the next token
+     * @throws IOException if the input cannot be read
+     */
     public Token scan() throws IOException {
-        for(;; readChar()) {
-            if(peek == ' ' || peek == '\t') {
+        for (;; readChar()) {
+            if (peek == ' ' || peek == '\t' || peek == '\r') {
                 continue;
             } else if (peek == '\n') {
-                line = line + 1;
-            } else break;
+                line++;
+            } else {
+                break;
+            }
         }
 
         switch (peek) {
-            case '&':
-                if (readChar('&')) {
-                    return Word.AND;
-                }
-
-                return new Token('&');
-            case '|':
-                if (readChar('|')) {
-                    return Word.OR;
-                }
-
-                return new Token('|');
-            case '=':
-                if (readChar('=')) {
-                    return Word.EQ;
-                }
-
-                return new Token('=');
-            case '!':
-                if (readChar('=')) {
-                    return Word.NE;
-                }
-
-                return new Token('!');
-            case '<':
-                if (readChar('=')) {
-                    return Word.LE;
-                }
-
-                return new Token('<');
-            case '>':
-                if (readChar('=')) {
-                    return Word.GE;
-                }
-
-                return new Token('>');
+            case '&': return operator('&', '&', Word.AND);
+            case '|': return operator('|', '|', Word.OR);
+            case '=': return operator('=', '=', Word.EQ);
+            case '!': return operator('!', '=', Word.NE);
+            case '<': return operator('<', '=', Word.LE);
+            case '>': return operator('>', '=', Word.GE);
+            case EOF: return new Token(EOF);
         }
 
         if (Character.isDigit(peek)) {
-            int v = 0;
-
-            do {
-                v = 10*v + Character.digit(peek, 10);
-                readChar();
-            } while (Character.isDigit(peek));
-
-            if(peek != '.') return new Num(v);
-
-            float x = v;
-            float d = 10;
-
-            for (;;) {
-                readChar();
-                if(!Character.isDigit(peek)) {
-                    break;
-                }
-
-                x = x + Character.digit(peek, 10) / d;
-                d = d * 10;
-            }
-
-            return new Real(x);
+            return scanNumber();
         }
 
         if (Character.isLetter(peek)) {
-            var sb = new StringBuilder();
-
-            do {
-                sb.append(peek);
-                readChar();
-            } while (Character.isLetterOrDigit(peek));
-
-            String lexeme = sb.toString();
-            Word word = words.get(lexeme);
-
-            if( word != null )  {
-                return word;
-            }
-
-            word = new Word(Tag.ID, lexeme);
-            words.put(lexeme, word);
-
-            return word;
+            return scanWord();
         }
 
         Token token = new Token(peek);
@@ -151,4 +140,50 @@ public class Lexer {
         return token;
     }
 
+    private Token scanNumber() throws IOException {
+        int integerPart = 0;
+
+        do {
+            integerPart = 10 * integerPart + Character.digit(peek, 10);
+            readChar();
+        } while (Character.isDigit(peek));
+
+        if (peek != '.') {
+            return new Num(integerPart);
+        }
+
+        float value = integerPart;
+        float divisor = 10;
+
+        for (;;) {
+            readChar();
+            if (!Character.isDigit(peek)) {
+                break;
+            }
+
+            value = value + Character.digit(peek, 10) / divisor;
+            divisor = divisor * 10;
+        }
+
+        return new Real(value);
+    }
+
+    private Word scanWord() throws IOException {
+        var builder = new StringBuilder();
+
+        do {
+            builder.append((char) peek);
+            readChar();
+        } while (Character.isLetterOrDigit(peek));
+
+        String lexeme = builder.toString();
+        Word word = words.get(lexeme);
+
+        if (word == null) {
+            word = new Word(Tag.ID, lexeme);
+            words.put(lexeme, word);
+        }
+
+        return word;
+    }
 }

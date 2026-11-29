@@ -3,58 +3,92 @@ package com.keresman.inter.expr;
 import java.util.Optional;
 
 import com.keresman.types.Token;
-import com.keresman.symbols.Type;
+import com.keresman.types.Type;
 
-//Provides some common functionally for logical OR|AND|NOT
-// expr1 and expr2 are operands of the logical operator
+/**
+ * Common base for the logical operators and, or and not, and for relational
+ * expressions that share their boolean result handling.
+ *
+ * The node holds two operands and checks that they are both boolean. Subclasses
+ * provide the short-circuit jumping code. This class supplies generate, which
+ * turns a jumping expression into a value by storing true or false in a
+ * temporary.
+ */
 public class Logical extends Expr {
 
-    Expr firstExpr;
-    Expr secondExpr;
+    protected final Expr left;
+    protected final Expr right;
 
-    public Logical(Token token, Expr firstExpr, Expr secondExpr) {
+    /**
+     * Creates a logical expression and computes its result type.
+     *
+     * @param token the operator token
+     * @param left the left operand
+     * @param right the right operand; for a unary operator such as not, pass
+     *        the same expression as left
+     */
+    public Logical(Token token, Expr left, Expr right) {
         super(token, null);
 
-        this.firstExpr = firstExpr;
-        this.secondExpr = secondExpr;
+        this.left = left;
+        this.right = right;
 
-        //AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-        Optional<Type> t = check(firstExpr.type, secondExpr.type);
-
-        if(t.isEmpty()) {
-            error("Type error");
-        } else {
-            type = t.get();
+        Optional<Type> resultType = check(left.getType(), right.getType());
+        if (resultType.isEmpty()) {
+            error("type error, left type: %s - right type: %s"
+                    .formatted(left.getType(), right.getType()));
         }
+        this.type = resultType.get();
     }
 
-    public Optional<Type> check(Type t1, Type t2) {
-        if (t1 == Type.BOOL && t2 == Type.BOOL) {
+    /**
+     * Checks the operand types and gives the result type. The default accepts
+     * only two booleans and yields bool. Subclasses may override it to accept
+     * other operand types, as a relational operator does.
+     *
+     * @param leftType the type of the left operand
+     * @param rightType the type of the right operand
+     * @return bool if both operands are boolean, otherwise an empty Optional
+     */
+    public Optional<Type> check(Type leftType, Type rightType) {
+        if (leftType == Type.BOOL && rightType == Type.BOOL) {
             return Optional.of(Type.BOOL);
         }
 
         return Optional.empty();
     }
 
+    /**
+     * Converts the jumping code of this expression into a value. Emits code
+     * that assigns true or false to a new temporary and returns that temporary.
+     *
+     * @return the temporary holding the boolean result
+     */
+    @Override
     public Expr generate() {
-        int f = newLabel();
-        int a = newLabel();
+        int falseLabel = generateNewLabel();
+        int afterLabel = generateNewLabel();
 
-        var temp = new Temp(type);
-        this.jumping(0, f);
+        Temp temp = new Temp(type);
+        jumping(FALLTHROUGH, falseLabel);
 
-        emit(temp.toString() + " = true");
-        emit("goto L" + a);
+        emit(temp + " = true");
+        emit("goto L" + afterLabel);
 
-        emitLabel(f);
-        emit(temp.toString() + " = false");
-        emitLabel(a);
+        emitLabel(falseLabel);
+        emit(temp + " = false");
+        emitLabel(afterLabel);
 
         return temp;
     }
 
+    /**
+     * Returns the expression in source-like form, for example "a && b".
+     *
+     * @return the left operand, the operator and the right operand
+     */
     @Override
     public String toString() {
-        return firstExpr.toString() + " " + op.toString() + " " + secondExpr.toString();
+        return left + " " + op + " " + right;
     }
 }

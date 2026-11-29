@@ -1,35 +1,61 @@
 package com.keresman.inter.expr;
 
 import com.keresman.types.Token;
-import com.keresman.symbols.Type;
+import com.keresman.types.Type;
+import java.util.Optional;
 
-// Implements binary operators like '+' or '*'
+/**
+ * A binary arithmetic expression, such as a + b or a * b.
+ *
+ * The result type is the wider of the two operand types, following the
+ * widening order char, int, float. If the operand types cannot be coerced to
+ * a common numeric type, constructing the node is a type error.
+ */
 public class Arith extends Op {
 
-    private final Expr firstExpr;
-    private final Expr secondExpr;
+    private final Expr left;
+    private final Expr right;
 
-    public Arith(Token token, Expr expr1, Expr secondExpr) {
+    /**
+     * Creates a binary arithmetic expression and computes its result type.
+     *
+     * @param token the operator token, for example the plus sign
+     * @param left the left operand
+     * @param right the right operand
+     */
+    public Arith(Token token, Expr left, Expr right) {
         super(token, null);
 
-        this.firstExpr = expr1;
-        this.secondExpr = secondExpr;
+        this.left = left;
+        this.right = right;
 
-        // if types can be coerced to a common numeric type cool, otherwise report a type error
-        this.type = Type.max(expr1.type, secondExpr.type);
-
-        if (type == null) {
-            error("type error, type1: %s - type2: %s".formatted(expr1.type, secondExpr.type));
+        Optional<Type> resultType = Type.max(left.getType(), right.getType());
+        if (resultType.isEmpty()) {
+            error("type error, left type: %s - right type: %s"
+                    .formatted(left.getType(), right.getType()));
         }
+        this.type = resultType.get();
     }
 
+    /**
+     * Returns an arithmetic expression whose operands have both been reduced
+     * to single addresses, so the result can appear directly in a
+     * three-address instruction such as t1 = a + b.
+     *
+     * @return a new arithmetic node with reduced operands
+     */
     @Override
     public Expr generate() {
-       return new Arith(op, firstExpr.reduce(), secondExpr.reduce());
+        return new Arith(op, left.reduce(), right.reduce());
     }
 
+    /**
+     * Returns the expression in source-like form, for example "a + b".
+     *
+     * @return the left operand, the operator and the right operand
+     */
     @Override
     public String toString() {
-        return firstExpr.toString() + " " + op.toString() + " " + secondExpr.toString();
+        return left + " " + op + " " + right;
     }
 }

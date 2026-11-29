@@ -2,20 +2,43 @@ package com.keresman.inter.expr;
 
 import com.keresman.types.Token;
 
-public class And extends Logical{
+/**
+ * Logical conjunction (a && b) with short-circuit evaluation.
+ *
+ * Generates jumping code: if the first operand is false, control goes straight
+ * to the false target without evaluating the second operand.
+ */
+public class And extends Logical {
 
+    /**
+     * Creates a conjunction node.
+     *
+     * @param token the operator token (&&)
+     * @param expr1 the left operand, evaluated first
+     * @param expr2 the right operand, evaluated only if the left is true
+     */
     public And(Token token, Expr expr1, Expr expr2) {
         super(token, expr1, expr2);
     }
 
+    /**
+     * Emits short-circuit jumping code for this conjunction.
+     *
+     * If the false label is 0 (fall through), a fresh label is allocated for
+     * the "left operand was false" exit and emitted after the second operand,
+     * so a false left operand skips past this expression's code.
+     *
+     * @param t label to jump to if the conjunction is true, or 0 to fall through
+     * @param f label to jump to if the conjunction is false, or 0 to fall through
+     */
     @Override
     public void jumping(int t, int f) {
-        int label = f != 0 ? f : newLabel();
+        int label = f != FALLTHROUGH ? f : generateNewLabel();
 
-        firstExpr.jumping(0, label);
-        secondExpr.jumping(t, f);
+        left.jumping(FALLTHROUGH, label);
+        right.jumping(t, f);
 
-        if (t == 0) {
+        if (f == 0) {
             emitLabel(label);
         }
     }
