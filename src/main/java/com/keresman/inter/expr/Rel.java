@@ -1,6 +1,6 @@
 package com.keresman.inter.expr;
 
-import com.keresman.lexer.Token;
+import com.keresman.types.Token;
 import com.keresman.symbols.Array;
 import com.keresman.symbols.Type;
 
@@ -21,8 +21,8 @@ public class Rel extends Logical{
 
     @Override
     public void jumping(int t, int f) {
-       Expr a = expr1.reduce();
-       Expr b = expr2.reduce();
+       Expr a = firstExpr.reduce();
+       Expr b = secondExpr.reduce();
 
        String test = a.toString() + " " + op.toString() + " " + b.toString();
        emitJumps(test, t, f);

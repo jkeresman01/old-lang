@@ -1,7 +1,7 @@
 package com.keresman.inter.stmt;
 
 public class Break extends Stmt{
-    Stmt stmt;
+    private final Stmt stmt;
 
     public Break() {
         if (Stmt.ENCLOSING == Stmt.NULL) {

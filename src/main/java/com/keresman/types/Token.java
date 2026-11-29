@@ -1,7 +1,7 @@
-package com.keresman.lexer;
+package com.keresman.types;
 
 public class Token {
-    public final int tag;
+    private final int tag;
 
     public Token(int tag) {
         this.tag = tag;
@@ -10,5 +10,9 @@ public class Token {
     @Override
     public String toString() {
         return "" + (char)tag;
+    }
+
+    public int getTag() {
+        return tag;
     }
 }

@@ -1,6 +1,6 @@
 package com.keresman.inter.expr;
 
-import com.keresman.lexer.Token;
+import com.keresman.types.Token;
 
 public class And extends Logical{
 
@@ -12,8 +12,8 @@ public class And extends Logical{
     public void jumping(int t, int f) {
         int label = f != 0 ? f : newLabel();
 
-        expr1.jumping(0, label);
-        expr2.jumping(t, f);
+        firstExpr.jumping(0, label);
+        secondExpr.jumping(t, f);
 
         if (t == 0) {
             emitLabel(label);

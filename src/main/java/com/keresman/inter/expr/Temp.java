@@ -1,16 +1,17 @@
 package com.keresman.inter.expr;
 
-import com.keresman.lexer.Word;
+import com.keresman.types.Word;
 import com.keresman.symbols.Type;
 
 public class Temp extends Expr {
 
-    static int count = 0;
-    int number = 0;
+    private static int count = 0;
+
+    private final int number;
 
     public Temp(Type type) {
         super(Word.TEMP, type);
-        number = ++count;
+        this.number = ++count;
     }
 
     @Override

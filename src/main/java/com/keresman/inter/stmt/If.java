@@ -6,14 +6,14 @@ import com.keresman.symbols.Type;
 // The If class builds a node for a statement if(E) S
 // Fields expr and stmt hold the nodes for E and S respectively
 public class If extends Stmt {
-    Expr expr;
-    Stmt stmt;
+    private final Expr expr;
+    private final Stmt stmt;
 
     public If(Expr expr, Stmt stmt) {
         this.expr = expr;
         this.stmt = stmt;
 
-        if (expr.type != Type.BOOL){
+        if (expr.getType() != Type.BOOL){
             error("Boolean expression is required in if, you dumb dumb");
         }
     }

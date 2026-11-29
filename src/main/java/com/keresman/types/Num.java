@@ -1,7 +1,7 @@
-package com.keresman.lexer;
+package com.keresman.types;
 
 public class Num extends Token{
-    public final int value;
+    private final int value;
 
     public Num(int value) {
         super(Tag.NUM);
@@ -11,5 +11,9 @@ public class Num extends Token{
     @Override
     public String toString() {
         return "" + value;
+    }
+
+    public int getValue() {
+        return value;
     }
 }

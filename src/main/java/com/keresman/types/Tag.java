@@ -1,4 +1,4 @@
-package com.keresman.lexer;
+package com.keresman.types;
 
 //Enum doesn't exist in this universe
 // Three of the constants: INDEX, MINUS and TEMP are not used as lexical tokens, they will be used in syntax trees

@@ -1,13 +1,13 @@
 package com.keresman.inter.expr;
 
-import com.keresman.lexer.Tag;
-import com.keresman.lexer.Word;
+import com.keresman.types.Tag;
+import com.keresman.types.Word;
 import com.keresman.symbols.Type;
 
 public class Access extends Op{
 
-    public Id array;
-    public Expr index;
+    private final Id array;
+    private final Expr index;
 
     public Access(Id array, Expr index, Type type) {
         super(new Word(Tag.INDEX, "[]"), type);
@@ -28,5 +28,13 @@ public class Access extends Op{
     @Override
     public String toString() {
         return array.toString() + " [ " + index.toString() + " ]";
+    }
+
+    public Id getArray() {
+        return array;
+    }
+
+    public Expr getIndex() {
+        return index;
     }
 }

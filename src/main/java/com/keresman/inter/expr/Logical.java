@@ -2,24 +2,24 @@ package com.keresman.inter.expr;
 
 import java.util.Optional;
 
-import com.keresman.lexer.Token;
+import com.keresman.types.Token;
 import com.keresman.symbols.Type;
 
 //Provides some common functionally for logical OR|AND|NOT
 // expr1 and expr2 are operands of the logical operator
 public class Logical extends Expr {
 
-    public Expr expr1;
-    public Expr expr2;
+    Expr firstExpr;
+    Expr secondExpr;
 
-    public Logical(Token token, Expr expr1, Expr expr2) {
+    public Logical(Token token, Expr firstExpr, Expr secondExpr) {
         super(token, null);
 
-        this.expr1 = expr1;
-        this.expr2 = expr2;
+        this.firstExpr = firstExpr;
+        this.secondExpr = secondExpr;
 
         //AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-        Optional<Type> t = check(expr1.type, expr2.type);
+        Optional<Type> t = check(firstExpr.type, secondExpr.type);
 
         if(t.isEmpty()) {
             error("Type error");
@@ -55,6 +55,6 @@ public class Logical extends Expr {
 
     @Override
     public String toString() {
-        return expr1.toString() + " " + op.toString() + " " + expr2.toString();
+        return firstExpr.toString() + " " + op.toString() + " " + secondExpr.toString();
     }
 }

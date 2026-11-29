@@ -1,11 +1,10 @@
 package com.keresman.symbols;
 
-import com.keresman.lexer.Tag;
+import com.keresman.types.Tag;
 
 public class Array extends Type {
-    public Type of;
-    public int size = 1;
-
+    private final Type of;
+    private final int size;
 
     public Array(int size, Type type) {
         super(Tag.INDEX, "[]", size * type.width);
@@ -18,5 +17,7 @@ public class Array extends Type {
         return "[" + size + "]" + of.toString();
     }
 
-
+    public Type getType() {
+        return of;
+    }
 }

@@ -1,8 +1,8 @@
 package com.keresman.inter.expr;
 
-import com.keresman.lexer.Num;
-import com.keresman.lexer.Token;
-import com.keresman.lexer.Word;
+import com.keresman.types.Num;
+import com.keresman.types.Token;
+import com.keresman.types.Word;
 import com.keresman.symbols.Type;
 
 public class Constant extends Expr {

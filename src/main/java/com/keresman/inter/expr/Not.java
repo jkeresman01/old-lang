@@ -1,6 +1,6 @@
 package com.keresman.inter.expr;
 
-import com.keresman.lexer.Token;
+import com.keresman.types.Token;
 
 //Not has enough in common to be a subclass of Logical, although NOT is in fact a unary operator
 public class Not extends Logical{
@@ -10,11 +10,11 @@ public class Not extends Logical{
 
     @Override
     public void jumping(int t, int f) {
-        expr2.jumping(f, t);
+        secondExpr.jumping(f, t);
     }
 
     @Override
     public String toString() {
-        return op.toString() + " " + expr2.toString();
+        return op.toString() + " " + secondExpr.toString();
     }
 }

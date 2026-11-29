@@ -1,7 +1,7 @@
 package com.keresman.symbols;
 
-import com.keresman.lexer.Tag;
-import com.keresman.lexer.Word;
+import com.keresman.types.Tag;
+import com.keresman.types.Word;
 
 import java.util.Objects;
 
@@ -37,7 +37,7 @@ public class Type extends Word {
 
     @Override
     public String toString() {
-        return lexeme;
+        return getLexeme();
     }
 
     @Override

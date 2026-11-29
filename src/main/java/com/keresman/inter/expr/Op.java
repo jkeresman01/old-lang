@@ -1,7 +1,7 @@
 package com.keresman.inter.expr;
 
 import com.keresman.symbols.Type;
-import com.keresman.lexer.Token;
+import com.keresman.types.Token;
 
 public class Op extends Expr {
 

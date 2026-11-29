@@ -1,4 +1,4 @@
-package com.keresman.lexer;
+package com.keresman.types;
 
 //Say no to records
 //For floating point numbers

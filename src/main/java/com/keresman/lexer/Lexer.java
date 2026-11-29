@@ -1,18 +1,21 @@
 package com.keresman.lexer;
 
 import com.keresman.symbols.Type;
+import com.keresman.types.*;
 
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
 public class Lexer {
+
     public static int line = 1;
-    private char peek = ' ';
+
     private final Map<String, Word> words = new HashMap<>();
+    private char peek = ' ';
 
     private void reserve(Word word) {
-        words.put(word.lexeme, word);
+        words.put(word.getLexeme(), word);
     }
 
     public Lexer() {
@@ -147,4 +150,5 @@ public class Lexer {
 
         return token;
     }
-    }
+
+}

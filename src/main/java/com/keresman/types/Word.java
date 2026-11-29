@@ -1,4 +1,4 @@
-package com.keresman.lexer;
+package com.keresman.types;
 
 //Class word manages lexemes for reserved words, identifiers and composite tokens like <Tag.AND, "&&">
 public class Word extends Token{
@@ -13,7 +13,7 @@ public class Word extends Token{
     public static final Word FALSE = new Word(Tag.TRUE, "false");
     public static final Word TEMP = new Word(Tag.TEMP, "t");
 
-    public String lexeme;
+    private final String lexeme;
 
     public Word(int tag, String lexeme) {
         super(tag);
@@ -22,6 +22,10 @@ public class Word extends Token{
 
     @Override
     public String toString() {
+        return lexeme;
+    }
+
+    public String getLexeme() {
         return lexeme;
     }
 }

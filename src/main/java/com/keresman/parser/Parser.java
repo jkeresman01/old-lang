@@ -20,10 +20,10 @@ import com.keresman.inter.stmt.SetElem;
 import com.keresman.inter.stmt.Stmt;
 import com.keresman.inter.stmt.While;
 import com.keresman.lexer.Lexer;
-import com.keresman.lexer.Num;
-import com.keresman.lexer.Tag;
-import com.keresman.lexer.Token;
-import com.keresman.lexer.Word;
+import com.keresman.types.Num;
+import com.keresman.types.Tag;
+import com.keresman.types.Token;
+import com.keresman.types.Word;
 import com.keresman.symbols.Array;
 import com.keresman.symbols.Environment;
 import com.keresman.symbols.Type;
@@ -32,24 +32,17 @@ import java.io.IOException;
 
 public class Parser {
     //Lexical analyzer for this token
-    private Lexer lexer;
-
-    //Lookahead token
-    private Token lookahead;
-
-    //Current or top symbol table
-    Environment top;
-
-    // storage used for declarations
-    int used = 0;
+    private final Lexer lexer;
+    private Token lookaheadToken;
+    private Environment currentSymbolTable;
+    private int storageUsedForDeclarations = 0;
 
     public Parser(Lexer lexer) throws IOException {
         this.lexer = lexer;
         move();
     }
-
-    public void move() throws IOException {
-        this.lookahead = lexer.scan();
+     public void move() throws IOException {
+        this.lookaheadToken = lexer.scan();
     }
 
     public void error(String msg) {
@@ -57,7 +50,7 @@ public class Parser {
     }
 
     public void match(int tag) throws IOException {
-        if (lookahead.tag == tag) {
+        if (lookaheadToken.getTag() == tag) {
             move();
         } else {
             error("syntax error");
@@ -77,61 +70,61 @@ public class Parser {
     // block -> { decls stmts }
     private Stmt block() throws IOException {
         match('{');
-        Environment savedEnv = top;
-        this.top = new Environment(top);
+        Environment savedEnv = currentSymbolTable;
+        this.currentSymbolTable = new Environment(currentSymbolTable);
 
         decls();
         Stmt stmt = stmts();
         match('}');
-        this.top = savedEnv;
+        this.currentSymbolTable = savedEnv;
         return stmt;
     }
 
     //Declarations end up in symbol-table entries for identifiers
     //Declarations can also result in instructions to reserve storage for the identifiers at runtime
     private void decls() throws IOException {
-        while (lookahead.tag == Tag.BASIC) { // D -> type ID
+        while (lookaheadToken.getTag() == Tag.BASIC) { // D -> type ID
             Type type = type();
-            Token tok = lookahead;
+            Token tok = lookaheadToken;
             match(Tag.ID);
             match(';');
 
-            Id id = new Id((Word) tok, type, used);
-            top.put(tok, id);
-            used = used + type.width;
+            Id id = new Id((Word) tok, type, storageUsedForDeclarations);
+            currentSymbolTable.put(tok, id);
+            storageUsedForDeclarations = storageUsedForDeclarations + type.width;
         }
     }
 
     private Type type() throws IOException {
-        Type type = (Type) lookahead; //expect lookahead.Ttag == Tag.BASIC
+        Type type = (Type) lookaheadToken; //expect lookahead.Ttag == Tag.BASIC
         match(Tag.BASIC);
-        if (lookahead.tag != '[') return type; // T -> basic
+        if (lookaheadToken.getTag() != '[') return type; // T -> basic
         else return dims(type); // return array type
     }
 
     private Type dims(Type type) throws IOException {
         match('[');
-        Token tok = lookahead;
+        Token tok = lookaheadToken;
         match(Tag.NUM);
         match(']');
 
-        if (lookahead.tag == '[') {
+        if (lookaheadToken.getTag() == '[') {
             type = dims(type);
         }
 
-        return new Array(((Num) tok).value, type);
+        return new Array(((Num) tok).getValue(), type);
     }
 
     private Stmt stmts() throws IOException {
-        if (lookahead.tag == '}') return Stmt.NULL;
+        if (lookaheadToken.getTag() == '}') return Stmt.NULL;
         else return new Seq(stmt(), stmts());
     }
 
     private Stmt stmt() throws IOException {
         Expr expr;
-        Stmt s, s1, s2;
+        Stmt s1, s2;
         Stmt savedStatement;    //Saved enclosing loop for breaks
-        switch (lookahead.tag) {
+        switch (lookaheadToken.getTag()) {
             case ';':
                 move();
                 return Stmt.NULL;
@@ -142,7 +135,7 @@ public class Parser {
                 expr = bool();
                 match(')');
                 s1 = stmt();
-                if (lookahead.tag != Tag.ELSE) return new If(expr, s1);
+                if (lookaheadToken.getTag() != Tag.ELSE) return new If(expr, s1);
                 match(Tag.ELSE);
                 s2 = stmt();
                 return new Else(expr, s1, s2);
@@ -190,13 +183,13 @@ public class Parser {
 
     private Stmt assign() throws IOException {
         Stmt stmt;
-        Token token = lookahead;
+        Token token = lookaheadToken;
         match(Tag.ID);
-        Id id = top.get(token);
+        Id id = currentSymbolTable.get(token);
 
         if (id == null) error("%s is undeclared".formatted(token));
 
-        if (lookahead.tag == '=') {
+        if (lookaheadToken.getTag() == '=') {
             move();
             stmt = new Set(id, bool());
         } else {
@@ -211,8 +204,8 @@ public class Parser {
     private Expr bool() throws IOException {
         Expr expr = join();
 
-        while (lookahead.tag == Tag.OR) {
-            Token token = lookahead;
+        while (lookaheadToken.getTag() == Tag.OR) {
+            Token token = lookaheadToken;
             move();
             expr = new Or(token, expr, join());
         }
@@ -223,8 +216,8 @@ public class Parser {
     private Expr join() throws IOException {
         Expr expr = equality();
 
-        while (lookahead.tag == Tag.AND) {
-            Token token = lookahead;
+        while (lookaheadToken.getTag() == Tag.AND) {
+            Token token = lookaheadToken;
             move();
             expr = new And(token, expr, equality());
         }
@@ -234,8 +227,8 @@ public class Parser {
 
     private Expr equality() throws IOException {
         Expr expr = rel();
-        while (lookahead.tag == Tag.EQ || lookahead.tag == Tag.NE) {
-            Token token = lookahead;
+        while (lookaheadToken.getTag() == Tag.EQ || lookaheadToken.getTag() == Tag.NE) {
+            Token token = lookaheadToken;
             move();
             expr = new Rel(token, expr, rel());
         }
@@ -245,12 +238,12 @@ public class Parser {
 
     private Expr rel() throws IOException {
         Expr expr = expr();
-        switch (lookahead.tag) {
+        switch (lookaheadToken.getTag()) {
             case '<':
             case Tag.LE:
             case Tag.GE:
             case '>':
-                Token token = lookahead;
+                Token token = lookaheadToken;
                 move();
                 return new Rel(token, expr, expr());
             default:
@@ -261,8 +254,8 @@ public class Parser {
     private Expr expr() throws IOException {
         Expr expr = term();
 
-        while (lookahead.tag == '+' || lookahead.tag == '-') {
-            Token token = lookahead;
+        while (lookaheadToken.getTag() == '+' || lookaheadToken.getTag() == '-') {
+            Token token = lookaheadToken;
             move();
             expr = new Arith(token, expr, term());
         }
@@ -274,8 +267,8 @@ public class Parser {
     private Expr term() throws IOException {
         Expr expr = unary();
 
-        while (lookahead.tag == '*' || lookahead.tag == '/') {
-            Token token = lookahead;
+        while (lookaheadToken.getTag() == '*' || lookaheadToken.getTag() == '/') {
+            Token token = lookaheadToken;
             move();
             expr = new Arith(token, expr, unary());
         }
@@ -284,11 +277,11 @@ public class Parser {
     }
 
     private Expr unary() throws IOException {
-        if (lookahead.tag == '-') {
+        if (lookaheadToken.getTag() == '-') {
             move();
             return new Unary(Word.MINUS, unary());
-        } else if (lookahead.tag == '!') {
-            Token token = lookahead;
+        } else if (lookaheadToken.getTag() == '!') {
+            Token token = lookaheadToken;
             move();
             return new Not(token, unary());
         } else return factor();
@@ -297,18 +290,18 @@ public class Parser {
     private Expr factor() throws IOException {
         Expr expr = null;
 
-        switch (lookahead.tag) {
+        switch (lookaheadToken.getTag()) {
             case '(':
                 move();
                 expr = bool();
                 match(')');
                 return expr;
             case Tag.NUM:
-                expr = new Constant(lookahead, Type.INT);
+                expr = new Constant(lookaheadToken, Type.INT);
                 move();
                 return expr;
             case Tag.REAL:
-                expr = new Constant(lookahead, Type.FLOAT);
+                expr = new Constant(lookaheadToken, Type.FLOAT);
                 move();
                 return expr;
             case Tag.TRUE:
@@ -320,12 +313,12 @@ public class Parser {
                 move();
                 return expr;
             case Tag.ID:
-                Id id = top.get(lookahead);
+                Id id = currentSymbolTable.get(lookaheadToken);
                 if (id == null)  {
-                    error("%s is undeclared".formatted(lookahead.toString()));
+                    error("%s is undeclared".formatted(lookaheadToken.toString()));
                 }
                 move();
-                if (lookahead.tag != '[') return id;
+                if (lookaheadToken.getTag() != '[') return id;
                 else return offset(id);
             default:
                 error("syntax error");
@@ -335,26 +328,26 @@ public class Parser {
 
     private Access offset(Id id)  throws IOException {
         Expr i;
-        Expr w;
+        Expr width;
         Expr t1, t2;
         Expr loc;
 
-        Type type = id.type;
+        Type type = id.getType();
 
         match('['); i = bool(); match(']'); // first index, I -> [ E ]
 
-        type = ((Array)type).of;
-        w = new Constant(type.width);
-        t1 = new Arith(new Token('*'), i, w);
+        type = ((Array)type).getType();
+        width = new Constant(type.width);
+        t1 = new Arith(new Token('*'), i, width);
         loc = t1;
 
-        while (lookahead.tag == '[') {      // multi-dimensional array
+        while (lookaheadToken.getTag() == '[') {      // multi-dimensional array
             match('['); i = bool(); match(']');
-            type = ((Array)type).of;
+            type = ((Array)type).getType();
 
-            w = new Constant(type.width);
+            width = new Constant(type.width);
 
-            t1 = new Arith(new Token('*'), i, w);
+            t1 = new Arith(new Token('*'), i, width);
             t2 = new Arith(new Token('+'), loc, t1);
 
             loc = t2;

@@ -4,8 +4,8 @@ import com.keresman.lexer.Lexer;
 
 public class Node {
 
-    private int lexline = Lexer.line;
-    static int labels = 0;
+    private final int lexline = Lexer.line;
+    private static int labels = 0;
 
     public void error(String error) {
         throw new RuntimeException("Error near line %d: %s".formatted(lexline, error));

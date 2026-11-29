@@ -1,13 +1,13 @@
 package com.keresman.inter.expr;
 
 import com.keresman.inter.Node;
-import com.keresman.lexer.Token;
+import com.keresman.types.Token;
 import com.keresman.symbols.Type;
 
 public class Expr extends Node {
 
-    public Token op;
-    public Type type;
+    Token op;
+    Type type;
 
     Expr(Token token, Type type) {
         this.op = token;
@@ -41,5 +41,8 @@ public class Expr extends Node {
     public String toString() {
         return op.toString();
     }
-    
+
+    public Type getType() {
+        return type;
+    }
 }

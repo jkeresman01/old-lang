@@ -9,15 +9,18 @@ import com.keresman.symbols.Type;
 //Implement assignment to an array element
 public class SetElem extends Stmt {
 
-    public Id array;
-    public Expr index;
-    public Expr expr;
+    private final Id array;
+    private final Expr index;
+    private final Expr expr;
 
     public SetElem(Access access, Expr expr) {
-        this.array = access.array;
-        this.index = access.index;
+        this.array = access.getArray();
+        this.index = access.getIndex();
         this.expr = expr;
-        if (check(access.type, this.expr.type) == null) error("type error");
+
+        if (check(access.getType(), this.expr.getType()) == null)  {
+            error("type error");
+        }
     }
 
     public Type check(Type type1, Type type2) {
