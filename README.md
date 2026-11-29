@@ -18,6 +18,28 @@ mvn clean package
 java -cp target/classes com.keresman.Main < program.txt
 ```
 
+## Grammar ##
+
+```
+ program -> block
+ block   -> { decls stmts }
+ decls   -> (type ID ;)*
+ type    -> basic dims?
+ dims    -> [ NUM ] dims?
+ stmts   -> (stmt)*
+ stmt    -> ; | if ( bool ) stmt | if ( bool ) stmt else stmt
+           | while ( bool ) stmt | do stmt while ( bool ) ; | break ;
+           | block | assignment
+ bool    -> join (|| join)*
+ join    -> equality (&& equality)*
+ equality-> rel ((== | !=) rel)*
+ rel     -> expr ((< | <= | >= | >) expr)?
+ expr    -> term ((+ | -) term)*
+ term    -> unary ((* | /) unary)*
+ unary   -> - unary | ! unary | factor
+ factor  -> ( bool ) | NUM | REAL | true | false | ID | ID arrayAccess
+```
+
 #### Examples ####
 
 ```bash
