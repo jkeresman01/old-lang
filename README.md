@@ -1,11 +1,10 @@
 <div align="center">
 
-  <img src="https://raw.githubusercontent.com/github/explore/main/topics/java/java.png" height="100" alt="Java Logo" />
-
   <h1>old-lang</h1>
 
-  <p>A small compiler front end in Java, based on the one in the Dragon Book. It reads
-  a program from standard input and prints three-address code to standard output.</p>
+  <img src="https://raw.githubusercontent.com/github/explore/main/topics/java/java.png" height="100" alt="Java Logo" />
+
+  <h6>A small compiler front end in Java, based on the one in the Dragon Book..</h6>
 
   ![Java](https://img.shields.io/badge/Java-21+-blue?style=for-the-badge&logo=java)
 
@@ -19,7 +18,7 @@ mvn clean package
 java -cp target/classes com.keresman.Main < program.txt
 ```
 
-####Examples ####
+#### Examples ####
 
 ```bash
 {
