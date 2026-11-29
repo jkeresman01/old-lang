@@ -12,6 +12,6 @@ public class Real extends Token{
 
     @Override
     public String toString() {
-        return "Real{" + "value=" + value + '}';
+        return "" + value;
     }
 }

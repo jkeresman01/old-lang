@@ -1,8 +1,24 @@
 package com.keresman.parser;
 
-import com.keresman.inter.expr.*;
-import com.keresman.inter.stmt.*;
-import com.keresman.lexer.Else;
+import com.keresman.inter.expr.Access;
+import com.keresman.inter.expr.And;
+import com.keresman.inter.expr.Arith;
+import com.keresman.inter.expr.Constant;
+import com.keresman.inter.expr.Expr;
+import com.keresman.inter.expr.Id;
+import com.keresman.inter.expr.Not;
+import com.keresman.inter.expr.Or;
+import com.keresman.inter.expr.Rel;
+import com.keresman.inter.expr.Unary;
+import com.keresman.inter.stmt.Break;
+import com.keresman.inter.stmt.Do;
+import com.keresman.inter.stmt.Else;
+import com.keresman.inter.stmt.If;
+import com.keresman.inter.stmt.Seq;
+import com.keresman.inter.stmt.Set;
+import com.keresman.inter.stmt.SetElem;
+import com.keresman.inter.stmt.Stmt;
+import com.keresman.inter.stmt.While;
 import com.keresman.lexer.Lexer;
 import com.keresman.lexer.Num;
 import com.keresman.lexer.Tag;
@@ -33,7 +49,7 @@ public class Parser {
     }
 
     public void move() throws IOException {
-        lexer.scan();
+        this.lookahead = lexer.scan();
     }
 
     public void error(String msg) {
@@ -41,8 +57,11 @@ public class Parser {
     }
 
     public void match(int tag) throws IOException {
-        if (lookahead.tag == tag) move();
-        else error("syntax error");
+        if (lookahead.tag == tag) {
+            move();
+        } else {
+            error("syntax error");
+        }
     }
 
     //program -> block
@@ -64,6 +83,7 @@ public class Parser {
         decls();
         Stmt stmt = stmts();
         match('}');
+        this.top = savedEnv;
         return stmt;
     }
 
@@ -75,6 +95,7 @@ public class Parser {
             Token tok = lookahead;
             match(Tag.ID);
             match(';');
+
             Id id = new Id((Word) tok, type, used);
             top.put(tok, id);
             used = used + type.width;
@@ -82,7 +103,7 @@ public class Parser {
     }
 
     private Type type() throws IOException {
-        Type type = (Type) lookahead;
+        Type type = (Type) lookahead; //expect lookahead.Ttag == Tag.BASIC
         match(Tag.BASIC);
         if (lookahead.tag != '[') return type; // T -> basic
         else return dims(type); // return array type
@@ -126,9 +147,9 @@ public class Parser {
                 s2 = stmt();
                 return new Else(expr, s1, s2);
             case Tag.WHILE:
-                While whilenode = new While();
+                While whileNode = new While();
                 savedStatement = Stmt.ENCLOSING;
-                Stmt.ENCLOSING = savedStatement;
+                Stmt.ENCLOSING = whileNode;
 
                 // while (bool) s1
                 match(Tag.WHILE);
@@ -136,15 +157,15 @@ public class Parser {
                 expr = bool();
                 match(')');
                 s1 = stmt();
-                whilenode.init(expr, s1);
+                whileNode.init(expr, s1);
 
                 Stmt.ENCLOSING = savedStatement;  //reset Stmt.Enclosing
-                return whilenode;
+                return whileNode;
             case Tag.DO:
                 // do stmt while (bool);
                 Do doNode = new Do();
                 savedStatement = Stmt.ENCLOSING;
-                Stmt.ENCLOSING = savedStatement;
+                Stmt.ENCLOSING = doNode;
 
                 match(Tag.DO);
                 s1 = stmt();
@@ -170,7 +191,7 @@ public class Parser {
     private Stmt assign() throws IOException {
         Stmt stmt;
         Token token = lookahead;
-
+        match(Tag.ID);
         Id id = top.get(token);
 
         if (id == null) error("%s is undeclared".formatted(token));

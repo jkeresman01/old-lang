@@ -1,7 +1,5 @@
 package com.keresman.inter.stmt;
 
-import java.util.Optional;
-
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.Id;
 import com.keresman.symbols.Type;
@@ -14,12 +12,17 @@ public class Set extends Stmt{
     public Set(Id id, Expr expr) {
         this.id = id;
         this.expr = expr;
+
+        if (check(id.type, expr.type) == null) {
+            System.out.println("DEBUG: Id-type: %s - Expr.type: %s".formatted(id.type, expr.type));
+            error("Type error");
+        }
     }
 
-    public Optional<Type> check(Type type1, Type type2) {
-        if (Type.isNumeric(type1) && Type.isNumeric(type2)) return Optional.ofNullable(type2);
-        else if (type1 == Type.BOOL && type2 == Type.BOOL) return Optional.of(Type.BOOL);
-        else return Optional.empty();
+    public Type check(Type type1, Type type2) {
+        if (Type.isNumeric(type1) && Type.isNumeric(type2)) return type2;
+        else if (type1 == Type.BOOL && type2 == Type.BOOL) return type2;
+        else return null;
     }
 
     @Override

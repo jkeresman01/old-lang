@@ -3,8 +3,6 @@ package com.keresman.inter.expr;
 import com.keresman.lexer.Token;
 import com.keresman.symbols.Type;
 
-import java.util.Optional;
-
 // Implements binary operators like '+' or '*'
 public class Arith extends Op {
 
@@ -17,14 +15,11 @@ public class Arith extends Op {
         this.expr1 = expr1;
         this.expr2 = expr2;
 
-        //Check whether the two operands can be coerced to a common numeric type
-        Optional<Type> typeOpt = Type.max(expr1.type, expr2.type);
+        //AAAAAAAA, if they can be coerced to a common numeric type cool, otherwise report a type error
+        type = Type.max(expr1.type, expr2.type);
 
-        //AAAAAAAA, if they can be coerced to a common numeric type cool, otherwise report a type a error
-        if (typeOpt.isPresent()) {
-            type = typeOpt.get();
-        } else {
-            error("type error");
+        if (type == null) {
+            error("type error, type1: %s - type2: %s".formatted(expr1.type, expr2.type));
         }
     }
 

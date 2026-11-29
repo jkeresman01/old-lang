@@ -1,7 +1,6 @@
-package com.keresman.lexer;
+package com.keresman.inter.stmt;
 
 import com.keresman.inter.expr.Expr;
-import com.keresman.inter.stmt.Stmt;
 import com.keresman.symbols.Type;
 
 //Handles conditionals with else parts

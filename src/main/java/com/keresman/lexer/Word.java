@@ -13,7 +13,7 @@ public class Word extends Token{
     public static final Word FALSE = new Word(Tag.TRUE, "false");
     public static final Word TEMP = new Word(Tag.TEMP, "t");
 
-    public String lexeme = "";
+    public String lexeme;
 
     public Word(int tag, String lexeme) {
         super(tag);
@@ -22,6 +22,6 @@ public class Word extends Token{
 
     @Override
     public String toString() {
-        return "Word{" + "lexeme='" + lexeme + '\'' + '}';
+        return lexeme;
     }
 }

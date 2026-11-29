@@ -20,6 +20,6 @@ public class Node {
     }
 
     public void emit(String s) {
-        System.out.print("\t" + s);
+        System.out.println("\t" + s);
     }
 }

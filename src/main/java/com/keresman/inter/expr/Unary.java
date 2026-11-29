@@ -1,6 +1,5 @@
 package com.keresman.inter.expr;
 
-import java.util.Optional;
 import com.keresman.lexer.Token;
 import com.keresman.symbols.Type;
 
@@ -12,13 +11,9 @@ public class Unary extends Expr {
     public Unary(Token token, Expr expr) {
         super(token, null);
         this.expr = expr;
+        this.type = Type.max(Type.INT, expr.type);
 
-        Optional<Type> typeOpt = Type.max(Type.INT, expr.type);
-
-        //AAAAAAAA, buts
-        if (typeOpt.isPresent()) {
-            type = typeOpt.get();
-        } else {
+        if (type == null) {
             error("type error");
         }
     }

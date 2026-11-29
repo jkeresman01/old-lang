@@ -7,7 +7,7 @@ import com.keresman.inter.expr.Id;
 
 public class Environment{
 
-    private Map<Token, Id> table = new HashMap<>();
+    private final Map<Token, Id> table;
 
     protected Environment prev;
 

@@ -16,6 +16,7 @@ public class SetElem extends Stmt {
     public SetElem(Access access, Expr expr) {
         this.array = access.array;
         this.index = access.index;
+        this.expr = expr;
         if (check(access.type, this.expr.type) == null) error("type error");
     }
 

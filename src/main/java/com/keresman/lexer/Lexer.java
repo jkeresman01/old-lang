@@ -74,7 +74,7 @@ public class Lexer {
                     return Word.EQ;
                 }
 
-                return new Token('|');
+                return new Token('=');
             case '!':
                 if (readChar('=')) {
                     return Word.NE;
@@ -142,8 +142,9 @@ public class Lexer {
             return word;
         }
 
+        Token token = new Token(peek);
         peek = ' ';
 
-        return new Token(peek);
+        return token;
     }
     }
