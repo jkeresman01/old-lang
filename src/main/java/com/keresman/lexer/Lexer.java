@@ -26,8 +26,6 @@ public class Lexer {
 
     public static int line = 1;
 
-    private static final int EOF = -1;
-
     private final Map<String, Word> words = new HashMap<>();
     private final Reader input;
     private int peek = ' ';
@@ -106,15 +104,7 @@ public class Lexer {
      * @throws IOException if the input cannot be read
      */
     public Token scan() throws IOException {
-        for (;; readChar()) {
-            if (peek == ' ' || peek == '\t' || peek == '\r') {
-                continue;
-            } else if (peek == '\n') {
-                line++;
-            } else {
-                break;
-            }
-        }
+        skipWhitespaceAndNewLine();
 
         switch (peek) {
             case '&': return operator('&', '&', Word.AND);
@@ -123,7 +113,7 @@ public class Lexer {
             case '!': return operator('!', '=', Word.NE);
             case '<': return operator('<', '=', Word.LE);
             case '>': return operator('>', '=', Word.GE);
-            case EOF: return new Token(EOF);
+            case Tag.EOF: return new Token(Tag.EOF);
         }
 
         if (Character.isDigit(peek)) {
@@ -138,6 +128,18 @@ public class Lexer {
         peek = ' ';
 
         return token;
+    }
+
+    private void skipWhitespaceAndNewLine() throws IOException {
+        for (;; readChar()) {
+            if (peek == ' ' || peek == '\t' || peek == '\r') {
+                continue;
+            } else if (peek == '\n') {
+                line++;
+            } else {
+                break;
+            }
+        }
     }
 
     private Token scanNumber() throws IOException {
