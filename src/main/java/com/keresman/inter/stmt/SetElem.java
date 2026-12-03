@@ -50,7 +50,7 @@ public class SetElem extends Stmt {
      * @return the value type if the assignment is allowed, otherwise an empty
      *         Optional
      */
-    private static Optional<Type> check(Type elementType, Type valueType) {
+    private Optional<Type> check(Type elementType, Type valueType) {
         if (elementType instanceof Array || valueType instanceof Array) {
             return Optional.empty();
         } else if (elementType == valueType) {

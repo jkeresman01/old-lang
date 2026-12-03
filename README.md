@@ -15,7 +15,7 @@
 
 ```bash
 mvn clean package
-java -cp target/classes com.keresman.Main < program.txt
+java -cp target/classes com.keresman.Main < examples/program.txt
 ```
 
 ## Grammar ##

@@ -49,7 +49,7 @@ public class Set extends Stmt {
      * @return the value type if the assignment is allowed, otherwise an empty
      *         Optional
      */
-    private static Optional<Type> check(Type targetType, Type valueType) {
+    private Optional<Type> check(Type targetType, Type valueType) {
         if (Type.isNumeric(targetType) && Type.isNumeric(valueType)) {
             return Optional.of(valueType);
         } else if (targetType == Type.BOOL && valueType == Type.BOOL) {
