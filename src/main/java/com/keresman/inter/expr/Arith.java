@@ -18,16 +18,13 @@ public class Arith extends Op {
     private final Expr right;
 
     /**
-     * Creates a binary arithmetic expression and computes its result type.
+     * Creates an arithmetic expression with the operator's source location.
      *
-     * @param token the operator token, for example the plus sign
-     * @param left the left operand
-     * @param right the right operand
+     * @param token arithmetic operator
+     * @param left left operand
+     * @param right right operand
+     * @param sourcePosition location of the operator in source
      */
-    public Arith(Token token, Expr left, Expr right) {
-        this(token, left, right, left.getSourcePosition());
-    }
-
     public Arith(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
         super(token, null, sourcePosition);
 

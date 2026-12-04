@@ -12,16 +12,13 @@ import com.keresman.types.Token;
 public class And extends Logical {
 
     /**
-     * Creates a conjunction node.
+     * Creates a conjunction node with the operator's source location.
      *
-     * @param token the operator token (&&)
-     * @param left the left operand, evaluated first
-     * @param right the right operand, evaluated only if the left is true
+     * @param token conjunction operator
+     * @param left left operand
+     * @param right right operand
+     * @param sourcePosition location of the operator in source
      */
-    public And(Token token, Expr left, Expr right) {
-        super(token, left, right);
-    }
-
     public And(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
         super(token, left, right, sourcePosition);
     }

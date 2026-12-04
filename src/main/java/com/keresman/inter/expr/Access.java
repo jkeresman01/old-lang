@@ -22,18 +22,13 @@ public class Access extends Op {
     private final Expr indexExpr;
 
     /**
-     * Creates an array access node.
+     * Creates an array access at a specific source location.
      *
-     * @param arrayId the identifier of the array being accessed
-     * @param indexExpr the expression that computes the element index
-     * @param elementType the type of one element of the array
+     * @param arrayId array variable being accessed
+     * @param indexExpr expression computing the element offset
+     * @param elementType type of the selected element
+     * @param sourcePosition location of this access in source
      */
-    public Access(Id arrayId, Expr indexExpr, Type elementType) {
-        super(INDEX_OPERATOR, elementType);
-        this.arrayId = arrayId;
-        this.indexExpr = indexExpr;
-    }
-
     public Access(Id arrayId, Expr indexExpr, Type elementType, SourcePosition sourcePosition) {
         super(INDEX_OPERATOR, elementType, sourcePosition);
         this.arrayId = arrayId;

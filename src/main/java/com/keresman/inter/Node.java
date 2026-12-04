@@ -2,6 +2,7 @@ package com.keresman.inter;
 
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.diagnostics.TypeException;
+import lombok.Getter;
 
 /**
  * Base class for all nodes of the intermediate-representation tree
@@ -11,6 +12,7 @@ import com.keresman.diagnostics.TypeException;
  * source line the node was created on, generation of unique jump labels,
  * and emission of three-address code to standard output.
  */
+@Getter
 public class Node {
 
     protected static final int FALLTHROUGH = 0;
@@ -18,16 +20,20 @@ public class Node {
     private final SourcePosition sourcePosition;
     private static int labels = 0;
 
+    /**
+     * Creates a node with the default source location.
+     **/
     protected Node() {
         this(new SourcePosition(1, 1));
     }
 
+    /**
+     * Creates a node associated with a source location.
+     *
+     * @param sourcePosition position used for diagnostics from this node
+     */
     protected Node(SourcePosition sourcePosition) {
         this.sourcePosition = sourcePosition;
-    }
-
-    public SourcePosition getSourcePosition() {
-        return sourcePosition;
     }
 
     /**
@@ -40,6 +46,12 @@ public class Node {
         error(error, sourcePosition);
     }
 
+    /**
+     * Throws a type diagnostic at the supplied source location.
+     *
+     * @param error description of the type error
+     * @param position location where the error was detected
+     */
     public void error(String error, SourcePosition position) {
         throw new TypeException(position, error);
     }
@@ -71,4 +83,5 @@ public class Node {
     public void emit(String instructions) {
         System.out.println("\t" + instructions);
     }
+
 }

@@ -14,16 +14,13 @@ import com.keresman.types.Token;
 public class Or extends Logical {
 
     /**
-     * Creates a disjunction node.
+     * Creates a disjunction node with the operator's source location.
      *
-     * @param token the operator token (||)
-     * @param left the left operand, evaluated first
-     * @param right the right operand, evaluated only if the left is false
+     * @param token disjunction operator
+     * @param left left operand
+     * @param right right operand
+     * @param sourcePosition location of the operator in source
      */
-    public Or(Token token, Expr left, Expr right) {
-        super(token, left, right);
-    }
-
     public Or(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
         super(token, left, right, sourcePosition);
     }

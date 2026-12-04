@@ -30,19 +30,23 @@ public class Constant extends Expr {
         super(token, type);
     }
 
+    /**
+     * Creates a literal expression with its source location.
+     *
+     * @param token token containing the literal
+     * @param type static type of the literal
+     * @param sourcePosition location of the literal in source
+     */
     public Constant(Token token, Type type, SourcePosition sourcePosition) {
         super(token, type, sourcePosition);
     }
 
     /**
-     * Creates an integer constant.
+     * Creates an integer constant with an associated source location.
      *
-     * @param value the integer value
+     * @param value integer value
+     * @param sourcePosition location associated with the constant
      */
-    public Constant(int value) {
-        super(new Num(value), Type.INT);
-    }
-
     public Constant(int value, SourcePosition sourcePosition) {
         super(new Num(value), Type.INT, sourcePosition);
     }

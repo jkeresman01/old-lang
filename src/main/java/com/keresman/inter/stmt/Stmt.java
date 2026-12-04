@@ -12,10 +12,16 @@ import com.keresman.inter.Node;
  */
 public abstract class Stmt extends Node {
 
+    /** Creates a statement with the default source location. */
     protected Stmt() {
         super();
     }
 
+    /**
+     * Creates a statement associated with a source location.
+     *
+     * @param sourcePosition position used for diagnostics from this statement
+     */
     protected Stmt(SourcePosition sourcePosition) {
         super(sourcePosition);
     }

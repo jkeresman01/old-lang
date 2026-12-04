@@ -17,15 +17,12 @@ import com.keresman.types.Token;
 public class Op extends Expr {
 
     /**
-     * Creates an operator expression.
+     * Creates an operator expression at a specific source location.
      *
-     * @param token the operator token
-     * @param type the type of the expression's result
+     * @param token operator token
+     * @param type result type
+     * @param sourcePosition location of the operator in source
      */
-    public Op(Token token, Type type) {
-        super(token, type);
-    }
-
     public Op(Token token, Type type, SourcePosition sourcePosition) {
         super(token, type, sourcePosition);
     }

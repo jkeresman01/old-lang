@@ -17,7 +17,8 @@ import java.util.Map;
  * It recognizes the reserved words (if, else, while, do, break, true, false
  * and the basic type names), identifiers, integer and real numbers, the
  * two-character operators &&, ||, ==, !=, <= and >=, and falls back to a
- * single-character token for anything else. Identifiers are interned in a
+ * single-character token for anything else. Text from {@code ##} to the end
+ * of its line is ignored. Identifiers are interned in a
  * table, so every occurrence of the same name yields the same Word object.
  * That is what lets the symbol table use tokens as map keys.
  *
@@ -79,6 +80,11 @@ public class Lexer {
         }
     }
 
+    /**
+     * Returns the position of the current lookahead character.
+     *
+     * @return current one-based source position
+     */
     public SourcePosition getPosition() {
         return new SourcePosition(line, Math.max(column, 1));
     }

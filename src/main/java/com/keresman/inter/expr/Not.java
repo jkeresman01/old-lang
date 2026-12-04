@@ -15,15 +15,12 @@ import com.keresman.types.Token;
 public class Not extends Logical {
 
     /**
-     * Creates a negation node.
+     * Creates a negation node with the operator's source location.
      *
-     * @param token the operator token (!)
-     * @param operand the boolean expression being negated
+     * @param token negation operator
+     * @param operand expression being negated
+     * @param sourcePosition location of the operator in source
      */
-    public Not(Token token, Expr operand) {
-        super(token, operand, operand);
-    }
-
     public Not(Token token, Expr operand, SourcePosition sourcePosition) {
         super(token, operand, operand, sourcePosition);
     }

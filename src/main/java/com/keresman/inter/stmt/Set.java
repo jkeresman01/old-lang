@@ -25,6 +25,13 @@ public class Set extends Stmt {
     private final Id target;
     private final Expr value;
 
+    /**
+     * Creates an assignment with the location of its assignment operator.
+     *
+     * @param target identifier receiving the value
+     * @param value expression assigned to the identifier
+     * @param sourcePosition location of the assignment operator
+     */
     public Set(Id target, Expr value, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.target = target;

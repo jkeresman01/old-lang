@@ -18,21 +18,13 @@ public class Id extends Expr {
     private final int relativeAddress;
 
     /**
-     * Creates an identifier.
+     * Creates an identifier expression at the location of this source use.
      *
-     * @param name the word token holding the variable name
-     * @param type the declared type of the variable
-     * @param relativeAddress the relative address of the variable's storage
-     * @throws IllegalArgumentException if relativeAddress is negative
+     * @param name token naming the identifier
+     * @param type declared type
+     * @param relativeAddress relative storage address
+     * @param sourcePosition location of this identifier occurrence
      */
-    public Id(Word name, Type type, int relativeAddress) {
-        super(name, type);
-        if (relativeAddress < 0) {
-            throw new IllegalArgumentException("Negative address: " + relativeAddress);
-        }
-        this.relativeAddress = relativeAddress;
-    }
-
     public Id(Word name, Type type, int relativeAddress, SourcePosition sourcePosition) {
         super(name, type, sourcePosition);
         if (relativeAddress < 0) {

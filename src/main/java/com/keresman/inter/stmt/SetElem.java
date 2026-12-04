@@ -34,6 +34,13 @@ public class SetElem extends Stmt {
         this(target, value, target.getSourcePosition());
     }
 
+    /**
+     * Creates an array-element assignment with its operator location.
+     *
+     * @param target array element receiving the value
+     * @param value expression assigned to the element
+     * @param sourcePosition location of the assignment operator
+     */
     public SetElem(Access target, Expr value, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.arrayId = target.getArrayId();

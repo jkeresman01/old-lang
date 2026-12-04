@@ -18,16 +18,13 @@ import java.util.Optional;
 public class Rel extends Logical {
 
     /**
-     * Creates a relational expression and checks its operand types.
+     * Creates a comparison node with the operator's source location.
      *
-     * @param token the relational operator token
-     * @param left the left operand
-     * @param right the right operand
+     * @param token relational operator
+     * @param left left operand
+     * @param right right operand
+     * @param sourcePosition location of the operator in source
      */
-    public Rel(Token token, Expr left, Expr right) {
-        super(token, left, right);
-    }
-
     public Rel(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
         super(token, left, right, sourcePosition);
     }

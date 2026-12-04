@@ -14,15 +14,12 @@ public class Unary extends Expr {
     private final Expr operand;
 
     /**
-     * Creates a unary expression and computes its result type.
+     * Creates a unary arithmetic expression with its operator location.
      *
-     * @param token the operator token, for example the minus sign
-     * @param operand the expression the operator is applied to
+     * @param token unary operator
+     * @param operand expression to which the operator applies
+     * @param sourcePosition location of the operator in source
      */
-    public Unary(Token token, Expr operand) {
-        this(token, operand, operand.getSourcePosition());
-    }
-
     public Unary(Token token, Expr operand, SourcePosition sourcePosition) {
         super(token, null, sourcePosition);
         this.operand = operand;

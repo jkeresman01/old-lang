@@ -21,17 +21,13 @@ public class Logical extends Expr {
     protected final Expr right;
 
     /**
-     * Creates a logical expression and computes its result type.
+     * Creates a logical expression with the operator's source location.
      *
-     * @param token the operator token
-     * @param left the left operand
-     * @param right the right operand; for a unary operator such as not, pass
-     *        the same expression as left
+     * @param token logical operator
+     * @param left left operand
+     * @param right right operand
+     * @param sourcePosition location of the operator in source
      */
-    public Logical(Token token, Expr left, Expr right) {
-        this(token, left, right, left.getSourcePosition());
-    }
-
     public Logical(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
         super(token, null, sourcePosition);
 
