@@ -1,6 +1,7 @@
 package com.keresman.inter;
 
-import com.keresman.lexer.Lexer;
+import com.keresman.diagnostics.SourcePosition;
+import com.keresman.diagnostics.TypeException;
 
 /**
  * Base class for all nodes of the intermediate-representation tree
@@ -14,17 +15,17 @@ public class Node {
 
     protected static final int FALLTHROUGH = 0;
 
-    private final int lexline = Lexer.line;
+    private final int lexline = 1;
     private static int labels = 0;
 
     /**
      * Aborts compilation with a message that includes the source line.
      *
      * @param error human-readable description of the problem
-     * @throws RuntimeException always
+     * @throws TypeException always
      */
     public void error(String error) {
-        throw new RuntimeException("Error near line %d: %s".formatted(lexline, error));
+        throw new TypeException(new SourcePosition(lexline, 1), error);
     }
 
     /**

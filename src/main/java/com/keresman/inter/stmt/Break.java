@@ -1,5 +1,8 @@
 package com.keresman.inter.stmt;
 
+import com.keresman.diagnostics.SourcePosition;
+import com.keresman.diagnostics.UnenclosedBreakException;
+
 /**
  * A break statement, which jumps out of the innermost enclosing loop.
  *
@@ -20,7 +23,7 @@ public class Break extends Stmt {
      */
     public Break() {
         if (Stmt.ENCLOSING == Stmt.NULL) {
-            error("Unenclosed break");
+            throw new UnenclosedBreakException(new SourcePosition(1, 1));
         }
 
         this.enclosingLoop = Stmt.ENCLOSING;

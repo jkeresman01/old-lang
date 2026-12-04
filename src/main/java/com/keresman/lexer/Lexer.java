@@ -1,6 +1,7 @@
 package com.keresman.lexer;
 
 import com.keresman.types.*;
+import com.keresman.diagnostics.SourcePosition;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -24,11 +25,11 @@ import java.util.Map;
  */
 public class Lexer {
 
-    public static int line = 1;
-
     private final Map<String, Word> words = new HashMap<>();
     private final Reader input;
     private int peek = ' ';
+    private int line = 1;
+    private int column = 1;
 
     /**
      * Creates a lexer that reads from standard input.
@@ -67,6 +68,16 @@ public class Lexer {
 
     private void readChar() throws IOException {
         peek = input.read();
+        if (peek == '\n') {
+            line++;
+            column = 1;
+        } else if (peek != Tag.EOF) {
+            column++;
+        }
+    }
+
+    public SourcePosition getPosition() {
+        return new SourcePosition(line, column);
     }
 
     /**
@@ -135,7 +146,7 @@ public class Lexer {
             if (peek == ' ' || peek == '\t' || peek == '\r') {
                 continue;
             } else if (peek == '\n') {
-                line++;
+                continue;
             } else {
                 break;
             }

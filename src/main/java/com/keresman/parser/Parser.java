@@ -26,7 +26,9 @@ import com.keresman.types.Tag;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
 import com.keresman.types.Word;
-import com.keresman.environement.Environment;
+import com.keresman.environment.Environment;
+import com.keresman.diagnostics.SyntaxException;
+import com.keresman.diagnostics.UndeclaredSymbolException;
 
 import java.io.IOException;
 
@@ -86,10 +88,10 @@ public class Parser {
      * Aborts parsing with a message that includes the current line.
      *
      * @param message description of the problem
-     * @throws RuntimeException always
+     * @throws SyntaxException always
      */
     public void error(String message) {
-        throw new RuntimeException("Near line %d: %s".formatted(Lexer.line, message));
+        throw new SyntaxException(lexer.getPosition(), message);
     }
 
     /**
@@ -103,7 +105,8 @@ public class Parser {
         if (lookahead.getTag() == tag) {
             move();
         } else {
-            error("syntax error, expected tag %d but found %s".formatted(tag, lookahead));
+            error("syntax error, expected tag %s but found %s"
+                    .formatted(String.valueOf((char)tag), lookahead));
         }
     }
 
@@ -292,7 +295,7 @@ public class Parser {
     private Id lookupDeclared(Token name) {
         Id id = symbols.get(name);
         if (id == null) {
-            error("%s is undeclared".formatted(name));
+            throw new UndeclaredSymbolException(lexer.getPosition(), name.toString());
         }
         return id;
     }

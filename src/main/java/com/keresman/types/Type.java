@@ -15,11 +15,10 @@ import lombok.Getter;
 @Getter
 @EqualsAndHashCode(callSuper = true)
 public class Type extends Word {
-    public static final Type
-            INT = new Type(Tag.BASIC, "int", 4),
-            FLOAT = new Type(Tag.BASIC, "float", 8),
-            CHAR = new Type(Tag.BASIC, "char", 1),
-            BOOL = new Type(Tag.BASIC, "bool", 1);
+    public static final Type INT = new Type(Tag.BASIC, "int", 4);
+    public static final Type FLOAT = new Type(Tag.BASIC, "float", 8);
+    public static final Type CHAR = new Type(Tag.BASIC, "char", 1);
+    public static final Type BOOL = new Type(Tag.BASIC, "bool", 1);
 
     private final int width;
 

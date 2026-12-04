@@ -1,0 +1,6 @@
+{
+     bool isRandom;
+     isRandom = false;
+     isRandom = true;
+     isRandom = 5;
+}

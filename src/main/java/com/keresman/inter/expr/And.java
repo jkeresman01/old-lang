@@ -14,11 +14,11 @@ public class And extends Logical {
      * Creates a conjunction node.
      *
      * @param token the operator token (&&)
-     * @param expr1 the left operand, evaluated first
-     * @param expr2 the right operand, evaluated only if the left is true
+     * @param left the left operand, evaluated first
+     * @param right the right operand, evaluated only if the left is true
      */
-    public And(Token token, Expr expr1, Expr expr2) {
-        super(token, expr1, expr2);
+    public And(Token token, Expr left, Expr right) {
+        super(token, left, right);
     }
 
     /**
