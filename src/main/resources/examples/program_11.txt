@@ -5,12 +5,20 @@
     a = 30;
 
     ## Syntax error
-    ## if(a > 10) {
+    ## if(a > 10 {
     ##    b = 30;
     ## }
 
     ## Type error
-    if(b > isTrue) {
-       b = 10;
-    }
+    ## if(b > isTrue) {
+    ##    b = 10;
+    ## }
+
+    ## Type error
+    ## if(b > 24) {
+    ##    b = true;
+    ## }
+
+    ## Undeclared variable
+    c = 20;
 }

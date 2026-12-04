@@ -45,7 +45,8 @@ import java.io.IOException;
  * dims    -> [ NUM ] dims?
  * stmts   -> (stmt)*
  * stmt    -> ; | if ( bool ) stmt | if ( bool ) stmt else stmt
- *          | while ( bool ) stmt | do stmt while ( bool ) ; | break ;
+ *          | while ( bool ) stmt | for ( assignment? ; bool? ; assignment? ) stmt
+ *          | do stmt while ( bool ) ; | break ;
  *          | block | assignment
  * bool    -> join (|| join)*
  * join    -> equality (&& equality)*
@@ -204,6 +205,8 @@ public class Parser {
                 return ifStatement();
             case Tag.WHILE:
                 return whileStatement();
+            case Tag.FOR:
+                return forStatement();
             case Tag.DO:
                 return doStatement();
             case Tag.BREAK:
@@ -252,6 +255,33 @@ public class Parser {
         return loop;
     }
 
+    private Stmt forStatement() throws IOException {
+        match(Tag.FOR);
+        match('(');
+
+        Stmt initializer = lookahead.getTag() == ';' ? Stmt.NULL : assignment(false);
+        match(';');
+
+        Expr condition = lookahead.getTag() == ';' ? Constant.TRUE : bool();
+        match(';');
+
+        Stmt update = lookahead.getTag() == ')' ? Stmt.NULL : assignment(false);
+        match(')');
+
+        While loop = new While();
+        Stmt enclosing = Stmt.ENCLOSING;
+        Stmt.ENCLOSING = loop;
+
+        try {
+            Stmt body = statement();
+            loop.init(condition, update == Stmt.NULL ? body : new Seq(body, update));
+        } finally {
+            Stmt.ENCLOSING = enclosing;
+        }
+
+        return initializer == Stmt.NULL ? loop : new Seq(initializer, loop);
+    }
+
     private Stmt doStatement() throws IOException {
         Do loop = new Do();
         Stmt enclosing = Stmt.ENCLOSING;
@@ -278,6 +308,10 @@ public class Parser {
      * (a[i] = e;).
      */
     private Stmt assignment() throws IOException {
+        return assignment(true);
+    }
+
+    private Stmt assignment(boolean consumeSemicolon) throws IOException {
         Token name = lookahead;
         SourcePosition namePosition = lookaheadPosition;
         match(Tag.ID);
@@ -297,7 +331,9 @@ public class Parser {
             statement = new SetElem(target, bool(), assignmentPosition);
         }
 
-        match(';');
+        if (consumeSemicolon) {
+            match(';');
+        }
         return statement;
     }
 

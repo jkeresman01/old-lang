@@ -14,8 +14,8 @@ import java.util.Map;
 /**
  * The lexical analyzer: turns a stream of characters into tokens.
  *
- * It recognizes the reserved words (if, else, while, do, break, true, false
- * and the basic type names), identifiers, integer and real numbers, the
+ * It recognizes the reserved words (if, else, while, for, do, break, true,
+ * false and the basic type names), identifiers, integer and real numbers, the
  * two-character operators &&, ||, ==, !=, <= and >=, and falls back to a
  * single-character token for anything else. Text from {@code ##} to the end
  * of its line is ignored. Identifiers are interned in a
@@ -54,6 +54,7 @@ public class Lexer {
         reserve(new Word(Tag.IF, "if"));
         reserve(new Word(Tag.ELSE, "else"));
         reserve(new Word(Tag.WHILE, "while"));
+        reserve(new Word(Tag.FOR, "for"));
         reserve(new Word(Tag.DO, "do"));
         reserve(new Word(Tag.BREAK, "break"));
 
