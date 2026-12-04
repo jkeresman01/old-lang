@@ -1,5 +1,6 @@
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 
 /**
@@ -19,6 +20,10 @@ public class And extends Logical {
      */
     public And(Token token, Expr left, Expr right) {
         super(token, left, right);
+    }
+
+    public And(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
+        super(token, left, right, sourcePosition);
     }
 
     /**

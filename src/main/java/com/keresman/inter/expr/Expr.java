@@ -1,6 +1,7 @@
 package com.keresman.inter.expr;
 
 import com.keresman.inter.Node;
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
 import lombok.Getter;
@@ -27,6 +28,12 @@ public class Expr extends Node {
      * @param type the static type of the expression
      */
     Expr(Token token, Type type) {
+        this.op = token;
+        this.type = type;
+    }
+
+    Expr(Token token, Type type, SourcePosition sourcePosition) {
+        super(sourcePosition);
         this.op = token;
         this.type = type;
     }

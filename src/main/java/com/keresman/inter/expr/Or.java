@@ -1,6 +1,7 @@
 
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 
 /**
@@ -21,6 +22,10 @@ public class Or extends Logical {
      */
     public Or(Token token, Expr left, Expr right) {
         super(token, left, right);
+    }
+
+    public Or(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
+        super(token, left, right, sourcePosition);
     }
 
     /**

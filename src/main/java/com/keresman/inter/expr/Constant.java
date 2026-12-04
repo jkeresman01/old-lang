@@ -1,5 +1,6 @@
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Num;
 import com.keresman.types.Token;
 import com.keresman.types.Word;
@@ -29,6 +30,10 @@ public class Constant extends Expr {
         super(token, type);
     }
 
+    public Constant(Token token, Type type, SourcePosition sourcePosition) {
+        super(token, type, sourcePosition);
+    }
+
     /**
      * Creates an integer constant.
      *
@@ -36,6 +41,10 @@ public class Constant extends Expr {
      */
     public Constant(int value) {
         super(new Num(value), Type.INT);
+    }
+
+    public Constant(int value, SourcePosition sourcePosition) {
+        super(new Num(value), Type.INT, sourcePosition);
     }
 
     /**

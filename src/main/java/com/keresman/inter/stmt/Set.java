@@ -1,5 +1,6 @@
 package com.keresman.inter.stmt;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.Id;
 import com.keresman.types.Type;
@@ -24,19 +25,14 @@ public class Set extends Stmt {
     private final Id target;
     private final Expr value;
 
-    /**
-     * Creates an assignment and checks that the types are compatible.
-     *
-     * @param target the identifier being assigned to
-     * @param value the expression whose result is stored in the target
-     */
-    public Set(Id target, Expr value) {
+    public Set(Id target, Expr value, SourcePosition sourcePosition) {
+        super(sourcePosition);
         this.target = target;
         this.value = value;
 
         if (check(target.getType(), value.getType()).isEmpty()) {
             error("type error, target type: %s - value type: %s"
-                    .formatted(target.getType(), value.getType()));
+                    .formatted(target.getType(), value.getType()), sourcePosition);
         }
     }
 

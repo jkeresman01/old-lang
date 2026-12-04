@@ -15,8 +15,20 @@ public class Node {
 
     protected static final int FALLTHROUGH = 0;
 
-    private final int lexline = 1;
+    private final SourcePosition sourcePosition;
     private static int labels = 0;
+
+    protected Node() {
+        this(new SourcePosition(1, 1));
+    }
+
+    protected Node(SourcePosition sourcePosition) {
+        this.sourcePosition = sourcePosition;
+    }
+
+    public SourcePosition getSourcePosition() {
+        return sourcePosition;
+    }
 
     /**
      * Aborts compilation with a message that includes the source line.
@@ -25,7 +37,11 @@ public class Node {
      * @throws TypeException always
      */
     public void error(String error) {
-        throw new TypeException(new SourcePosition(lexline, 1), error);
+        error(error, sourcePosition);
+    }
+
+    public void error(String error, SourcePosition position) {
+        throw new TypeException(position, error);
     }
 
     /**

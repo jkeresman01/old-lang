@@ -1,5 +1,6 @@
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
 import java.util.Optional;
@@ -24,7 +25,11 @@ public class Arith extends Op {
      * @param right the right operand
      */
     public Arith(Token token, Expr left, Expr right) {
-        super(token, null);
+        this(token, left, right, left.getSourcePosition());
+    }
+
+    public Arith(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
+        super(token, null, sourcePosition);
 
         this.left = left;
         this.right = right;
@@ -32,7 +37,7 @@ public class Arith extends Op {
         Optional<Type> resultType = Type.max(left.getType(), right.getType());
         if (resultType.isEmpty()) {
             error("type error, left type: %s - right type: %s"
-                    .formatted(left.getType(), right.getType()));
+                    .formatted(left.getType(), right.getType()), sourcePosition);
         }
         this.type = resultType.get();
     }
@@ -46,7 +51,7 @@ public class Arith extends Op {
      */
     @Override
     public Expr generate() {
-        return new Arith(op, left.reduce(), right.reduce());
+        return new Arith(op, left.reduce(), right.reduce(), getSourcePosition());
     }
 
     /**

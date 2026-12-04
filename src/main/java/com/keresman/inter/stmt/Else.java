@@ -30,7 +30,8 @@ public class Else extends Stmt {
         this.elseBranch = elseBranch;
 
         if (condition.getType() != Type.BOOL) {
-            error("Boolean expression is required in if (bool) stmt1 else stmt2");
+            error("Boolean expression is required in if (bool) stmt1 else stmt2",
+                    condition.getSourcePosition());
         }
     }
 

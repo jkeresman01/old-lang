@@ -1,6 +1,7 @@
 
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Type;
 import com.keresman.types.Token;
 
@@ -23,6 +24,10 @@ public class Op extends Expr {
      */
     public Op(Token token, Type type) {
         super(token, type);
+    }
+
+    public Op(Token token, Type type, SourcePosition sourcePosition) {
+        super(token, type, sourcePosition);
     }
 
     /**

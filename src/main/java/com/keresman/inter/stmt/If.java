@@ -26,7 +26,7 @@ public class If extends Stmt {
         this.body = body;
 
         if (condition.getType() != Type.BOOL) {
-            error("Boolean expression is required in if");
+            error("Boolean expression is required in if", condition.getSourcePosition());
         }
     }
 

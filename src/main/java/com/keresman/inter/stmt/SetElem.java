@@ -1,5 +1,6 @@
 package com.keresman.inter.stmt;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.inter.expr.Access;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.Id;
@@ -30,13 +31,18 @@ public class SetElem extends Stmt {
      * @param value the expression whose result is stored in the element
      */
     public SetElem(Access target, Expr value) {
+        this(target, value, target.getSourcePosition());
+    }
+
+    public SetElem(Access target, Expr value, SourcePosition sourcePosition) {
+        super(sourcePosition);
         this.arrayId = target.getArrayId();
         this.indexExpr = target.getIndexExpr();
         this.value = value;
 
         if (check(target.getType(), value.getType()).isEmpty()) {
             error("type error, element type: %s - value type: %s"
-                    .formatted(target.getType(), value.getType()));
+                    .formatted(target.getType(), value.getType()), sourcePosition);
         }
     }
 

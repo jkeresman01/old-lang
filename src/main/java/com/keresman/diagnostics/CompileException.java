@@ -15,7 +15,7 @@ public abstract sealed class CompileException extends RuntimeException
      * @param message description of the error
      */
     protected CompileException(SourcePosition position, String message) {
-        super(format(position, message));
+        super(ErrorMessageFormater.format(position, message));
         this.position = position;
     }
 
@@ -27,7 +27,7 @@ public abstract sealed class CompileException extends RuntimeException
      * @param cause underlying exception
      */
     protected CompileException(SourcePosition position, String message, Throwable cause) {
-        super(format(position, message), cause);
+        super(ErrorMessageFormater.format(position, message), cause);
         this.position = position;
     }
 
@@ -40,8 +40,4 @@ public abstract sealed class CompileException extends RuntimeException
         return position;
     }
 
-    private static String format(SourcePosition position, String message) {
-        return "line %d, column %d: %s"
-                .formatted(position.line(), position.column(), message);
-    }
 }

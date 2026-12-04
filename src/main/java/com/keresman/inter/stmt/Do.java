@@ -24,7 +24,7 @@ public class Do extends Stmt {
         this.body = body;
 
         if (condition.getType() != Type.BOOL) {
-            error("Boolean expression is required in do");
+            error("Boolean expression is required in do", condition.getSourcePosition());
         }
     }
 

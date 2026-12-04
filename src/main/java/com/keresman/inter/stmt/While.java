@@ -26,7 +26,7 @@ public class While extends Stmt {
         this.body = body;
 
         if (condition.getType() != Type.BOOL) {
-            error("Boolean expression is required in while");
+            error("Boolean expression is required in while", condition.getSourcePosition());
         }
     }
 

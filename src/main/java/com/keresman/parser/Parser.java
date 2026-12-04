@@ -1,5 +1,6 @@
 package com.keresman.parser;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.inter.expr.Access;
 import com.keresman.inter.expr.And;
 import com.keresman.inter.expr.Arith;
@@ -66,6 +67,7 @@ public class Parser {
 
     private final Lexer lexer;
     private Token lookahead;
+    private SourcePosition lookaheadPosition;
     private Environment symbols;
     private int usedStorage = 0;
 
@@ -82,6 +84,7 @@ public class Parser {
 
     private void move() throws IOException {
         this.lookahead = lexer.scan();
+        this.lookaheadPosition = lexer.getLastTokenPosition();
     }
 
     /**
@@ -91,7 +94,7 @@ public class Parser {
      * @throws SyntaxException always
      */
     public void error(String message) {
-        throw new SyntaxException(lexer.getPosition(), message);
+        throw new SyntaxException(lookaheadPosition, message);
     }
 
     /**
@@ -149,10 +152,11 @@ public class Parser {
         while (lookahead.getTag() == Tag.BASIC) {
             Type type = type();
             Token name = lookahead;
+            SourcePosition namePosition = lookaheadPosition;
             match(Tag.ID);
             match(';');
 
-            Id id = new Id((Word) name, type, usedStorage);
+            Id id = new Id((Word) name, type, usedStorage, namePosition);
             symbols.put(name, id);
             usedStorage += type.getWidth();
         }
@@ -275,27 +279,32 @@ public class Parser {
      */
     private Stmt assignment() throws IOException {
         Token name = lookahead;
+        SourcePosition namePosition = lookaheadPosition;
         match(Tag.ID);
-        Id id = lookupDeclared(name);
+        Id declaration = lookupDeclared(name, namePosition);
+        Id id = new Id((Word) name, declaration.getType(),
+                declaration.getRelativeAddress(), namePosition);
 
         Stmt statement;
         if (lookahead.getTag() == '=') {
+            SourcePosition assignmentPosition = lookaheadPosition;
             move();
-            statement = new Set(id, bool());
+            statement = new Set(id, bool(), assignmentPosition);
         } else {
             Access target = arrayAccess(id);
+            SourcePosition assignmentPosition = lookaheadPosition;
             match('=');
-            statement = new SetElem(target, bool());
+            statement = new SetElem(target, bool(), assignmentPosition);
         }
 
         match(';');
         return statement;
     }
 
-    private Id lookupDeclared(Token name) {
+    private Id lookupDeclared(Token name, SourcePosition position) {
         Id id = symbols.get(name);
         if (id == null) {
-            throw new UndeclaredSymbolException(lexer.getPosition(), name.toString());
+            throw new UndeclaredSymbolException(position, name.toString());
         }
         return id;
     }
@@ -305,8 +314,9 @@ public class Parser {
 
         while (lookahead.getTag() == Tag.OR) {
             Token operator = lookahead;
+            SourcePosition operatorPosition = lookaheadPosition;
             move();
-            expr = new Or(operator, expr, join());
+            expr = new Or(operator, expr, join(), operatorPosition);
         }
 
         return expr;
@@ -317,8 +327,9 @@ public class Parser {
 
         while (lookahead.getTag() == Tag.AND) {
             Token operator = lookahead;
+            SourcePosition operatorPosition = lookaheadPosition;
             move();
-            expr = new And(operator, expr, equality());
+            expr = new And(operator, expr, equality(), operatorPosition);
         }
 
         return expr;
@@ -329,8 +340,9 @@ public class Parser {
 
         while (lookahead.getTag() == Tag.EQ || lookahead.getTag() == Tag.NE) {
             Token operator = lookahead;
+            SourcePosition operatorPosition = lookaheadPosition;
             move();
-            expr = new Rel(operator, expr, rel());
+            expr = new Rel(operator, expr, rel(), operatorPosition);
         }
 
         return expr;
@@ -345,8 +357,9 @@ public class Parser {
             case Tag.GE:
             case '>':
                 Token operator = lookahead;
+                SourcePosition operatorPosition = lookaheadPosition;
                 move();
-                return new Rel(operator, expr, expr());
+                return new Rel(operator, expr, expr(), operatorPosition);
             default:
                 return expr;
         }
@@ -357,8 +370,9 @@ public class Parser {
 
         while (lookahead.getTag() == '+' || lookahead.getTag() == '-') {
             Token operator = lookahead;
+            SourcePosition operatorPosition = lookaheadPosition;
             move();
-            expr = new Arith(operator, expr, term());
+            expr = new Arith(operator, expr, term(), operatorPosition);
         }
 
         return expr;
@@ -369,8 +383,9 @@ public class Parser {
 
         while (lookahead.getTag() == '*' || lookahead.getTag() == '/') {
             Token operator = lookahead;
+            SourcePosition operatorPosition = lookaheadPosition;
             move();
-            expr = new Arith(operator, expr, unary());
+            expr = new Arith(operator, expr, unary(), operatorPosition);
         }
 
         return expr;
@@ -378,12 +393,14 @@ public class Parser {
 
     private Expr unary() throws IOException {
         if (lookahead.getTag() == '-') {
+            SourcePosition operatorPosition = lookaheadPosition;
             move();
-            return new Unary(Word.MINUS, unary());
+            return new Unary(Word.MINUS, unary(), operatorPosition);
         } else if (lookahead.getTag() == '!') {
             Token operator = lookahead;
+            SourcePosition operatorPosition = lookaheadPosition;
             move();
-            return new Not(operator, unary());
+            return new Not(operator, unary(), operatorPosition);
         }
 
         return factor();
@@ -399,11 +416,11 @@ public class Parser {
                 match(')');
                 return expr;
             case Tag.NUM:
-                expr = new Constant(lookahead, Type.INT);
+                expr = new Constant(lookahead, Type.INT, lookaheadPosition);
                 move();
                 return expr;
             case Tag.REAL:
-                expr = new Constant(lookahead, Type.FLOAT);
+                expr = new Constant(lookahead, Type.FLOAT, lookaheadPosition);
                 move();
                 return expr;
             case Tag.TRUE:
@@ -413,7 +430,11 @@ public class Parser {
                 move();
                 return Constant.FALSE;
             case Tag.ID:
-                Id id = lookupDeclared(lookahead);
+                Token name = lookahead;
+                SourcePosition namePosition = lookaheadPosition;
+                Id declaration = lookupDeclared(name, namePosition);
+                Id id = new Id((Word) name, declaration.getType(),
+                        declaration.getRelativeAddress(), namePosition);
                 move();
                 return lookahead.getTag() == '[' ? arrayAccess(id) : id;
             default:
@@ -438,12 +459,14 @@ public class Parser {
 
         Type type = id.getType();
 
+        SourcePosition accessPosition = lookaheadPosition;
         match('[');
         Expr index = bool();
         match(']');
 
         type = ((Array) type).getElementType();
-        Expr location = new Arith(new Token('*'), index, new Constant(type.getWidth()));
+        Expr location = new Arith(new Token('*'), index,
+                new Constant(type.getWidth(), index.getSourcePosition()), index.getSourcePosition());
 
         while (lookahead.getTag() == '[') {
             if (!(type instanceof Array)) {
@@ -455,10 +478,11 @@ public class Parser {
             match(']');
 
             type = ((Array) type).getElementType();
-            Expr offset = new Arith(new Token('*'), index, new Constant(type.getWidth()));
-            location = new Arith(new Token('+'), location, offset);
+            Expr offset = new Arith(new Token('*'), index,
+                    new Constant(type.getWidth(), index.getSourcePosition()), index.getSourcePosition());
+            location = new Arith(new Token('+'), location, offset, accessPosition);
         }
 
-        return new Access(id, location, type);
+        return new Access(id, location, type, accessPosition);
     }
 }

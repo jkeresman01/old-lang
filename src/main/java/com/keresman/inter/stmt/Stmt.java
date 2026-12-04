@@ -1,5 +1,6 @@
 package com.keresman.inter.stmt;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.inter.Node;
 
 /**
@@ -10,6 +11,14 @@ import com.keresman.inter.Node;
  * nothing, so subclasses only override generate when they have code to emit.
  */
 public abstract class Stmt extends Node {
+
+    protected Stmt() {
+        super();
+    }
+
+    protected Stmt(SourcePosition sourcePosition) {
+        super(sourcePosition);
+    }
 
     /**
      * Shared empty statement, used wherever the grammar allows a missing

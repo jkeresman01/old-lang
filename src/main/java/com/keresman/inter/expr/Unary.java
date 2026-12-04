@@ -1,5 +1,6 @@
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
 import java.util.Optional;
@@ -19,12 +20,16 @@ public class Unary extends Expr {
      * @param operand the expression the operator is applied to
      */
     public Unary(Token token, Expr operand) {
-        super(token, null);
+        this(token, operand, operand.getSourcePosition());
+    }
+
+    public Unary(Token token, Expr operand, SourcePosition sourcePosition) {
+        super(token, null, sourcePosition);
         this.operand = operand;
 
         Optional<Type> resultType = Type.max(Type.INT, operand.getType());
         if (resultType.isEmpty()) {
-            error("type error");
+            error("type error", sourcePosition);
         }
         this.type = resultType.get();
     }
@@ -38,7 +43,7 @@ public class Unary extends Expr {
      */
     @Override
     public Expr generate() {
-        return new Unary(op, operand.reduce());
+        return new Unary(op, operand.reduce(), getSourcePosition());
     }
 
     /**

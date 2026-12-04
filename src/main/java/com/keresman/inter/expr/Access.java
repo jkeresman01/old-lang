@@ -1,5 +1,6 @@
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Tag;
 import com.keresman.types.Word;
 import com.keresman.types.Type;
@@ -33,6 +34,12 @@ public class Access extends Op {
         this.indexExpr = indexExpr;
     }
 
+    public Access(Id arrayId, Expr indexExpr, Type elementType, SourcePosition sourcePosition) {
+        super(INDEX_OPERATOR, elementType, sourcePosition);
+        this.arrayId = arrayId;
+        this.indexExpr = indexExpr;
+    }
+
     /**
      * Returns an access whose index has been reduced to a single address, so
      * the result can appear directly in a three-address instruction.
@@ -41,7 +48,7 @@ public class Access extends Op {
      */
     @Override
     public Expr generate() {
-        return new Access(arrayId, indexExpr.reduce(), type);
+        return new Access(arrayId, indexExpr.reduce(), type, getSourcePosition());
     }
 
     /**

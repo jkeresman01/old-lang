@@ -1,5 +1,6 @@
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Word;
 import com.keresman.types.Type;
 import lombok.Getter;
@@ -26,6 +27,14 @@ public class Id extends Expr {
      */
     public Id(Word name, Type type, int relativeAddress) {
         super(name, type);
+        if (relativeAddress < 0) {
+            throw new IllegalArgumentException("Negative address: " + relativeAddress);
+        }
+        this.relativeAddress = relativeAddress;
+    }
+
+    public Id(Word name, Type type, int relativeAddress, SourcePosition sourcePosition) {
+        super(name, type, sourcePosition);
         if (relativeAddress < 0) {
             throw new IllegalArgumentException("Negative address: " + relativeAddress);
         }

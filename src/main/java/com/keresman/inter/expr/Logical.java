@@ -1,5 +1,6 @@
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import java.util.Optional;
 
 import com.keresman.types.Token;
@@ -28,7 +29,11 @@ public class Logical extends Expr {
      *        the same expression as left
      */
     public Logical(Token token, Expr left, Expr right) {
-        super(token, null);
+        this(token, left, right, left.getSourcePosition());
+    }
+
+    public Logical(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
+        super(token, null, sourcePosition);
 
         this.left = left;
         this.right = right;
@@ -36,7 +41,7 @@ public class Logical extends Expr {
         Optional<Type> resultType = check(left.getType(), right.getType());
         if (resultType.isEmpty()) {
             error("type error, left type: %s - right type: %s"
-                    .formatted(left.getType(), right.getType()));
+                    .formatted(left.getType(), right.getType()), sourcePosition);
         }
         this.type = resultType.get();
     }

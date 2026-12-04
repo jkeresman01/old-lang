@@ -1,5 +1,6 @@
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 
 /**
@@ -21,6 +22,10 @@ public class Not extends Logical {
      */
     public Not(Token token, Expr operand) {
         super(token, operand, operand);
+    }
+
+    public Not(Token token, Expr operand, SourcePosition sourcePosition) {
+        super(token, operand, operand, sourcePosition);
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.keresman.inter.expr;
 
+import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 import com.keresman.types.Array;
 import com.keresman.types.Type;
@@ -25,6 +26,10 @@ public class Rel extends Logical {
      */
     public Rel(Token token, Expr left, Expr right) {
         super(token, left, right);
+    }
+
+    public Rel(Token token, Expr left, Expr right, SourcePosition sourcePosition) {
+        super(token, left, right, sourcePosition);
     }
 
     /**
