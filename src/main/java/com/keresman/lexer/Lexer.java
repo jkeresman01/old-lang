@@ -2,6 +2,7 @@ package com.keresman.lexer;
 
 import com.keresman.types.*;
 import com.keresman.diagnostics.SourcePosition;
+import lombok.Getter;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -20,8 +21,8 @@ import java.util.Map;
  * table, so every occurrence of the same name yields the same Word object.
  * That is what lets the symbol table use tokens as map keys.
  *
- * The lexer always holds one character of lookahead. The current source line
- * is kept in the static line field, which Node reads when a node is created.
+ * The lexer always holds one character of lookahead and records the position
+ * where each returned token begins.
  */
 public class Lexer {
 
@@ -29,7 +30,9 @@ public class Lexer {
     private final Reader input;
     private int peek = ' ';
     private int line = 1;
-    private int column = 1;
+    private int column = 0;
+    @Getter
+    private SourcePosition lastTokenPosition = new SourcePosition(1, 1);
 
     /**
      * Creates a lexer that reads from standard input.
@@ -70,14 +73,14 @@ public class Lexer {
         peek = input.read();
         if (peek == '\n') {
             line++;
-            column = 1;
+            column = 0;
         } else if (peek != Tag.EOF) {
             column++;
         }
     }
 
     public SourcePosition getPosition() {
-        return new SourcePosition(line, column);
+        return new SourcePosition(line, Math.max(column, 1));
     }
 
     /**
@@ -115,29 +118,47 @@ public class Lexer {
      * @throws IOException if the input cannot be read
      */
     public Token scan() throws IOException {
-        skipWhitespaceAndNewLine();
+        SourcePosition tokenPosition;
+        while (true) {
+            skipWhitespaceAndNewLine();
+            tokenPosition = getPosition();
 
+            if (peek != '#') {
+                break;
+            }
+
+            readChar();
+            if (peek != '#') {
+                lastTokenPosition = tokenPosition;
+                return new Token('#');
+            }
+
+            while (peek != '\n' && peek != Tag.EOF) {
+                readChar();
+            }
+        }
+
+        Token token;
         switch (peek) {
-            case '&': return operator('&', '&', Word.AND);
-            case '|': return operator('|', '|', Word.OR);
-            case '=': return operator('=', '=', Word.EQ);
-            case '!': return operator('!', '=', Word.NE);
-            case '<': return operator('<', '=', Word.LE);
-            case '>': return operator('>', '=', Word.GE);
-            case Tag.EOF: return new Token(Tag.EOF);
+            case '&': token = operator('&', '&', Word.AND); break;
+            case '|': token = operator('|', '|', Word.OR); break;
+            case '=': token = operator('=', '=', Word.EQ); break;
+            case '!': token = operator('!', '=', Word.NE); break;
+            case '<': token = operator('<', '=', Word.LE); break;
+            case '>': token = operator('>', '=', Word.GE); break;
+            case Tag.EOF: token = new Token(Tag.EOF); break;
+            default:
+                if (Character.isDigit(peek)) {
+                    token = scanNumber();
+                } else if (Character.isLetter(peek)) {
+                    token = scanWord();
+                } else {
+                    token = new Token(peek);
+                    peek = ' ';
+                }
         }
 
-        if (Character.isDigit(peek)) {
-            return scanNumber();
-        }
-
-        if (Character.isLetter(peek)) {
-            return scanWord();
-        }
-
-        Token token = new Token(peek);
-        peek = ' ';
-
+        lastTokenPosition = tokenPosition;
         return token;
     }
 
