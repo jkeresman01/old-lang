@@ -32,7 +32,6 @@ public class Lexer {
     private int peek = ' ';
     private int line = 1;
     private int column = 0;
-    @Getter
     private SourcePosition lastTokenPosition = new SourcePosition(1, 1);
 
     /**
@@ -88,6 +87,15 @@ public class Lexer {
      */
     public SourcePosition getPosition() {
         return new SourcePosition(line, Math.max(column, 1));
+    }
+
+    /**
+     * Returns the start position of the most recently scanned token.
+     *
+     * @return the start position of the last token
+     */
+    public SourcePosition getLastTokenPosition() {
+        return lastTokenPosition;
     }
 
     /**

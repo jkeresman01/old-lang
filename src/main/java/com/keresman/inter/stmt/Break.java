@@ -16,17 +16,18 @@ public class Break extends Stmt {
     private final Stmt enclosingLoop;
 
     /**
-     * Creates a break statement bound to the innermost enclosing loop.
+     * Creates a break bound to its enclosing loop.
      *
-     * The error is reported as soon as the break is parsed, not at code
-     * generation time.
+     * @param enclosingLoop innermost loop targeted by this break
+     * @param sourcePosition source location of the {@code break} keyword
+     * @throws UnenclosedBreakException if no enclosing loop was supplied
      */
-    public Break() {
-        if (Stmt.ENCLOSING == Stmt.NULL) {
-            throw new UnenclosedBreakException(new SourcePosition(1, 1));
+    public Break(Stmt enclosingLoop, SourcePosition sourcePosition) {
+        super(sourcePosition);
+        if (enclosingLoop == null || enclosingLoop == Stmt.NULL) {
+            throw new UnenclosedBreakException(sourcePosition);
         }
-
-        this.enclosingLoop = Stmt.ENCLOSING;
+        this.enclosingLoop = enclosingLoop;
     }
 
     /**

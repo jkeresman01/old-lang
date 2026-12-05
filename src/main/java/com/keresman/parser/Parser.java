@@ -210,14 +210,19 @@ public class Parser {
             case Tag.DO:
                 return doStatement();
             case Tag.BREAK:
-                match(Tag.BREAK);
-                match(';');
-                return new Break();
+                return breakStatement();
             case '{':
                 return block();
             default:
                 return assignment();
         }
+    }
+
+    private Stmt breakStatement() throws IOException {
+        SourcePosition breakPosition = lookaheadPosition;
+        match(Tag.BREAK);
+        match(';');
+        return new Break(Stmt.ENCLOSING, breakPosition);
     }
 
     private Stmt ifStatement() throws IOException {
@@ -315,6 +320,7 @@ public class Parser {
         Token name = lookahead;
         SourcePosition namePosition = lookaheadPosition;
         match(Tag.ID);
+
         Id declaration = lookupDeclared(name, namePosition);
         Id id = new Id((Word) name, declaration.getType(),
                 declaration.getRelativeAddress(), namePosition);

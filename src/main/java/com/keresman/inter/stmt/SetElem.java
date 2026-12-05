@@ -25,16 +25,6 @@ public class SetElem extends Stmt {
     private final Expr value;
 
     /**
-     * Creates an element assignment and checks that the types are compatible.
-     *
-     * @param target the array access on the left side, such as a[i]
-     * @param value the expression whose result is stored in the element
-     */
-    public SetElem(Access target, Expr value) {
-        this(target, value, target.getSourcePosition());
-    }
-
-    /**
      * Creates an array-element assignment with its operator location.
      *
      * @param target array element receiving the value
