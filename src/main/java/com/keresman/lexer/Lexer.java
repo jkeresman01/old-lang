@@ -223,7 +223,7 @@ public class Lexer {
         do {
             builder.append((char) peek);
             readChar();
-        } while (Character.isLetterOrDigit(peek));
+        } while (Character.isLetterOrDigit(peek) || peek == '_');
 
         String lexeme = builder.toString();
         Word word = words.get(lexeme);
