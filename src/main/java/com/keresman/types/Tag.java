@@ -40,5 +40,8 @@ public final class Tag {
             TEMP  = 273,
             TRUE  = 274,
             WHILE = 275,
-            FOR   = 276;
+            FOR   = 276,
+            CASE  = 277,
+            DEFAULT = 278,
+            SWITCH = 279;
 }

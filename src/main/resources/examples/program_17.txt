@@ -1,0 +1,15 @@
+{
+    # Syntax error - duplicated case
+    int selector;
+    int result;
+
+    selector = 2;
+    switch (selector) {
+            case 2: result = 10;
+            case 2: {
+                result = 20;
+                break;
+            }
+        }
+
+}

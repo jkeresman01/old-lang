@@ -16,13 +16,15 @@ import com.keresman.inter.stmt.Do;
 import com.keresman.inter.stmt.Else;
 import com.keresman.inter.stmt.If;
 import com.keresman.inter.stmt.Seq;
-import com.keresman.inter.stmt.Set;
+import com.keresman.inter.stmt.Assign;
 import com.keresman.inter.stmt.SetElem;
 import com.keresman.inter.stmt.Stmt;
+import com.keresman.inter.stmt.Switch;
 import com.keresman.inter.stmt.While;
 import com.keresman.lexer.Lexer;
 import com.keresman.types.Array;
 import com.keresman.types.Num;
+import com.keresman.types.Real;
 import com.keresman.types.Tag;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
@@ -32,6 +34,10 @@ import com.keresman.diagnostics.SyntaxException;
 import com.keresman.diagnostics.UndeclaredSymbolException;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * A recursive-descent parser.
@@ -46,7 +52,8 @@ import java.io.IOException;
  * stmts   -> (stmt)*
  * stmt    -> ; | if ( bool ) stmt | if ( bool ) stmt else stmt
  *          | while ( bool ) stmt | for ( assignment? ; bool? ; assignment? ) stmt
- *          | do stmt while ( bool ) ; | break ;
+ *          | do stmt while ( bool ) ; | switch ( bool ) { cases default }
+ *          | break ;
  *          | block | assignment
  * bool    -> join (|| join)*
  * join    -> equality (&& equality)*
@@ -207,6 +214,8 @@ public class Parser {
                 return whileStatement();
             case Tag.FOR:
                 return forStatement();
+            case Tag.SWITCH:
+                return switchStatement();
             case Tag.DO:
                 return doStatement();
             case Tag.BREAK:
@@ -223,6 +232,79 @@ public class Parser {
         match(Tag.BREAK);
         match(';');
         return new Break(Stmt.ENCLOSING, breakPosition);
+    }
+
+    private Stmt switchStatement() throws IOException {
+        SourcePosition switchPosition = lookaheadPosition;
+        match(Tag.SWITCH);
+        match('(');
+        Expr value = bool();
+        match(')');
+
+        Switch switchStatement = new Switch(value, switchPosition);
+        Stmt enclosing = Stmt.ENCLOSING;
+        Stmt.ENCLOSING = switchStatement;
+
+        try {
+            match('{');
+            List<Switch.CaseArm> cases = new ArrayList<>();
+            Set<String> values = new HashSet<>();
+
+            while (lookahead.getTag() == Tag.CASE) {
+                match(Tag.CASE);
+                Expr caseValue = caseValue();
+                String key = caseValue.getType() + ":" + caseValue;
+                if (!values.add(key)) {
+                    throw new SyntaxException(caseValue.getSourcePosition(),
+                            "duplicate switch case value %s".formatted(caseValue));
+                }
+                match(':');
+                cases.add(new Switch.CaseArm(caseValue, statement()));
+            }
+
+            match(Tag.DEFAULT);
+            match(':');
+            Stmt defaultStatement = statement();
+            match('}');
+
+            switchStatement.init(cases, defaultStatement);
+        } finally {
+            Stmt.ENCLOSING = enclosing;
+        }
+
+        return switchStatement;
+    }
+
+    private Expr caseValue() throws IOException {
+        SourcePosition sourcePosition = lookaheadPosition;
+        boolean negative = false;
+        if (lookahead.getTag() == '-') {
+            negative = true;
+            move();
+        }
+
+        switch (lookahead.getTag()) {
+            case Tag.NUM:
+                int integerValue = ((Num) lookahead).getValue();
+                move();
+                return new Constant(negative ? -integerValue : integerValue, sourcePosition);
+            case Tag.REAL:
+                float realValue = ((Real) lookahead).getValue();
+                move();
+                return new Constant(new Real(negative ? -realValue : realValue),
+                        Type.FLOAT, sourcePosition);
+            case Tag.TRUE:
+            case Tag.FALSE:
+                if (negative) {
+                    error("boolean case values cannot be negated");
+                }
+                Token booleanValue = lookahead;
+                move();
+                return new Constant(booleanValue, Type.BOOL, sourcePosition);
+            default:
+                error("switch cases require numeric or boolean literal values");
+                return null;
+        }
     }
 
     private Stmt ifStatement() throws IOException {
@@ -329,7 +411,7 @@ public class Parser {
         if (lookahead.getTag() == '=') {
             SourcePosition assignmentPosition = lookaheadPosition;
             move();
-            statement = new Set(id, bool(), assignmentPosition);
+            statement = new Assign(id, bool(), assignmentPosition);
         } else {
             Access target = arrayAccess(id);
             SourcePosition assignmentPosition = lookaheadPosition;

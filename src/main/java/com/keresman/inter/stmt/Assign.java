@@ -20,7 +20,7 @@ import lombok.Getter;
  */
 @Getter
 @EqualsAndHashCode(callSuper = false)
-public class Set extends Stmt {
+public class Assign extends Stmt {
 
     private final Id target;
     private final Expr value;
@@ -32,7 +32,7 @@ public class Set extends Stmt {
      * @param value expression assigned to the identifier
      * @param sourcePosition location of the assignment operator
      */
-    public Set(Id target, Expr value, SourcePosition sourcePosition) {
+    public Assign(Id target, Expr value, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.target = target;
         this.value = value;
