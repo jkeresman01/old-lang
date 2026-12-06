@@ -1,33 +1,9 @@
 {
-    int i;
-    int sum;
-    int b;
-    int tada;
+    ## This shit
+    float[10000] tada;
+    tada = 200;
+    tada = 2001;
 
-    uuuuu_100 int;
-
-    ## No can do currently
-    ## int a = 10;
-
-    float [200] floats;
-    i = 0;
-    sum = 0;
-    tada = 0;
-
-    tada = 12.34;
-
-    floats[0] = 20;
-    floats[1] = 21;
-    floats[2] = 22;
-    floats[3] = 23;
-
-    floats[-2] = 1000;
-    floats[-1] = 2000;
-
-    for(; i < 10; i = i + 1) {
-        if(i == 5) {
-            break;
-        }
-        sum = sum + i;
-    }
+    ## Syntax error
+    float[-2000] tada;
 }
