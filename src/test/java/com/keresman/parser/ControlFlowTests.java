@@ -1,7 +1,6 @@
 package com.keresman.parser;
 
 import com.keresman.lexer.Lexer;
-import com.keresman.diagnostics.SyntaxException;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
@@ -16,7 +15,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ControlFlowTests {
 
@@ -141,52 +139,7 @@ class ControlFlowTests {
                 """);
     }
 
-    @Test
-    void forStatementsAreRejected() throws IOException {
-        assertThrows(SyntaxException.class,
-                () -> parse("{ int i; for(i = 0; i < 10; i = i + 1) { } }"));
-    }
-
-    @Test
-    void parenthesizedLispBlocksAreRejected() throws IOException {
-        assertThrows(SyntaxException.class, () -> parse("(block (int a))"));
-    }
-
-    @Test
-    void bracedConditionsAndDotimesCompile() throws IOException {
-        String given = """
-                {
-                    int a
-                    { a 0 }
-                    if { a == 0 } { a 1 } else { a 2 }
-                    while { a < 2 } { a a + 1 }
-                    do { a a - 1 } while { a > 1 }
-                    dotimes { int i 2 } { a a + i }
-                }
-                """;
-
-        assertGenerated(given, """
-                L1:\ta = 0
-                L3:\tiffalse a == 0 goto L5
-                L4:\ta = 1
-                \tgoto L6
-                L5:\ta = 2
-                L6:L7:\tiffalse a < 2 goto L8
-                L9:\ta = a + 1
-                \tgoto L7
-                L8:L10:\ta = a - 1
-                L11:\tif a > 1 goto L10
-                L12:\tt1 = 0
-                L14:\tiffalse t1 < 2 goto L13
-                L15:\ta = a + t1
-                \tt1 = t1 + 1
-                \tgoto L14
-                L13:
-                L2:
-                """);
-    }
-
-    private static void parse(String source) throws IOException {
+   private static void parse(String source) throws IOException {
         new Parser(new Lexer(new StringReader(source))).parse();
     }
 

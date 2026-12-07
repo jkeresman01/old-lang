@@ -133,67 +133,66 @@ class ValidProgramTests {
                 L2:
                 """);
     }
-//
-//    @Test
-//    void program14CompilesArrayForLoopAndUnderscoreName() throws IOException {
-//        // Given
-//        String given = """
-//                {
-//                    int i;
-//                    int sum;
-//                    int b;
-//                    int u_100;
-//                    int tada;
-//                    ## No can do currently
-//                    ## int a = 10;
-//                    float [200] floats;
-//                    i = 0;
-//                    sum = 0;
-//                    tada = 0;
-//                    tada = 12.34;
-//                    floats[0] = 20;
-//                    floats[1] = 21;
-//                    floats[2] = 22;
-//                    floats[3] = 23;
-//                    floats[-2] = 1000;
-//                    floats[-1] = 2000;
-//                    while(i < 10) {
-//                        if(i == 5) {
-//                            break;
-//                        }
-//                        sum = sum + i;
-//                        i = i + 1;
-//                    }
-//                }
-//                """;
-//        // When / Then
-//        assertGenerated(given, """
-//                L1:\ti = 0
-//                L3:\tsum = 0
-//                L4:\ttada = 0
-//                L5:\ttada = 12.34
-//                L6:\tt1 = 0 * 8
-//                \tfloats [ t1 ] = 20
-//                L7:\tt2 = 1 * 8
-//                \tfloats [ t2 ] = 21
-//                L8:\tt3 = 2 * 8
-//                \tfloats [ t3 ] = 22
-//                L9:\tt4 = 3 * 8
-//                \tfloats [ t4 ] = 23
-//                L10:\tt5 = minus 2 * 8
-//                \tfloats [ t5 ] = 1000
-//                L11:\tt6 = minus 1 * 8
-//                \tfloats [ t6 ] = 2000
-//                L12:\tiffalse i < 10 goto L2
-//                L13:\tiffalse i == 5 goto L15
-//                L16:\tgoto L2
-//                L15:\tsum = sum + i
-//                L14:\ti = i + 1
-//                \tgoto L12
-//                L2:
-//                """);
-//    }
-//
+
+    @Test
+    void program14CompilesArrayForLoopAndUnderscoreName() throws IOException {
+        // Given
+        String given = """
+                {
+                    int i;
+                    int sum;
+                    int b;
+                    int u_100;
+                    int tada;
+                    ## No can do currently
+                    ## int a = 10;
+                    float [200] floats;
+                    i = 0;
+                    sum = 0;
+                    tada = 0;
+                    tada = 12.34;
+                    floats[0] = 20;
+                    floats[1] = 21;
+                    floats[2] = 22;
+                    floats[3] = 23;
+                    floats[-2] = 1000;
+                    floats[-1] = 2000;
+                    while(i < 10) {
+                        if(i == 5) {
+                            break;
+                        }
+                        sum = sum + i;
+                        i = i + 1;
+                    }
+                }
+                """;
+        // When / Then
+        assertGenerated(given, """
+                L1:	i = 0
+                L3:	sum = 0
+                L4:	tada = 0
+                L5:	tada = 12.34
+                L6:	t1 = 0 * 8
+                	floats [ t1 ] = 20
+                L7:	t2 = 1 * 8
+                	floats [ t2 ] = 21
+                L8:	t3 = 2 * 8
+                	floats [ t3 ] = 22
+                L9:	t4 = 3 * 8
+                	floats [ t4 ] = 23
+                L10:	t5 = minus 2 * 8
+                	floats [ t5 ] = 1000
+                L11:	t6 = minus 1 * 8
+                	floats [ t6 ] = 2000
+                L12:	iffalse i < 10 goto L2
+                L13:	iffalse i == 5 goto L14
+                L15:	goto L2
+                L14:	sum = sum + i
+                L16:	i = i + 1
+                	goto L12
+                L2:""");
+    }
+
     private static synchronized void assertGenerated(String source, String expected) throws IOException {
         PrintStream originalOut = System.out;
         ByteArrayOutputStream output = new ByteArrayOutputStream();

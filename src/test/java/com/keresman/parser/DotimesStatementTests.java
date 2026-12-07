@@ -1,6 +1,7 @@
 package com.keresman.parser;
 
 import com.keresman.diagnostics.TypeException;
+import com.keresman.diagnostics.UndeclaredSymbolException;
 import com.keresman.lexer.Lexer;
 import org.junit.jupiter.api.Test;
 
@@ -56,7 +57,7 @@ class DotimesStatementTests {
                 """;
 
         // When / Then
-        assertThrows(com.keresman.diagnostics.UndeclaredSymbolException.class, () -> parse(given));
+        assertThrows(UndeclaredSymbolException.class, () -> parse(given));
     }
 
     private static void parse(String source) throws IOException {
