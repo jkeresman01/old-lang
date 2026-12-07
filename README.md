@@ -41,11 +41,6 @@ dims    -> [ NUM ] dims?
  factor  -> ( bool ) | NUM | REAL | true | false | ID | ID arrayAccess
 ```
 
- `for` loops and the previous parenthesized Lisp blocks are not supported.
- Use `while { condition } { ... }` for general loops or
- `dotimes { int i count } { ... }` for counted loops. Conditions use ordinary
- infix expressions; braces group blocks and guarded switch arms.
-
 #### Examples ####
 
 ```bash
@@ -70,35 +65,6 @@ L5:     t4 = 3 * 4
 L6:     t6 = 4 * 4
         a [ t6 ] = 20
 L2:
-```
-
-```bash
-{
-    int x;
-    x = 0;
-    while (x < 10) x = x + 1;
-}
-```
-
-```bash
-L1:     x = 0
-L3:     iffalse x < 10 goto L2
-L4:     x = x + 1
-        goto L3
-L2:
-```
-
-```bash
-{
-    int [100] a;
-    a[1] = 1;
-    a[2] = 3;
-    a[3] = 4;
-
-    if(a[3] > 10) {
-        a[4] = 20;
-    }
-}
 ```
 
 ```bash
