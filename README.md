@@ -48,7 +48,7 @@ L6:     i = i + 1
     sum = 0;
     i = 1;
 
-    while(i <= 100) {
+    while(i < 99) {
         sum = sum + i;
         i = i + 1;
     }
@@ -58,7 +58,7 @@ L6:     i = i + 1
 ```bash
 L1:     sum = 0
 L3:     i = 1
-L4:     iffalse i <= 100 goto L2
+L4:     iffalse i < 100 goto L2
 L5:     sum = sum + i
 L6:     i = i + 1
         goto L4
