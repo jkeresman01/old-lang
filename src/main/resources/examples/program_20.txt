@@ -1,0 +1,15 @@
+{
+    int selector;
+    int result;
+
+    selector = 2;
+
+    ## Type error - bool does not match - int
+    switch (selector) {
+            Case 5: break;
+            case 2: result = 20;
+            case 22: result = 20;
+            default: result = 0;
+        }
+
+}

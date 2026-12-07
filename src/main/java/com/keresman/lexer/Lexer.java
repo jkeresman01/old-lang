@@ -1,8 +1,12 @@
 package com.keresman.lexer;
 
-import com.keresman.types.*;
 import com.keresman.diagnostics.SourcePosition;
-import lombok.Getter;
+import com.keresman.types.Num;
+import com.keresman.types.Real;
+import com.keresman.types.Tag;
+import com.keresman.types.Token;
+import com.keresman.types.Type;
+import com.keresman.types.Word;
 
 import java.io.BufferedReader;
 import java.io.IOException;

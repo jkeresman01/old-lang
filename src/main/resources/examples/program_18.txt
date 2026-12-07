@@ -5,12 +5,28 @@
     selector = 2;
 
     switch (selector) {
-            case 1: result = 10;
+            case 0:
+            case 5:
+            case 1:
             case 2: {
                 result = 20;
                 break;
             }
-            ## default: result = 0;
+            default: result = 0;
         }
+
+    selector = 1;
+
+    switch (selector) {
+            case 0: result = 0;
+            case 5: result = 1;
+            case 1: result = 2;
+            case 2: {
+                result = 20;
+                break;
+            }
+            default: result = 0;
+        }
+
 
 }

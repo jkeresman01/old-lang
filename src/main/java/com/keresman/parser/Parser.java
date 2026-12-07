@@ -204,27 +204,20 @@ public class Parser {
     }
 
     private Stmt statement() throws IOException {
-        switch (lookahead.getTag()) {
-            case ';':
+        return switch (lookahead.getTag()) {
+            case ';' -> {
                 move();
-                return Stmt.NULL;
-            case Tag.IF:
-                return ifStatement();
-            case Tag.WHILE:
-                return whileStatement();
-            case Tag.FOR:
-                return forStatement();
-            case Tag.SWITCH:
-                return switchStatement();
-            case Tag.DO:
-                return doStatement();
-            case Tag.BREAK:
-                return breakStatement();
-            case '{':
-                return block();
-            default:
-                return assignment();
-        }
+                yield Stmt.NULL;
+            }
+            case Tag.IF -> ifStatement();
+            case Tag.WHILE -> whileStatement();
+            case Tag.FOR -> forStatement();
+            case Tag.SWITCH -> switchStatement();
+            case Tag.DO -> doStatement();
+            case Tag.BREAK -> breakStatement();
+            case '{' -> block();
+            default -> assignment();
+        };
     }
 
     private Stmt breakStatement() throws IOException {
@@ -253,13 +246,15 @@ public class Parser {
             while (lookahead.getTag() == Tag.CASE) {
                 match(Tag.CASE);
                 Expr caseValue = caseValue();
+                assert caseValue != null;
                 String key = caseValue.getType() + ":" + caseValue;
                 if (!values.add(key)) {
                     throw new SyntaxException(caseValue.getSourcePosition(),
                             "duplicate switch case value %s".formatted(caseValue));
                 }
                 match(':');
-                cases.add(new Switch.CaseArm(caseValue, statement()));
+                Stmt statement = lookahead.getTag() == Tag.CASE ? Stmt.NULL : statement();
+                cases.add(new Switch.CaseArm(caseValue, statement));
             }
 
             match(Tag.DEFAULT);
@@ -601,6 +596,7 @@ public class Parser {
             index = bool();
             match(']');
 
+            assert type instanceof Array;
             type = ((Array) type).getElementType();
             Expr offset = new Arith(new Token('*'), index,
                     new Constant(type.getWidth(), index.getSourcePosition()), index.getSourcePosition());

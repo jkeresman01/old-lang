@@ -73,4 +73,12 @@ public class Assign extends Stmt {
     public void generate(int beginLabel, int afterLabel) {
         emit(target + " = " + value.generate());
     }
+
+    @Override
+    public String toString() {
+        return "Assign{" +
+                "target=" + target +
+                ", value=" + value +
+                '}';
+    }
 }

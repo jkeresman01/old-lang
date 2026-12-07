@@ -17,6 +17,13 @@ import java.util.List;
 public final class Switch extends Stmt {
 
     public record CaseArm(Expr value, Stmt statement) {
+        @Override
+        public String toString() {
+            return "CaseArm{" +
+                    "value=" + value +
+                    ", statement=" + statement +
+                    '}';
+        }
     }
 
     private final Expr value;
@@ -52,6 +59,7 @@ public final class Switch extends Stmt {
                         arm.value().getSourcePosition());
             }
         }
+
         this.cases = List.copyOf(cases);
         this.defaultStatement = defaultStatement;
     }
@@ -69,18 +77,19 @@ public final class Switch extends Stmt {
 
         for (int i = 0; i < cases.size(); i++) {
             CaseArm arm = cases.get(i);
-            new Rel(Word.EQ,
+
+            Rel rel = new Rel(Word.EQ,
                     valueAddress,
                     arm.value(),
-                    arm.value().getSourcePosition()
-            ).jumping(caseLabels[i], FALLTHROUGH);
+                    arm.value().getSourcePosition());
+
+            rel.jumping(caseLabels[i], FALLTHROUGH);
         }
         emit("goto L" + defaultLabel);
 
         for (int i = 0; i < cases.size(); i++) {
             emitLabel(caseLabels[i]);
             cases.get(i).statement().generate(caseLabels[i], afterLabel);
-            emit("goto L" + afterLabel);
         }
 
         emitLabel(defaultLabel);
