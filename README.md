@@ -18,88 +18,49 @@ mvn clean package
 java -cp target/classes com.keresman.Main < examples/program_01.txt
 ```
 
-## Grammar ##
-
-```
-program -> block
-block   -> { declarations statements }
-declarations -> (type ID ;)*
-statement -> block | { ID expression } | if { bool } statement [else statement]
-          | while { bool } statement | do statement while { bool }
-          | dotimes { type ID expression } statement | switch guardedArm*
-          | break
-guardedArm -> { { bool } block } | { { default } block }
-type    -> basic dims?
-dims    -> [ NUM ] dims?
- bool    -> join (|| join)*
- join    -> equality (&& equality)*
- equality-> rel ((== | !=) rel)*
- rel     -> expr ((< | <= | >= | >) expr)?
- expr    -> term ((+ | -) term)*
- term    -> unary ((* | /) unary)*
- unary   -> - unary | ! unary | factor
- factor  -> ( bool ) | NUM | REAL | true | false | ID | ID arrayAccess
-```
-
 #### Examples ####
 
 ```bash
 {
-    int x;
-    x = 0;
-    while (x < 10) x = x + 1;
-}
-```
-
-
-```bash
-L1:     t1 = 1 * 4
-        a [ t1 ] = 1
-L3:     t2 = 2 * 4
-        a [ t2 ] = 3
-L4:     t3 = 3 * 4
-        a [ t3 ] = 4
-L5:     t4 = 3 * 4
-        t5 = a [ t4 ]
-        iffalse t5 > 10 goto L2
-L6:     t6 = 4 * 4
-        a [ t6 ] = 20
-L2:
-```
-
-```bash
-{
-    int i; int j; float v; float x; float[100] a;
-    while(true) {
-        do i = i + 1; while( a[i] < v);
-        do j = j - 1; while( a[j] > v);
-        if( i >= j ) break;
-        x = a[i];
-        a[i] = a[j];
-        a[j] = x;
+    int sum { sum 0 }
+    { dotimes(int i; 100)
+        {sum sum + i}
     }
 }
 ```
 
 ```bash
-L1:L3:  i = i + 1
-L5:     t1 = i * 8
-        t2 = a [ t1 ]
-        if t2 < v goto L3
-L4:     j = j - 1
-L7:     t3 = j * 8
-        t4 = a [ t3 ]
-        if t4 > v goto L4
-L6:     iffalse i >= j goto L8
-L9:     goto L2
-L8:     t5 = i * 8
-        x = a [ t5 ]
-L10:    t6 = i * 8
-        t7 = j * 8
-        t8 = a [ t7 ]
-        a [ t6 ] = t8
-L11:    t9 = j * 8
-        a [ t9 ] = x
-        goto L1
+L1:     sum = 0
+L3:     t1 = 100
+        i = 0
+L4:     if i < t1 goto L5
+        goto L2
+L5:     sum = sum + i
+L6:     i = i + 1
+        goto L4
+```
+
+```bash
+{
+    int sum;
+    int i;
+
+    sum = 0;
+    i = 1;
+
+    while(i <= 100) {
+        sum = sum + i;
+        i = i + 1;
+    }
+}
+```
+
+```bash
+L1:     sum = 0
+L3:     i = 1
+L4:     iffalse i <= 100 goto L2
+L5:     sum = sum + i
+L6:     i = i + 1
+        goto L4
 L2:
 ```
