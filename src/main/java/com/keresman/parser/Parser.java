@@ -98,7 +98,6 @@ public class Parser {
 
     /**
      * Aborts parsing with a message that includes the current line.
-     *
      * @param message description of the problem
      * @throws SyntaxException always
      */
@@ -216,6 +215,7 @@ public class Parser {
                 yield Stmt.NULL;
             }
             case Tag.IF -> ifStatement();
+            case Tag.UNLESS -> unlessStatement();
             case Tag.WHILE -> whileStatement();
             case Tag.FOR -> forStatement();
             case Tag.SWITCH -> switchStatement();
@@ -369,6 +369,15 @@ public class Parser {
         match(Tag.ELSE);
         Stmt elseBranch = statement();
         return new Else(condition, thenBranch, elseBranch);
+    }
+
+    private Stmt unlessStatement() throws IOException{
+        match(Tag.UNLESS);
+        Expr condition = condition();
+        Stmt thenBranch = statement();
+        Stmt elseBranch = statement();
+        return new Else(condition, thenBranch, elseBranch);
+
     }
 
     private Stmt whileStatement() throws IOException {
