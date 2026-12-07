@@ -30,4 +30,8 @@
         }
         sum = sum + i;
     }
+
+    dotimes(int i, 5) {
+
+    }
 }

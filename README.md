@@ -21,15 +21,16 @@ java -cp target/classes com.keresman.Main < examples/program_01.txt
 ## Grammar ##
 
 ```
- program -> block
- block   -> { decls stmts }
- decls   -> (type ID ;)*
- type    -> basic dims?
- dims    -> [ NUM ] dims?
- stmts   -> (stmt)*
- stmt    -> ; | if ( bool ) stmt | if ( bool ) stmt else stmt
-           | while ( bool ) stmt | do stmt while ( bool ) ; | break ;
-           | block | assignment
+program -> block
+block   -> { declarations statements }
+declarations -> (type ID ;)*
+statement -> block | { ID expression } | if { bool } statement [else statement]
+          | while { bool } statement | do statement while { bool }
+          | dotimes { type ID expression } statement | switch guardedArm*
+          | break
+guardedArm -> { { bool } block } | { { default } block }
+type    -> basic dims?
+dims    -> [ NUM ] dims?
  bool    -> join (|| join)*
  join    -> equality (&& equality)*
  equality-> rel ((== | !=) rel)*
@@ -39,6 +40,11 @@ java -cp target/classes com.keresman.Main < examples/program_01.txt
  unary   -> - unary | ! unary | factor
  factor  -> ( bool ) | NUM | REAL | true | false | ID | ID arrayAccess
 ```
+
+ `for` loops and the previous parenthesized Lisp blocks are not supported.
+ Use `while { condition } { ... }` for general loops or
+ `dotimes { int i count } { ... }` for counted loops. Conditions use ordinary
+ infix expressions; braces group blocks and guarded switch arms.
 
 #### Examples ####
 

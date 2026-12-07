@@ -96,10 +96,8 @@ class SyntaxErrorTests {
                     ## { break; }
                     ## Unenclosed break, line 20
                     ## if(true) { break; }
-                    for(;;) {
-                        break;
-                    }
-                    ## Unenclosed break, line 29
+                    break;
+                    ## Unenclosed break
                     if(true) {
                         break;
                     }

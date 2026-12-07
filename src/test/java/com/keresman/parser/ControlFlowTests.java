@@ -1,6 +1,7 @@
 package com.keresman.parser;
 
 import com.keresman.lexer.Lexer;
+import com.keresman.diagnostics.SyntaxException;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
@@ -15,6 +16,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ControlFlowTests {
 
@@ -34,6 +36,42 @@ class ControlFlowTests {
                 L3:\tiffalse x < 10 goto L2
                 L4:\tx = x + 1
                 \tgoto L3
+                L2:
+                """);
+    }
+
+    @Test
+    void bracedSyntaxCompilesGuardedSwitch() throws IOException {
+        String given = """
+                {
+                    int a
+                    { a 10 }
+                    {
+                        switch
+                        { { a >= 10 } { a 21 } }
+                        { { a >= 20 } { a 11 } }
+                        { { a >= 30 } { a 21 } }
+                        { { a >= 40 } { a 31 } }
+                        { { default } { a 31 } }
+                    }
+                }
+                """;
+
+        assertGenerated(given, """
+                L1:\ta = 10
+                L3:\tiffalse a >= 10 goto L5
+                L4:\ta = 21
+                \tgoto L2
+                L5:\tiffalse a >= 20 goto L7
+                L6:\ta = 11
+                \tgoto L2
+                L7:\tiffalse a >= 30 goto L9
+                L8:\ta = 21
+                \tgoto L2
+                L9:\tiffalse a >= 40 goto L11
+                L10:\ta = 31
+                \tgoto L2
+                L11:\ta = 31
                 L2:
                 """);
     }
@@ -104,59 +142,52 @@ class ControlFlowTests {
     }
 
     @Test
-    void program12CompilesForLoopClauseVariations() throws IOException {
-        // Given
+    void forStatementsAreRejected() throws IOException {
+        assertThrows(SyntaxException.class,
+                () -> parse("{ int i; for(i = 0; i < 10; i = i + 1) { } }"));
+    }
+
+    @Test
+    void parenthesizedLispBlocksAreRejected() throws IOException {
+        assertThrows(SyntaxException.class, () -> parse("(block (int a))"));
+    }
+
+    @Test
+    void bracedConditionsAndDotimesCompile() throws IOException {
         String given = """
                 {
-                    int i;
-                    int b;
-                    b = 10;
-                    for(i = 0; i <= 10; i = i + 1) {
-                        b = b + i;
-                    }
-                    i = 0;
-                    for(;i < 10; ) {
-                        i = i + 10;
-                    }
-                    i = 1;
-                    for(;; i = i + 1) {
-                        if(i < 10) {
-                            break;
-                        }
-                    }
-                    b = 20;
-                    for(;;){
-                        b = b - 2;
-                        if(b <= 1) {
-                            break;
-                        }
-                    }
+                    int a
+                    { a 0 }
+                    if { a == 0 } { a 1 } else { a 2 }
+                    while { a < 2 } { a a + 1 }
+                    do { a a - 1 } while { a > 1 }
+                    dotimes { int i 2 } { a a + i }
                 }
                 """;
-        // When / Then
+
         assertGenerated(given, """
-                L1:\tb = 10
-                L3:\ti = 0
-                L5:\tiffalse i <= 10 goto L4
-                L6:\tb = b + i
-                L7:\ti = i + 1
-                \tgoto L5
-                L4:\ti = 0
-                L8:\tiffalse i < 10 goto L9
-                L10:\ti = i + 10
-                \tgoto L8
-                L9:\ti = 1
-                L11:L13:\tiffalse i < 10 goto L14
-                L15:\tgoto L12
-                L14:\ti = i + 1
-                \tgoto L11
-                L12:\tb = 20
-                L16:L17:\tb = b - 2
-                L18:\tiffalse b <= 1 goto L16
-                L19:\tgoto L2
-                \tgoto L16
+                L1:\ta = 0
+                L3:\tiffalse a == 0 goto L5
+                L4:\ta = 1
+                \tgoto L6
+                L5:\ta = 2
+                L6:L7:\tiffalse a < 2 goto L8
+                L9:\ta = a + 1
+                \tgoto L7
+                L8:L10:\ta = a - 1
+                L11:\tif a > 1 goto L10
+                L12:\tt1 = 0
+                L14:\tiffalse t1 < 2 goto L13
+                L15:\ta = a + t1
+                \tt1 = t1 + 1
+                \tgoto L14
+                L13:
                 L2:
                 """);
+    }
+
+    private static void parse(String source) throws IOException {
+        new Parser(new Lexer(new StringReader(source))).parse();
     }
 
     private static synchronized void assertGenerated(String source, String expected) throws IOException {

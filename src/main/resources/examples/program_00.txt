@@ -1,11 +1,6 @@
 {
-    ## Variables and if nonsense
-    int a;
-    a = 20;
-
-    if(a <= 10) {
-        a = 10;
+    int sum { sum 0 }
+    { dotimes(int i; 100)
+        {sum sum + i}
     }
-
-    a = 30;
 }

@@ -43,5 +43,6 @@ public final class Tag {
             FOR   = 276,
             CASE  = 277,
             DEFAULT = 278,
-            SWITCH = 279;
+            SWITCH = 279,
+            DOTIMES = 280;
 }

@@ -1,0 +1,65 @@
+package com.keresman.inter.stmt;
+
+import com.keresman.diagnostics.SourcePosition;
+import com.keresman.inter.expr.Expr;
+import com.keresman.inter.expr.Id;
+import com.keresman.inter.expr.Rel;
+import com.keresman.inter.expr.Temp;
+import com.keresman.types.Token;
+import com.keresman.types.Type;
+
+/**
+ * A dotimes loop that evaluates its count once and iterates from
+ * zero up to, but not including, that count.
+ */
+public final class Dotimes extends Stmt {
+
+    private final Id variable;
+    private final Expr count;
+    private Stmt body;
+
+    public Dotimes(Id variable, Expr count, SourcePosition sourcePosition) {
+        super(sourcePosition);
+        this.variable = variable;
+        this.count = count;
+
+        if (!Type.isNumeric(variable.getType())) {
+            error("dotimes variable must numeric type", variable.getSourcePosition());
+        }
+        if (!Type.isNumeric(count.getType())) {
+            error("dotimes count must numeric", count.getSourcePosition());
+        }
+    }
+
+    public void init(Stmt body) {
+        this.body = body;
+    }
+
+    @Override
+    public void generate(int beginLabel, int afterLabel) {
+        after = afterLabel;
+
+        Expr countValue = count.reduce();
+        Temp countAddress = new Temp(countValue.getType());
+        emit(countAddress + " = " + countValue);
+        emit(variable + " = 0");
+
+        int testLabel = generateNewLabel();
+        int bodyLabel = generateNewLabel();
+        int updateLabel = generateNewLabel();
+
+        emitLabel(testLabel);
+        new Rel(new Token('<'),
+                variable,
+                countAddress,
+                getSourcePosition()
+        ).jumping(bodyLabel, afterLabel);
+
+        emitLabel(bodyLabel);
+        body.generate(bodyLabel, updateLabel);
+
+        emitLabel(updateLabel);
+        emit(variable + " = " + variable + " + 1");
+        emit("goto L" + testLabel);
+    }
+}

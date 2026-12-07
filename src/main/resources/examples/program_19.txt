@@ -1,6 +1,11 @@
 {
     int selector;
     int result;
+    int tada;
+    int wuhu;
+
+    tada = 8;
+    wuhu = 10;
 
     selector = 2;
 
@@ -25,4 +30,11 @@
             result = 20;
     }
 
+    switch(wuhu > tada) {
+        case true: {
+            wuhu = 10;
+            break;
+        }
+        default: wuhu = 8;
+    }
 }

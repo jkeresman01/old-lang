@@ -13,6 +13,7 @@ import com.keresman.inter.expr.Rel;
 import com.keresman.inter.expr.Unary;
 import com.keresman.inter.stmt.Break;
 import com.keresman.inter.stmt.Do;
+import com.keresman.inter.stmt.Dotimes;
 import com.keresman.inter.stmt.Else;
 import com.keresman.inter.stmt.If;
 import com.keresman.inter.stmt.Seq;
@@ -46,15 +47,15 @@ import java.util.Set;
  *
  * program -> block
  * block   -> { decls stmts }
- * decls   -> (type ID ;)*
+ * decls   -> (type ID ;?)*
  * type    -> basic dims?
  * dims    -> [ NUM ] dims?
  * stmts   -> (stmt)*
- * stmt    -> ; | if ( bool ) stmt | if ( bool ) stmt else stmt
- *          | while ( bool ) stmt | for ( assignment? ; bool? ; assignment? ) stmt
- *          | do stmt while ( bool ) ; | switch ( bool ) { cases default }
- *          | break ;
- *          | block | assignment
+ * stmt    -> if { bool } stmt [else stmt]
+ *          | while { bool } stmt | do stmt while { bool }
+ *          | dotimes { type ID bool } stmt
+ *          | switch guardedArm*
+ *          | break | block | assignment
  * bool    -> join (|| join)*
  * join    -> equality (&& equality)*
  * equality-> rel ((== | !=) rel)*
@@ -136,6 +137,9 @@ public class Parser {
         program.emitLabel(afterLabel);
     }
 
+    private record GuardedArm(Expr condition, Stmt statement) {
+    }
+
     private Stmt block() throws IOException {
         match('{');
         Environment enclosing = symbols;
@@ -162,7 +166,9 @@ public class Parser {
             Token name = lookahead;
             SourcePosition namePosition = lookaheadPosition;
             match(Tag.ID);
-            match(';');
+            if (lookahead.getTag() == ';') {
+                move();
+            }
 
             Id id = new Id((Word) name, type, usedStorage, namePosition);
             symbols.put(name, id);
@@ -214,6 +220,7 @@ public class Parser {
             case Tag.FOR -> forStatement();
             case Tag.SWITCH -> switchStatement();
             case Tag.DO -> doStatement();
+            case Tag.DOTIMES -> dotimesStatement();
             case Tag.BREAK -> breakStatement();
             case '{' -> block();
             default -> assignment();
@@ -223,13 +230,18 @@ public class Parser {
     private Stmt breakStatement() throws IOException {
         SourcePosition breakPosition = lookaheadPosition;
         match(Tag.BREAK);
-        match(';');
+        if (lookahead.getTag() == ';') {
+            move();
+        }
         return new Break(Stmt.ENCLOSING, breakPosition);
     }
 
     private Stmt switchStatement() throws IOException {
         SourcePosition switchPosition = lookaheadPosition;
         match(Tag.SWITCH);
+        if (lookahead.getTag() != '(') {
+            return guardedSwitchStatement(switchPosition);
+        }
         match('(');
         Expr value = bool();
         match(')');
@@ -270,6 +282,49 @@ public class Parser {
         return switchStatement;
     }
 
+    private Stmt guardedSwitchStatement(SourcePosition switchPosition) throws IOException {
+        List<GuardedArm> arms = new ArrayList<>();
+        Stmt defaultStatement = null;
+
+        while (lookahead.getTag() == '{') {
+            match('{');
+            match('{');
+            if (lookahead.getTag() == Tag.DEFAULT) {
+                if (defaultStatement != null) {
+                    error("duplicate default switch arm");
+                }
+                move();
+                match('}');
+                defaultStatement = block();
+                match('}');
+                if (lookahead.getTag() == '{') {
+                    error("default switch arm must be last");
+                }
+                break;
+            }
+
+            Expr condition = bool();
+            if (!(condition instanceof Rel)) {
+                error("switch guards must be relational expressions");
+            }
+            match('}');
+            Stmt statement = block();
+            match('}');
+            arms.add(new GuardedArm(condition, statement));
+        }
+
+        if (defaultStatement == null) {
+            throw new SyntaxException(switchPosition, "switch requires a default arm");
+        }
+
+        Stmt result = defaultStatement;
+        for (int i = arms.size() - 1; i >= 0; i--) {
+            GuardedArm arm = arms.get(i);
+            result = new Else(arm.condition(), arm.statement(), result);
+        }
+        return result;
+    }
+
     private Expr caseValue() throws IOException {
         SourcePosition sourcePosition = lookaheadPosition;
         boolean negative = false;
@@ -304,9 +359,7 @@ public class Parser {
 
     private Stmt ifStatement() throws IOException {
         match(Tag.IF);
-        match('(');
-        Expr condition = bool();
-        match(')');
+        Expr condition = condition();
         Stmt thenBranch = statement();
 
         if (lookahead.getTag() != Tag.ELSE) {
@@ -325,9 +378,7 @@ public class Parser {
 
         try {
             match(Tag.WHILE);
-            match('(');
-            Expr condition = bool();
-            match(')');
+            Expr condition = condition();
             Stmt body = statement();
             loop.init(condition, body);
         } finally {
@@ -349,7 +400,6 @@ public class Parser {
 
         Stmt update = lookahead.getTag() == ')' ? Stmt.NULL : assignment(false);
         match(')');
-
         While loop = new While();
         Stmt enclosing = Stmt.ENCLOSING;
         Stmt.ENCLOSING = loop;
@@ -373,12 +423,53 @@ public class Parser {
             match(Tag.DO);
             Stmt body = statement();
             match(Tag.WHILE);
-            match('(');
-            Expr condition = bool();
-            match(')');
-            match(';');
+            Expr condition = condition();
+            if (lookahead.getTag() == ';') {
+                move();
+            }
             loop.init(condition, body);
         } finally {
+            Stmt.ENCLOSING = enclosing;
+        }
+
+        return loop;
+    }
+
+    private Stmt dotimesStatement() throws IOException {
+        SourcePosition loopPosition = lookaheadPosition;
+        match(Tag.DOTIMES);
+        boolean braceHeader = lookahead.getTag() == '{';
+        if (braceHeader) {
+            match('{');
+        } else {
+            match('(');
+        }
+
+        Type variableType = type();
+        Token name = lookahead;
+        SourcePosition variablePosition = lookaheadPosition;
+        match(Tag.ID);
+        if (!braceHeader) {
+            match(';');
+        }
+        Expr count = bool();
+        match(braceHeader ? '}' : ')');
+
+        Id variable = new Id((Word) name, variableType, usedStorage, variablePosition);
+        usedStorage += variableType.getWidth();
+        Dotimes loop = new Dotimes(variable, count, loopPosition);
+
+        Environment enclosingSymbols = symbols;
+        symbols = new Environment(symbols);
+        symbols.put(name, variable);
+
+        Stmt enclosing = Stmt.ENCLOSING;
+        Stmt.ENCLOSING = loop;
+
+        try {
+            loop.init(statement());
+        } finally {
+            symbols = enclosingSymbols;
             Stmt.ENCLOSING = enclosing;
         }
 
@@ -393,6 +484,10 @@ public class Parser {
         return assignment(true);
     }
 
+    /**
+     * Parses an assignment to a variable (x = e;) or to an array element
+     * (a[i] = e;).
+     */
     private Stmt assignment(boolean consumeSemicolon) throws IOException {
         Token name = lookahead;
         SourcePosition namePosition = lookaheadPosition;
@@ -407,17 +502,41 @@ public class Parser {
             SourcePosition assignmentPosition = lookaheadPosition;
             move();
             statement = new Assign(id, bool(), assignmentPosition);
-        } else {
+            match(';');
+        } else if (lookahead.getTag() == '[') {
             Access target = arrayAccess(id);
             SourcePosition assignmentPosition = lookaheadPosition;
-            match('=');
-            statement = new SetElem(target, bool(), assignmentPosition);
+            if (lookahead.getTag() == '=') {
+                move();
+                statement = new SetElem(target, bool(), assignmentPosition);
+                match(';');
+            } else {
+                statement = new SetElem(target, bool(), assignmentPosition);
+                if (lookahead.getTag() == ';') {
+                    move();
+                }
+            }
+            return statement;
+        } else {
+            statement = new Assign(id, bool(), namePosition);
         }
 
-        if (consumeSemicolon) {
-            match(';');
+        if (lookahead.getTag() == ';') {
+            move();
         }
+
         return statement;
+    }
+
+    private Expr condition() throws IOException {
+        int delimiter = lookahead.getTag();
+        if (delimiter != '(' && delimiter != '{') {
+            error("expected a parenthesized or braced condition");
+        }
+        move();
+        Expr result = bool();
+        match(delimiter == '(' ? ')' : '}');
+        return result;
     }
 
     private Id lookupDeclared(Token name, SourcePosition position) {
