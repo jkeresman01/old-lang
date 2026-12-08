@@ -45,5 +45,7 @@ public final class Tag {
             DEFAULT = 278,
             SWITCH = 279,
             DOTIMES = 280,
-            UNLESS  = 281;
+            UNLESS  = 281,
+            FUNC    = 282,
+            RETURN  = 283;
 }

@@ -4,6 +4,7 @@ import com.keresman.diagnostics.SourcePosition;
 import com.keresman.inter.expr.Access;
 import com.keresman.inter.expr.And;
 import com.keresman.inter.expr.Arith;
+import com.keresman.inter.expr.Call;
 import com.keresman.inter.expr.Constant;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.Id;
@@ -15,7 +16,9 @@ import com.keresman.inter.stmt.Break;
 import com.keresman.inter.stmt.Do;
 import com.keresman.inter.stmt.Dotimes;
 import com.keresman.inter.stmt.Else;
+import com.keresman.inter.decls.FunctionDecl;
 import com.keresman.inter.stmt.If;
+import com.keresman.inter.stmt.Return;
 import com.keresman.inter.stmt.Seq;
 import com.keresman.inter.stmt.Assign;
 import com.keresman.inter.stmt.SetElem;
@@ -37,7 +40,9 @@ import com.keresman.diagnostics.UndeclaredSymbolException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -45,7 +50,8 @@ import java.util.Set;
  *
  * Grammar, where a name in lower case is a method of this class:
  *
- * program -> block
+ * program -> block | { function* }
+ * function -> func ID [(type ID, ...)] [: type] block
  * block   -> { decls stmts }
  * decls   -> (type ID ;?)*
  * type    -> basic dims?
@@ -55,7 +61,7 @@ import java.util.Set;
  *          | while { bool } stmt | do stmt while { bool }
  *          | dotimes { type ID bool } stmt
  *          | switch guardedArm*
- *          | break | block | assignment
+ *          | break | return [bool] | block | assignment
  * bool    -> join (|| join)*
  * join    -> equality (&& equality)*
  * equality-> rel ((== | !=) rel)*
@@ -63,7 +69,7 @@ import java.util.Set;
  * expr    -> term ((+ | -) term)*
  * term    -> unary ((* | /) unary)*
  * unary   -> - unary | ! unary | factor
- * factor  -> ( bool ) | NUM | REAL | true | false | ID | ID arrayAccess
+ * factor  -> ( bool ) | { ID bool* } | NUM | REAL | true | false | ID | ID arrayAccess
  *
  * Each binary level loops, which makes the operators left associative.
  * Relational operators do not chain, so a < b < c is a syntax error.
@@ -71,6 +77,10 @@ import java.util.Set;
  * Nested blocks get their own Environment, chained to the enclosing one.
  * Loops register themselves in Stmt.ENCLOSING while their body is parsed, so
  * that a break inside knows which loop to leave.
+ *
+ * A function module has one outer brace pair and must define a parameterless,
+ * valueless {@code main}. Helper functions declare parameters in parentheses,
+ * a result type after a colon, and must precede their callers.
  */
 public class Parser {
 
@@ -79,6 +89,11 @@ public class Parser {
     private SourcePosition lookaheadPosition;
     private Environment symbols;
     private int usedStorage = 0;
+    private final Map<String, FunctionInfo> functionTable = new HashMap<>();
+    private final List<FunctionDecl> functions = new ArrayList<>();
+    private Type currentReturnType;
+    private boolean inFunction;
+    private boolean returnSeen;
 
     /**
      * Creates a parser and reads the first token.
@@ -128,7 +143,18 @@ public class Parser {
      * @throws IOException if the input cannot be read
      */
     public void parse() throws IOException {
-        Stmt program = block();
+        if (lookahead.getTag() == Tag.FUNC) {
+            functionProgram();
+            return;
+        } else {
+            match('{');
+        }
+
+        Stmt program = blockAfterOpen();
+        generateProgram(program);
+    }
+
+    private void generateProgram(Stmt program) {
         int beginLabel = program.generateNewLabel();
         int afterLabel = program.generateNewLabel();
         program.emitLabel(beginLabel);
@@ -136,11 +162,121 @@ public class Parser {
         program.emitLabel(afterLabel);
     }
 
+    private void functionProgram() throws IOException {
+        Environment enclosingSymbols = symbols;
+        symbols = new Environment(null);
+        while (lookahead.getTag() == Tag.FUNC) {
+            functionDeclaration();
+        }
+
+        if (lookahead.getTag() != Tag.EOF) {
+            error("unexpected input after function program");
+        }
+
+        if (!functionTable.containsKey("main")) {
+            error("function program requires func main");
+        }
+
+        FunctionInfo main = functionTable.get("main");
+        if (!main.parameterTypes().isEmpty() || main.returnType() != null) {
+            error("main must have no parameters or return type");
+        }
+
+        System.out.println("\tcall main, 0");
+        for (FunctionDecl function : functions) {
+            function.generate();
+        }
+        symbols = enclosingSymbols;
+    }
+
+    private void functionDeclaration() throws IOException {
+        SourcePosition functionPosition = lookaheadPosition;
+        match(Tag.FUNC);
+        Token name = lookahead;
+        match(Tag.ID);
+        String functionName = ((Word) name).getLexeme();
+        if (functionTable.containsKey(functionName)) {
+            error("duplicate function " + functionName);
+        }
+
+        Environment enclosingSymbols = symbols;
+        int enclosingStorage = usedStorage;
+        symbols = new Environment(null);
+        usedStorage = 0;
+
+        List<Id> parameters = new ArrayList<>();
+        List<Type> parameterTypes = new ArrayList<>();
+        if (lookahead.getTag() == '(') {
+            match('(');
+            while (lookahead.getTag() != ')') {
+                Type parameterType = type();
+                Token parameterName = lookahead;
+                SourcePosition parameterPosition = lookaheadPosition;
+                match(Tag.ID);
+                Id parameter = new Id((Word) parameterName, parameterType,
+                        usedStorage, parameterPosition);
+                symbols.put(parameterName, parameter);
+                usedStorage += parameterType.getWidth();
+                parameters.add(parameter);
+                parameterTypes.add(parameterType);
+
+                if (lookahead.getTag() == ',') {
+                    move();
+                } else if (lookahead.getTag() != ')') {
+                    error("expected ',' or ')' after function parameter");
+                }
+            }
+            match(')');
+        }
+
+        Type returnType = null;
+        if (lookahead.getTag() == ':') {
+            move();
+            returnType = type();
+        }
+        if (!functionName.equals("main") && returnType == null) {
+            error("non-main functions must declare a return type");
+        }
+
+        FunctionInfo signature = new FunctionInfo(List.copyOf(parameterTypes), returnType);
+        functionTable.put(functionName, signature);
+        Type enclosingReturnType = currentReturnType;
+        boolean enclosingFunction = inFunction;
+        boolean enclosingReturnSeen = returnSeen;
+        currentReturnType = returnType;
+        inFunction = true;
+        returnSeen = false;
+
+        try {
+            Stmt body = block();
+            if (returnType != null && !returnSeen) {
+                throw new SyntaxException(functionPosition,
+                        "function %s must return a value".formatted(functionName));
+            }
+            functions.add(new FunctionDecl(functionName,
+                    parameters.stream().map(parameter -> parameter.toString()).toList(),
+                    returnType != null, body));
+        } finally {
+            currentReturnType = enclosingReturnType;
+            inFunction = enclosingFunction;
+            returnSeen = enclosingReturnSeen;
+            symbols = enclosingSymbols;
+            usedStorage = enclosingStorage;
+        }
+    }
+
+    private record FunctionInfo(List<Type> parameterTypes, Type returnType) {
+    }
+
     private record GuardedArm(Expr condition, Stmt statement) {
     }
 
     private Stmt block() throws IOException {
         match('{');
+        return blockAfterOpen();
+    }
+
+    private Stmt blockAfterOpen() throws IOException {
         Environment enclosing = symbols;
         symbols = new Environment(symbols);
 
@@ -222,9 +358,47 @@ public class Parser {
             case Tag.DO -> doStatement();
             case Tag.DOTIMES -> dotimesStatement();
             case Tag.BREAK -> breakStatement();
+            case Tag.RETURN -> returnStatement();
             case '{' -> block();
             default -> assignment();
         };
+    }
+
+    private Stmt returnStatement() throws IOException {
+        SourcePosition returnPosition = lookaheadPosition;
+        match(Tag.RETURN);
+        if (!inFunction) {
+            throw new SyntaxException(returnPosition, "return is only valid inside a function");
+        }
+        Expr value = null;
+        if (lookahead.getTag() != '}' && lookahead.getTag() != ';') {
+            value = bool();
+        }
+        if (lookahead.getTag() == ';') {
+            move();
+        }
+
+        if (currentReturnType == null && value != null) {
+            throw new SyntaxException(returnPosition, "void function cannot return a value");
+        }
+        if (currentReturnType != null && value == null) {
+            throw new SyntaxException(returnPosition, "function must return a value");
+        }
+        if (value != null && !isAssignable(currentReturnType, value.getType())) {
+            throw new SyntaxException(returnPosition, "return type does not match function return type");
+        }
+        returnSeen = true;
+        return new Return(value, returnPosition);
+    }
+
+    private boolean isAssignable(Type target, Type value) {
+        if (target.equals(value)) {
+            return true;
+        }
+        if (target instanceof Array || value instanceof Array) {
+            return false;
+        }
+        return Type.max(target, value).filter(target::equals).isPresent();
     }
 
     private Stmt breakStatement() throws IOException {
@@ -653,10 +827,62 @@ public class Parser {
         return factor();
     }
 
+    private Expr functionCall() throws IOException {
+        match('{');
+        Token name = lookahead;
+        SourcePosition callPosition = lookaheadPosition;
+        match(Tag.ID);
+
+        FunctionInfo function = functionTable.get(((Word) name).getLexeme());
+        if (function == null) {
+            throw new SyntaxException(callPosition, "unknown function " + name);
+        }
+        if (function.returnType() == null) {
+            throw new SyntaxException(callPosition, "void function cannot be used as an expression");
+        }
+
+        List<Expr> arguments = new ArrayList<>();
+        while (lookahead.getTag() != '}') {
+            arguments.add(bool());
+            if (lookahead.getTag() == ',') {
+                move();
+            } else if (lookahead.getTag() != '}'
+                    && lookahead.getTag() != Tag.ID
+                    && lookahead.getTag() != Tag.NUM
+                    && lookahead.getTag() != Tag.REAL
+                    && lookahead.getTag() != Tag.TRUE
+                    && lookahead.getTag() != Tag.FALSE
+                    && lookahead.getTag() != '('
+                    && lookahead.getTag() != '{'
+                    && lookahead.getTag() != '-'
+                    && lookahead.getTag() != '!') {
+                error("expected another function argument or '}'");
+            }
+        }
+        match('}');
+
+        if (arguments.size() != function.parameterTypes().size()) {
+            throw new SyntaxException(callPosition,
+                    "function %s expects %d arguments but received %d"
+                            .formatted(name, function.parameterTypes().size(), arguments.size()));
+        }
+        for (int i = 0; i < arguments.size(); i++) {
+            if (!isAssignable(function.parameterTypes().get(i), arguments.get(i).getType())) {
+                throw new SyntaxException(arguments.get(i).getSourcePosition(),
+                        "argument %d to %s has incompatible type"
+                                .formatted(i + 1, name));
+            }
+        }
+
+        return new Call((Word) name, function.returnType(), arguments, callPosition);
+    }
+
     private Expr factor() throws IOException {
         Expr expr;
 
         switch (lookahead.getTag()) {
+            case '{':
+                return functionCall();
             case '(':
                 move();
                 expr = bool();
@@ -712,7 +938,9 @@ public class Parser {
         match(']');
 
         type = ((Array) type).getElementType();
-        Expr location = new Arith(new Token('*'), index,
+        Expr location = new Arith(
+                new Token('*'),
+                index,
                 new Constant(type.getWidth(), index.getSourcePosition()), index.getSourcePosition());
 
         while (lookahead.getTag() == '[') {
