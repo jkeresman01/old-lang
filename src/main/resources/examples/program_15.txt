@@ -1,4 +1,4 @@
-{
+func main {
     ## This shit
     float[10000] tada;
     tada = 200;

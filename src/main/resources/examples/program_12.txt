@@ -1,4 +1,4 @@
-{
+func main {
     int i;
     int b;
     b = 10;

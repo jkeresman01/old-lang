@@ -25,5 +25,5 @@ public class Main {
         } catch (CompileException exception) {
             System.err.println(exception.getMessage());
         }
-    }
+      }
 }

@@ -1,4 +1,4 @@
-{
+func main {
     int sum { sum 0 }
     { dotimes(int i; 100)
         {sum sum + i}

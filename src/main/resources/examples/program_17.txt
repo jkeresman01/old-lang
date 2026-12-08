@@ -1,4 +1,4 @@
-{
+func main {
     # Syntax error - duplicated case
     int selector;
     int result;

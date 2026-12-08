@@ -1,4 +1,4 @@
-{
+func main {
      bool isRandom;
      isRandom = false;
      isRandom = true;

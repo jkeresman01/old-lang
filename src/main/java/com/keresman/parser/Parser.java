@@ -381,9 +381,11 @@ public class Parser {
         if (currentReturnType == null && value != null) {
             throw new SyntaxException(returnPosition, "void function cannot return a value");
         }
+
         if (currentReturnType != null && value == null) {
             throw new SyntaxException(returnPosition, "function must return a value");
         }
+
         if (value != null && !isAssignable(currentReturnType, value.getType())) {
             throw new SyntaxException(returnPosition, "return type does not match function return type");
         }
