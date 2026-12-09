@@ -61,6 +61,7 @@ public class Lexer {
         reserve(new Word(Tag.DO, "do"));
         reserve(new Word(Tag.BREAK, "break"));
         reserve(new Word(Tag.SWITCH, "switch"));
+        reserve(new Word(Tag.COND, "cond"));
         reserve(new Word(Tag.CASE, "case"));
         reserve(new Word(Tag.DEFAULT, "default"));
         reserve(new Word(Tag.DOTIMES, "dotimes"));

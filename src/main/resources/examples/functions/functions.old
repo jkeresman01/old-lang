@@ -1,0 +1,24 @@
+func add(int left, int right): int {
+    return left + right
+}
+
+func sub(int left, int right): int {
+    return left - right
+}
+
+func div(int left, int right): int {
+    return left / right
+}
+
+func mul(int left, int right): int {
+    return left * right
+}
+
+ func main {
+     int res { res 100 }
+     res { add 10 10 }
+     res { sub 10 10 }
+     res { div 10 10 }
+     res { div 10 10 }
+ }
+

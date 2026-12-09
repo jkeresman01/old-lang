@@ -1,5 +1,5 @@
-{
-    { int i { i 10 }
+func main {
+    int i { i 10 }
         { switch
             { { i == 1 } { i i + 1 } }
             { { i == 2 } { i i + 2 } }

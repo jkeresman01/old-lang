@@ -268,7 +268,7 @@ public class Parser {
     private record FunctionInfo(List<Type> parameterTypes, Type returnType) {
     }
 
-    private record GuardedArm(Expr condition, Stmt statement) {
+    private record CondArm(Expr condition, Stmt statement) {
     }
 
     private Stmt block() throws IOException {
@@ -355,6 +355,7 @@ public class Parser {
             case Tag.WHILE -> whileStatement();
             case Tag.FOR -> forStatement();
             case Tag.SWITCH -> switchStatement();
+            case Tag.COND -> condStatement();
             case Tag.DO -> doStatement();
             case Tag.DOTIMES -> dotimesStatement();
             case Tag.BREAK -> breakStatement();
@@ -363,7 +364,6 @@ public class Parser {
             default -> assignment();
         };
     }
-
     private Stmt returnStatement() throws IOException {
         SourcePosition returnPosition = lookaheadPosition;
         match(Tag.RETURN);
@@ -406,21 +406,15 @@ public class Parser {
     private Stmt breakStatement() throws IOException {
         SourcePosition breakPosition = lookaheadPosition;
         match(Tag.BREAK);
-        if (lookahead.getTag() == ';') {
-            move();
-        }
         return new Break(Stmt.ENCLOSING, breakPosition);
     }
 
     private Stmt switchStatement() throws IOException {
         SourcePosition switchPosition = lookaheadPosition;
         match(Tag.SWITCH);
-        if (lookahead.getTag() != '(') {
-            return guardedSwitchStatement(switchPosition);
-        }
-        match('(');
+        match('{');
         Expr value = bool();
-        match(')');
+        match('}');
 
         Switch switchStatement = new Switch(value, switchPosition);
         Stmt enclosing = Stmt.ENCLOSING;
@@ -458,9 +452,22 @@ public class Parser {
         return switchStatement;
     }
 
-    private Stmt guardedSwitchStatement(SourcePosition switchPosition) throws IOException {
-        List<GuardedArm> arms = new ArrayList<>();
+
+    /**
+    cond {
+        { { a >= 10 } { a 21 } }
+        { { a >= 20 } { a 11 } }
+        { { a >= 30 } { a 21 } }
+        { { a >= 40 } { a 31 } }
+        { { default } { a 31 } }
+    }**/
+
+    private Stmt condStatement() throws IOException{
+        SourcePosition condPosition = lookaheadPosition;
+        List<CondArm> arms = new ArrayList<>();
         Stmt defaultStatement = null;
+
+        match(Tag.COND);
 
         while (lookahead.getTag() == '{') {
             match('{');
@@ -486,16 +493,16 @@ public class Parser {
             match('}');
             Stmt statement = block();
             match('}');
-            arms.add(new GuardedArm(condition, statement));
+            arms.add(new CondArm(condition, statement));
         }
 
         if (defaultStatement == null) {
-            throw new SyntaxException(switchPosition, "switch requires a default arm");
+            throw new SyntaxException(condPosition, "switch requires a default arm");
         }
 
         Stmt result = defaultStatement;
         for (int i = arms.size() - 1; i >= 0; i--) {
-            GuardedArm arm = arms.get(i);
+            CondArm arm = arms.get(i);
             result = new Else(arm.condition(), arm.statement(), result);
         }
         return result;

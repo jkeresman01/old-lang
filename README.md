@@ -21,15 +21,17 @@ java -cp target/classes com.keresman.Main < examples/program_01.txt
 #### Examples ####
 
 ```bash
-{
-    int sum { sum 0 }
-    { dotimes(int i; 100)
-        {sum sum + i}
+func main {
+    int sum {
+        { sum 0 }
+        { dotimes { int i 100 } { sum sum + i } }
     }
 }
 ```
 
 ```bash
+        call main, 0
+        function main:
 L1:     sum = 0
 L3:     t1 = 100
         i = 0
@@ -38,29 +40,31 @@ L4:     if i < t1 goto L5
 L5:     sum = sum + i
 L6:     i = i + 1
         goto L4
+L2:     return
+        end main
 ```
 
 ```bash
-{
-    int sum;
-    int i;
-
-    sum = 0;
-    i = 1;
-
-    while(i < 100) {
-        sum = sum + i;
-        i = i + 1;
-    }
+func main {
+     int sum {
+          { int i { i 100 }
+            while {i < 100 } {
+                 { sum sum + 1 }
+                 { i i - 1 }
+            }
+          }
+     }
 }
 ```
 
 ```bash
-L1:     sum = 0
-L3:     i = 1
-L4:     iffalse i < 100 goto L2
-L5:     sum = sum + i
-L6:     i = i + 1
-        goto L4
-L2:
+        call main, 0
+        function main:
+L1:     i = 100
+L3:     iffalse i < 100 goto L2
+L4:     sum = sum + 1
+L5:     i = i - 1
+        goto L3
+L2:     return
+        end main
 ```

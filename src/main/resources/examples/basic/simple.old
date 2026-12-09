@@ -1,0 +1,3 @@
+func main {
+    int variable { variable 10 }
+}

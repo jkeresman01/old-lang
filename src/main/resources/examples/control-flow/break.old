@@ -1,0 +1,7 @@
+func main {
+     int var { var 10 }
+     while { true } {
+        var { var var - 1 }
+        if { var <= 10 } { break }
+     }
+}

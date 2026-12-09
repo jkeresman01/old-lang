@@ -1,0 +1,20 @@
+func main {
+    int a { a 10 }
+    switch { a } {
+        case 1 : {
+            a a + 1
+            break
+         }
+        case 2 : { a a + 2 }
+        case 3 : { a a + 3 }
+        case 4 : { a a + 4 }
+        case 5 : { a a + 5 }
+        case 6 : { a a + 6 }
+        case 7 : { a a + 7 }
+        case 8 : { a a + 8 }
+        case 9 : { a a + 9 }
+        case 10: { a a + 10 }
+        case 11: { a a + 11 }
+        default: { a a + 100 }
+    }
+}

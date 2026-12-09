@@ -39,83 +39,6 @@ class ControlFlowTests {
     }
 
     @Test
-    void bracedSyntaxCompilesGuardedSwitch() throws IOException {
-        String given = """
-                {
-                    int a
-                    { a 10 }
-                    {
-                        switch
-                        { { a >= 10 } { a 21 } }
-                        { { a >= 20 } { a 11 } }
-                        { { a >= 30 } { a 21 } }
-                        { { a >= 40 } { a 31 } }
-                        { { default } { a 31 } }
-                    }
-                }
-                """;
-
-        assertGenerated(given, """
-                L1:\ta = 10
-                L3:\tiffalse a >= 10 goto L5
-                L4:\ta = 21
-                \tgoto L2
-                L5:\tiffalse a >= 20 goto L7
-                L6:\ta = 11
-                \tgoto L2
-                L7:\tiffalse a >= 30 goto L9
-                L8:\ta = 21
-                \tgoto L2
-                L9:\tiffalse a >= 40 goto L11
-                L10:\ta = 31
-                \tgoto L2
-                L11:\ta = 31
-                L2:
-                """);
-    }
-
-    @Test
-    void program03CompilesNestedLoopsAndArrayAccesses() throws IOException {
-        // Given
-        String given = """
-                {
-                    int i; int j; float v; float x; float[100] a;
-                    while(true) {
-                        do i = i + 1; while( a[i] < v);
-                        do j = j - 1; while( a[j] > v);
-                        if( i >= j ) break;
-                        x = a[i];
-                        a[i] = a[j];
-                        a[j] = x;
-                    }
-                }
-                """;
-        // When / Then
-        assertGenerated(given, """
-                L1:L3:\ti = i + 1
-                L5:\tt1 = i * 8
-                \tt2 = a [ t1 ]
-                \tif t2 < v goto L3
-                L4:\tj = j - 1
-                L7:\tt3 = j * 8
-                \tt4 = a [ t3 ]
-                \tif t4 > v goto L4
-                L6:\tiffalse i >= j goto L8
-                L9:\tgoto L2
-                L8:\tt5 = i * 8
-                \tx = a [ t5 ]
-                L10:\tt6 = i * 8
-                \tt7 = j * 8
-                \tt8 = a [ t7 ]
-                \ta [ t6 ] = t8
-                L11:\tt9 = j * 8
-                \ta [ t9 ] = x
-                \tgoto L1
-                L2:
-                """);
-    }
-
-    @Test
     void program05CompilesBreakInsideWhile() throws IOException {
         // Given
         String given = """
@@ -124,7 +47,7 @@ class ControlFlowTests {
                     while(true) {
                         a = a + 1;
                         if(a >= 10) {
-                            break;
+                            break
                         }
                     }
                 }

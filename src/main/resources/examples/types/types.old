@@ -1,0 +1,5 @@
+func main {
+    int intVar { intVar 10 }
+    float floatVar { floatVar 20.23 }
+    bool boolVar { boolVar true }
+}

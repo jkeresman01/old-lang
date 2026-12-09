@@ -1,0 +1,5 @@
+func main {
+      int i { i 2 }
+      if { i <= 2 } { i 10 }
+      else { i 20 }
+}

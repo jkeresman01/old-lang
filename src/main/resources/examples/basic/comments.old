@@ -1,0 +1,4 @@
+func main {
+    ## Single line comment
+    int variable { variable 100 }
+}

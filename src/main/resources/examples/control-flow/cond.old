@@ -1,0 +1,9 @@
+func main {
+   int var { var 5 }
+   cond { { var >= 10 } { var 32 } }
+        { { var >= 20 } { var 22 } }
+        { { var >= 30 } { var 32 } }
+        { { var >= 40 } { var 42 } }
+        { { default } { var 42 } }
+}
+

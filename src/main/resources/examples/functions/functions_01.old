@@ -1,0 +1,17 @@
+func add(int left, int right): int {
+    return left + right
+}
+
+ func sub(int left, int right): int {
+     return left - right
+ }
+
+ func main {
+     int variable {
+        variable { sub 100 80 }
+        dotimes { int count 100 } {
+            variable { add variable count }
+        }
+    }
+ }
+
