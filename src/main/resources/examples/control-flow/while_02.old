@@ -1,0 +1,8 @@
+func main {
+     int sum { sum 0 }
+     int i { i 100 }
+     while {i < 100 } {
+         { sum sum + 1 }
+         { i i - 1 }
+     }
+}

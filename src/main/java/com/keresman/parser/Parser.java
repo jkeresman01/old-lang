@@ -399,7 +399,6 @@ public class Parser {
         symbols = new Environment(symbols);
 
         try {
-            declarations();
             Stmt body = statements();
             match('}');
             return body;
@@ -465,6 +464,7 @@ public class Parser {
     }
 
     private Stmt statements() throws IOException {
+        declarations();
         if (lookahead.getTag() == '}') {
             return Stmt.NULL;
         }

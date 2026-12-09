@@ -7,8 +7,10 @@ func main {
                     { b 10 }
                     { b 20 }
                     { b a + 20 }
-                    { dotimes { int i 100 } { b a + 20 - a + 3 } }
+                    { dotimes { int i 100 } { a a + 20 - a + 3 } }
                 }
         }
     }
+
+    int b { b 20 } { a b }
 }

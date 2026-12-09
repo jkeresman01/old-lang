@@ -1,6 +1,16 @@
+func add(int left, int right): int {
+    return left + right
+}
+
 func main {
     int sum {
         { sum 0 }
         { dotimes { int i 100 } { sum sum + i } }
     }
+
+    int[100] nums {
+        dotimes { int i 100 } { nums[i] i + 1 }
+    }
+
+    nums[80] { add nums[80] 20 }
 }

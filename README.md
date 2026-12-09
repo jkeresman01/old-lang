@@ -47,11 +47,10 @@ L2:     return
 ```bash
 func main {
      int sum {
-          { int i { i 100 }
-            while {i < 100 } {
-                 { sum sum + 1 }
-                 { i i - 1 }
-            }
+          int i { i 100 }
+          while { i < 100 } {
+               { sum sum + 1 }
+               { i i - 1 }
           }
      }
 }
