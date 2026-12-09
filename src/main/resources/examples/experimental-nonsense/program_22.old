@@ -1,6 +1,0 @@
-func main {
-    int i { i 10 }
-    unless { i < 10 }
-       { i 10}
-       { i 20}
-}

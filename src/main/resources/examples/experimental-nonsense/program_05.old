@@ -1,9 +1,0 @@
-func main {
-     int a;
-     while(true) {
-        a = a + 1;
-        if(a >= 10) {
-            break;
-        }
-     }
-}

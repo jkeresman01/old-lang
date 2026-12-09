@@ -1,9 +1,0 @@
-func main {
-    ## This shit
-    float[10000] tada;
-    tada = 200;
-    tada = 2001;
-
-    ## Syntax error
-    float[-2000] tada;
-}

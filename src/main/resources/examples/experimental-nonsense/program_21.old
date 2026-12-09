@@ -1,5 +1,0 @@
-func main {
-    dotimes(int i; 5) {
-        i = i + 1;
-    }
-}
