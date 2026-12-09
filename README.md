@@ -23,8 +23,7 @@ java -cp target/classes com.keresman.Main < examples/program_01.txt
 ```bash
 func main {
     int sum {
-        { sum 0 }
-        { dotimes { int i 100 } { sum sum + i } }
+        dotimes { int i 100 } { sum sum + i }
     }
 }
 ```
