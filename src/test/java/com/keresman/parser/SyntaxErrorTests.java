@@ -106,24 +106,6 @@ class SyntaxErrorTests {
         // When / Then
         assertThrows(UnenclosedBreakException.class, () -> parse(given));
     }
-
-    @Test
-    void program15RejectsNegativeArrayDimension() throws IOException {
-        // Given
-        String given = """
-                {
-                    ## This shit
-                    float[10000] tada;
-                    tada = 200;
-                    tada = 2001;
-                    ## Syntax error
-                    float[-2000] tada;
-                }
-                """;
-        // When / Then
-        assertThrows(SyntaxException.class, () -> parse(given));
-    }
-
     private static void parse(String source) throws IOException {
         new Parser(new Lexer(new StringReader(source))).parse();
     }

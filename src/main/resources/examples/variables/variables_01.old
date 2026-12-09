@@ -4,14 +4,11 @@ func main {
         { a 20 }
         { a 20 + 10 + 1 }
         { int b {
-                { b 10 }
-                { b 20 }
-                { b a + 20 }
-                { dotimes { int i 100 } {
-                        b a + 20 - a + 3
-                    }
+                    { b 10 }
+                    { b 20 }
+                    { b a + 20 }
+                    { dotimes { int i 100 } { b a + 20 - a + 3 } }
                 }
-            }
         }
     }
 }

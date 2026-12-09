@@ -47,5 +47,8 @@ public final class Tag {
             FUNC      =     282,
             RETURN    =     283,
             COND      =     284,
+            WINDOW    =     285,
+            OPEN      =     286,
+            CLOSE     =     287,
             EOF       =     -1;
 }

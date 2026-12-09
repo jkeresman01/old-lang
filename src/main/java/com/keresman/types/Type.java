@@ -43,7 +43,7 @@ public class Type extends Word {
      * @return true if the type is not bool
      */
     public static boolean isNumeric(Type type) {
-        return type != Type.BOOL;
+        return type == Type.CHAR || type == Type.INT || type == Type.FLOAT;
     }
 
     /**

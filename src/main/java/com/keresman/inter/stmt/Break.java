@@ -3,6 +3,8 @@ package com.keresman.inter.stmt;
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.diagnostics.UnenclosedBreakException;
 
+import java.util.List;
+
 /**
  * A break statement, which jumps out of the innermost enclosing loop.
  *
@@ -14,6 +16,7 @@ import com.keresman.diagnostics.UnenclosedBreakException;
 public class Break extends Stmt {
 
     private final Stmt enclosingLoop;
+    private final List<WindowClose> cleanups;
 
     /**
      * Creates a break bound to its enclosing loop.
@@ -23,11 +26,16 @@ public class Break extends Stmt {
      * @throws UnenclosedBreakException if no enclosing loop was supplied
      */
     public Break(Stmt enclosingLoop, SourcePosition sourcePosition) {
+        this(enclosingLoop, sourcePosition, List.of());
+    }
+
+    public Break(Stmt enclosingLoop, SourcePosition sourcePosition, List<WindowClose> cleanups) {
         super(sourcePosition);
         if (enclosingLoop == null || enclosingLoop == Stmt.NULL) {
             throw new UnenclosedBreakException(sourcePosition);
         }
         this.enclosingLoop = enclosingLoop;
+        this.cleanups = List.copyOf(cleanups);
     }
 
     /**
@@ -41,6 +49,7 @@ public class Break extends Stmt {
      */
     @Override
     public void generate(int begin, int after) {
+        cleanups.forEach(WindowClose::generate);
         emit("goto L" + enclosingLoop.after);
     }
 }

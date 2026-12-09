@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * The lexical analyzer: turns a stream of characters into tokens.
  *
- * It recognizes the reserved words (func, return, if, else, while, for, do, dotimes, break, true,
+ * It recognizes the reserved words (window, open, close, func, return, if, else, while, for, do, dotimes, break, true,
  * false and the basic type names), identifiers, integer and real numbers, the
  * two-character operators &&, ||, ==, !=, <= and >=, and falls back to a
  * single-character token for anything else. Text from {@code ##} to the end
@@ -68,6 +68,9 @@ public class Lexer {
         reserve(new Word(Tag.UNLESS, "unless"));
         reserve(new Word(Tag.FUNC, "func"));
         reserve(new Word(Tag.RETURN, "return"));
+        reserve(new Word(Tag.WINDOW, "window"));
+        reserve(new Word(Tag.OPEN, "open"));
+        reserve(new Word(Tag.CLOSE, "close"));
 
         reserve(Word.TRUE);
         reserve(Word.FALSE);

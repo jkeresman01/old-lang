@@ -7,12 +7,14 @@ import com.keresman.inter.expr.Arith;
 import com.keresman.inter.expr.Call;
 import com.keresman.inter.expr.Constant;
 import com.keresman.inter.expr.Expr;
+import com.keresman.inter.expr.FieldAccess;
 import com.keresman.inter.expr.Id;
 import com.keresman.inter.expr.Not;
 import com.keresman.inter.expr.Or;
 import com.keresman.inter.expr.Rel;
 import com.keresman.inter.expr.Unary;
 import com.keresman.inter.stmt.Break;
+import com.keresman.inter.stmt.AssignField;
 import com.keresman.inter.stmt.Do;
 import com.keresman.inter.stmt.Dotimes;
 import com.keresman.inter.stmt.Else;
@@ -25,6 +27,8 @@ import com.keresman.inter.stmt.SetElem;
 import com.keresman.inter.stmt.Stmt;
 import com.keresman.inter.stmt.Switch;
 import com.keresman.inter.stmt.While;
+import com.keresman.inter.stmt.WindowClose;
+import com.keresman.inter.stmt.WindowScope;
 import com.keresman.lexer.Lexer;
 import com.keresman.types.Array;
 import com.keresman.types.Num;
@@ -33,6 +37,7 @@ import com.keresman.types.Tag;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
 import com.keresman.types.Word;
+import com.keresman.types.WindowType;
 import com.keresman.environment.Environment;
 import com.keresman.diagnostics.SyntaxException;
 import com.keresman.diagnostics.UndeclaredSymbolException;
@@ -50,8 +55,11 @@ import java.util.Set;
  *
  * Grammar, where a name in lower case is a method of this class:
  *
- * program -> block | { function* }
+ * program -> block | functionModule | { functionModule }
+ * functionModule -> (function | window)*
  * function -> func ID [(type ID, ...)] [: type] block
+ * window -> window ID (type ID)* open() block close() block
+ * windowScope -> ID ID block
  * block   -> { decls stmts }
  * decls   -> (type ID ;?)*
  * type    -> basic dims?
@@ -61,7 +69,7 @@ import java.util.Set;
  *          | while { bool } stmt | do stmt while { bool }
  *          | dotimes { type ID bool } stmt
  *          | switch guardedArm*
- *          | break | return [bool] | block | assignment
+ *          | break | return [bool] | windowScope | block | assignment
  * bool    -> join (|| join)*
  * join    -> equality (&& equality)*
  * equality-> rel ((== | !=) rel)*
@@ -69,7 +77,8 @@ import java.util.Set;
  * expr    -> term ((+ | -) term)*
  * term    -> unary ((* | /) unary)*
  * unary   -> - unary | ! unary | factor
- * factor  -> ( bool ) | { ID bool* } | NUM | REAL | true | false | ID | ID arrayAccess
+ * factor  -> ( bool ) | { ID bool* } | NUM | REAL | true | false
+ *          | ID | ID arrayAccess | ID . ID
  *
  * Each binary level loops, which makes the operators left associative.
  * Relational operators do not chain, so a < b < c is a syntax error.
@@ -81,6 +90,11 @@ import java.util.Set;
  * A function module has one outer brace pair and must define a parameterless,
  * valueless {@code main}. Helper functions declare parameters in parentheses,
  * a result type after a colon, and must precede their callers.
+ *
+ * A window declares fields followed by its {@code open()} and
+ * {@code close()} hooks. A scoped instance invokes those hooks on entry and
+ * exit; cleanup is emitted for normal completion, {@code break}, and
+ * {@code return}.
  */
 public class Parser {
 
@@ -91,9 +105,13 @@ public class Parser {
     private int usedStorage = 0;
     private final Map<String, FunctionInfo> functionTable = new HashMap<>();
     private final List<FunctionDecl> functions = new ArrayList<>();
+    private final Map<String, WindowType> windowTypes = new HashMap<>();
+    private final List<ActiveWindow> activeWindows = new ArrayList<>();
     private Type currentReturnType;
     private boolean inFunction;
     private boolean returnSeen;
+    private WindowType currentWindowType;
+    private Id currentWindowSelf;
 
     /**
      * Creates a parser and reads the first token.
@@ -143,13 +161,16 @@ public class Parser {
      * @throws IOException if the input cannot be read
      */
     public void parse() throws IOException {
-        if (lookahead.getTag() == Tag.FUNC) {
-            functionProgram();
+        if (lookahead.getTag() == Tag.FUNC || lookahead.getTag() == Tag.WINDOW) {
+            functionProgram(false);
             return;
-        } else {
-            match('{');
         }
 
+        match('{');
+        if (lookahead.getTag() == Tag.FUNC || lookahead.getTag() == Tag.WINDOW) {
+            functionProgram(true);
+            return;
+        }
         Stmt program = blockAfterOpen();
         generateProgram(program);
     }
@@ -162,13 +183,20 @@ public class Parser {
         program.emitLabel(afterLabel);
     }
 
-    private void functionProgram() throws IOException {
+    private void functionProgram(boolean braced) throws IOException {
         Environment enclosingSymbols = symbols;
         symbols = new Environment(null);
-        while (lookahead.getTag() == Tag.FUNC) {
-            functionDeclaration();
+        while (lookahead.getTag() == Tag.FUNC || lookahead.getTag() == Tag.WINDOW) {
+            if (lookahead.getTag() == Tag.WINDOW) {
+                windowDeclaration();
+            } else {
+                functionDeclaration();
+            }
         }
 
+        if (braced) {
+            match('}');
+        }
         if (lookahead.getTag() != Tag.EOF) {
             error("unexpected input after function program");
         }
@@ -189,13 +217,100 @@ public class Parser {
         symbols = enclosingSymbols;
     }
 
+    /**
+     * Parses a window's fields and required lifecycle-hook bodies.
+     */
+    private void windowDeclaration() throws IOException {
+        SourcePosition windowPosition = lookaheadPosition;
+        match(Tag.WINDOW);
+        Token name = lookahead;
+        match(Tag.ID);
+        String windowName = ((Word) name).getLexeme();
+        if (windowTypes.containsKey(windowName) || functionTable.containsKey(windowName)) {
+            throw new SyntaxException(windowPosition, "duplicate window or function " + windowName);
+        }
+        match('{');
+
+        List<WindowType.Field> fields = new ArrayList<>();
+        int width = 0;
+        while (lookahead.getTag() == Tag.BASIC
+                || (lookahead.getTag() == Tag.ID
+                && windowTypes.containsKey(((Word) lookahead).getLexeme()))) {
+            Type fieldType = type();
+            Token fieldName = lookahead;
+            SourcePosition fieldPosition = lookaheadPosition;
+            match(Tag.ID);
+            String fieldLexeme = ((Word) fieldName).getLexeme();
+            if (fields.stream().anyMatch(field -> field.name().equals(fieldLexeme))) {
+                throw new SyntaxException(fieldPosition, "duplicate window field " + fieldLexeme);
+            }
+            if (fieldLexeme.equals("self")) {
+                throw new SyntaxException(fieldPosition, "self is reserved inside window hooks");
+            }
+            fields.add(new WindowType.Field(fieldLexeme, fieldType, width));
+            width = Math.addExact(width, fieldType.getWidth());
+            if (lookahead.getTag() == ';') {
+                move();
+            }
+        }
+
+        WindowType windowType = new WindowType(windowName, fields);
+        windowTypes.put(windowName, windowType);
+        Stmt openBody = parseWindowHook(windowType, true);
+        Stmt closeBody = parseWindowHook(windowType, false);
+        match('}');
+
+        functions.add(new FunctionDecl(windowType.openFunctionName(), List.of("self"), false, openBody));
+        functions.add(new FunctionDecl(windowType.closeFunctionName(), List.of("self"), false, closeBody));
+    }
+
+    /**
+     * Parses an open/close body with {@code self} and bare field names in scope.
+     */
+    private Stmt parseWindowHook(WindowType windowType, boolean open) throws IOException {
+        match(open ? Tag.OPEN : Tag.CLOSE);
+        match('(');
+        match(')');
+
+        Environment enclosingSymbols = symbols;
+        int enclosingStorage = usedStorage;
+        WindowType enclosingWindowType = currentWindowType;
+        Id enclosingSelf = currentWindowSelf;
+        Type enclosingReturnType = currentReturnType;
+        boolean enclosingFunction = inFunction;
+        boolean enclosingReturnSeen = returnSeen;
+
+        symbols = new Environment(null);
+        usedStorage = windowType.getWidth();
+        currentWindowType = windowType;
+        Token selfName = new Word(Tag.ID, "self");
+        SourcePosition selfPosition = lookaheadPosition;
+        currentWindowSelf = new Id((Word) selfName, windowType, 0, selfPosition);
+        symbols.put(selfName, currentWindowSelf);
+        currentReturnType = null;
+        inFunction = true;
+        returnSeen = false;
+
+        try {
+            return block();
+        } finally {
+            symbols = enclosingSymbols;
+            usedStorage = enclosingStorage;
+            currentWindowType = enclosingWindowType;
+            currentWindowSelf = enclosingSelf;
+            currentReturnType = enclosingReturnType;
+            inFunction = enclosingFunction;
+            returnSeen = enclosingReturnSeen;
+        }
+    }
+
     private void functionDeclaration() throws IOException {
         SourcePosition functionPosition = lookaheadPosition;
         match(Tag.FUNC);
         Token name = lookahead;
         match(Tag.ID);
         String functionName = ((Word) name).getLexeme();
-        if (functionTable.containsKey(functionName)) {
+        if (functionTable.containsKey(functionName) || windowTypes.containsKey(functionName)) {
             error("duplicate function " + functionName);
         }
 
@@ -268,6 +383,9 @@ public class Parser {
     private record FunctionInfo(List<Type> parameterTypes, Type returnType) {
     }
 
+    private record ActiveWindow(WindowClose close, Stmt breakTarget) {
+    }
+
     private record CondArm(Expr condition, Stmt statement) {
     }
 
@@ -312,8 +430,18 @@ public class Parser {
     }
 
     private Type type() throws IOException {
-        Type type = (Type) lookahead;
-        match(Tag.BASIC);
+        Type type;
+        if (lookahead.getTag() == Tag.BASIC) {
+            type = (Type) lookahead;
+            move();
+        } else if (lookahead.getTag() == Tag.ID
+                && windowTypes.containsKey(((Word) lookahead).getLexeme())) {
+            type = windowTypes.get(((Word) lookahead).getLexeme());
+            move();
+        } else {
+            error("expected a type but found " + lookahead);
+            return Type.INT;
+        }
 
         return lookahead.getTag() == '[' ? dimensions(type) : type;
     }
@@ -361,8 +489,40 @@ public class Parser {
             case Tag.BREAK -> breakStatement();
             case Tag.RETURN -> returnStatement();
             case '{' -> block();
-            default -> assignment();
+            default -> lookahead.getTag() == Tag.ID
+                    && windowTypes.containsKey(((Word) lookahead).getLexeme())
+                    ? windowScopeStatement()
+                    : assignment();
         };
+    }
+
+    /**
+     * Parses an instance declaration whose block owns its lifetime.
+     */
+    private Stmt windowScopeStatement() throws IOException {
+        Token typeToken = lookahead;
+        WindowType windowType = windowTypes.get(((Word) typeToken).getLexeme());
+        move();
+        Token instanceName = lookahead;
+        SourcePosition instancePosition = lookaheadPosition;
+        match(Tag.ID);
+
+        Id instance = new Id((Word) instanceName, windowType, usedStorage, instancePosition);
+        usedStorage = Math.addExact(usedStorage, windowType.getWidth());
+
+        Environment enclosingSymbols = symbols;
+        symbols = new Environment(symbols);
+        symbols.put(instanceName, instance);
+
+        WindowClose close = new WindowClose(instance, windowType);
+        activeWindows.add(new ActiveWindow(close, Stmt.ENCLOSING));
+        try {
+            Stmt body = block();
+            return new WindowScope(instance, windowType, body);
+        } finally {
+            activeWindows.remove(activeWindows.size() - 1);
+            symbols = enclosingSymbols;
+        }
     }
     private Stmt returnStatement() throws IOException {
         SourcePosition returnPosition = lookaheadPosition;
@@ -390,7 +550,7 @@ public class Parser {
             throw new SyntaxException(returnPosition, "return type does not match function return type");
         }
         returnSeen = true;
-        return new Return(value, returnPosition);
+        return new Return(value, returnPosition, activeWindowCleanups(null));
     }
 
     private boolean isAssignable(Type target, Type value) {
@@ -406,7 +566,19 @@ public class Parser {
     private Stmt breakStatement() throws IOException {
         SourcePosition breakPosition = lookaheadPosition;
         match(Tag.BREAK);
-        return new Break(Stmt.ENCLOSING, breakPosition);
+        Stmt target = Stmt.ENCLOSING;
+        return new Break(target, breakPosition, activeWindowCleanups(target));
+    }
+
+    private List<WindowClose> activeWindowCleanups(Stmt breakTarget) {
+        List<WindowClose> cleanups = new ArrayList<>();
+        for (int i = activeWindows.size() - 1; i >= 0; i--) {
+            ActiveWindow active = activeWindows.get(i);
+            if (breakTarget == null || active.breakTarget() == breakTarget) {
+                cleanups.add(active.close());
+            }
+        }
+        return cleanups;
     }
 
     private Stmt switchStatement() throws IOException {
@@ -685,9 +857,24 @@ public class Parser {
         SourcePosition namePosition = lookaheadPosition;
         match(Tag.ID);
 
-        Id declaration = lookupDeclared(name, namePosition);
+        Id declaration = symbols.get(name);
+        if (declaration == null) {
+            WindowType.Field field = currentWindowType == null
+                    ? null
+                    : currentWindowType.field(((Word) name).getLexeme());
+            if (field == null || currentWindowSelf == null) {
+                throw new UndeclaredSymbolException(namePosition, name.toString());
+            }
+            return fieldAssignment(
+                    new FieldAccess(currentWindowSelf, field, namePosition), consumeSemicolon);
+        }
+
         Id id = new Id((Word) name, declaration.getType(),
                 declaration.getRelativeAddress(), namePosition);
+
+        if (lookahead.getTag() == '.') {
+            return fieldAssignment(memberAccess(id), consumeSemicolon);
+        }
 
         Stmt statement;
         if (lookahead.getTag() == '=') {
@@ -718,6 +905,41 @@ public class Parser {
         }
 
         return statement;
+    }
+
+    private Stmt fieldAssignment(FieldAccess target, boolean consumeSemicolon) throws IOException {
+        SourcePosition assignmentPosition = lookaheadPosition;
+        Expr value;
+        if (lookahead.getTag() == '=') {
+            move();
+            value = bool();
+            if (consumeSemicolon) {
+                match(';');
+            }
+        } else {
+            value = bool();
+            if (lookahead.getTag() == ';') {
+                move();
+            }
+        }
+        return new AssignField(target, value, assignmentPosition);
+    }
+
+    private FieldAccess memberAccess(Id instance) throws IOException {
+        if (!(instance.getType() instanceof WindowType windowType)) {
+            throw new SyntaxException(instance.getSourcePosition(),
+                    "%s is not a window instance".formatted(instance));
+        }
+        match('.');
+        Token fieldName = lookahead;
+        SourcePosition fieldPosition = lookaheadPosition;
+        match(Tag.ID);
+        WindowType.Field field = windowType.field(((Word) fieldName).getLexeme());
+        if (field == null) {
+            throw new SyntaxException(fieldPosition,
+                    "window %s has no field %s".formatted(windowType, fieldName));
+        }
+        return new FieldAccess(instance, field, fieldPosition);
     }
 
     private Expr condition() throws IOException {
@@ -914,11 +1136,24 @@ public class Parser {
             case Tag.ID:
                 Token name = lookahead;
                 SourcePosition namePosition = lookaheadPosition;
-                Id declaration = lookupDeclared(name, namePosition);
+                Id declaration = symbols.get(name);
+                if (declaration == null && currentWindowType != null) {
+                    WindowType.Field field = currentWindowType.field(((Word) name).getLexeme());
+                    if (field != null && currentWindowSelf != null) {
+                        move();
+                        return new FieldAccess(currentWindowSelf, field, namePosition);
+                    }
+                }
+                if (declaration == null) {
+                    throw new UndeclaredSymbolException(namePosition, name.toString());
+                }
                 Id id = new Id((Word) name, declaration.getType(),
                         declaration.getRelativeAddress(), namePosition);
                 move();
-                return lookahead.getTag() == '[' ? arrayAccess(id) : id;
+                if (lookahead.getTag() == '[') {
+                    return arrayAccess(id);
+                }
+                return lookahead.getTag() == '.' ? memberAccess(id) : id;
             default:
                 error("syntax error, unexpected " + lookahead);
                 return null;

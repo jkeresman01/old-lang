@@ -1,0 +1,25 @@
+window Counter {
+    int value
+
+    open() {
+        value 0
+    }
+
+    close() {
+        value 0
+    }
+}
+
+func add(int left, int right): int {
+    return left + right;
+}
+
+func main {
+    Counter counter {
+        { counter.value 10 }
+        { counter.value counter.value + 1 }
+        { dotimes { int i 100 } { counter.value { add counter.value i } } }
+    }
+
+    int a { a 10 }
+}
