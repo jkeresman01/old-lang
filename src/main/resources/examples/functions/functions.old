@@ -19,6 +19,6 @@ func mul(int left, int right): int {
      res { add 10 10 }
      res { sub 10 10 }
      res { div 10 10 }
-     res { div 10 10 }
+     res { mul 10 10 }
  }
 

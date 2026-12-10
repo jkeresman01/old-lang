@@ -369,7 +369,7 @@ public class Parser {
                         "function %s must return a value".formatted(functionName));
             }
             functions.add(new FunctionDecl(functionName,
-                    parameters.stream().map(parameter -> parameter.toString()).toList(),
+                    parameters.stream().map(Object::toString).toList(),
                     returnType != null, body));
         } finally {
             currentReturnType = enclosingReturnType;
@@ -951,14 +951,6 @@ public class Parser {
         Expr result = bool();
         match(delimiter == '(' ? ')' : '}');
         return result;
-    }
-
-    private Id lookupDeclared(Token name, SourcePosition position) {
-        Id id = symbols.get(name);
-        if (id == null) {
-            throw new UndeclaredSymbolException(position, name.toString());
-        }
-        return id;
     }
 
     private Expr bool() throws IOException {
