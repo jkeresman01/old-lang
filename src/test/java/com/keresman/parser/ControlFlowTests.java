@@ -23,9 +23,8 @@ class ControlFlowTests {
         // Given
         String given = """
                 {
-                    int x;
-                    x = 0;
-                    while (x < 10) x = x + 1;
+                    int x { x 0 }
+                    while {x < 10} { x x + 1 }
                 }
                 """;
         // When / Then
@@ -43,12 +42,10 @@ class ControlFlowTests {
         // Given
         String given = """
                 {
-                    int a;
-                    while(true) {
-                        a = a + 1;
-                        if(a >= 10) {
-                            break
-                        }
+                    int a
+                    while { true } {
+                        { a  a + 1 }
+                        if { a >= 10 } { break }
                     }
                 }
                 """;

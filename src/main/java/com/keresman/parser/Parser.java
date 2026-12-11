@@ -625,15 +625,6 @@ public class Parser {
     }
 
 
-    /**
-    cond {
-        { { a >= 10 } { a 21 } }
-        { { a >= 20 } { a 11 } }
-        { { a >= 30 } { a 21 } }
-        { { a >= 40 } { a 31 } }
-        { { default } { a 31 } }
-    }**/
-
     private Stmt condStatement() throws IOException{
         SourcePosition condPosition = lookaheadPosition;
         List<CondArm> arms = new ArrayList<>();
@@ -802,25 +793,26 @@ public class Parser {
     private Stmt dotimesStatement() throws IOException {
         SourcePosition loopPosition = lookaheadPosition;
         match(Tag.DOTIMES);
-        boolean braceHeader = lookahead.getTag() == '{';
-        if (braceHeader) {
-            match('{');
+        match('{');
+
+        Type type = lookahead.getTag() == Tag.BASIC ? type() : Type.INT;
+
+        Token name;
+
+        if(lookahead.getTag() == Tag.ID) {
+            name = lookahead;
+            move();
         } else {
-            match('(');
+            name = new Word(Tag.ID, "it");
         }
 
-        Type variableType = type();
-        Token name = lookahead;
         SourcePosition variablePosition = lookaheadPosition;
-        match(Tag.ID);
-        if (!braceHeader) {
-            match(';');
-        }
-        Expr count = bool();
-        match(braceHeader ? '}' : ')');
 
-        Id variable = new Id((Word) name, variableType, usedStorage, variablePosition);
-        usedStorage += variableType.getWidth();
+        Expr count = bool();
+        match('}');
+
+        Id variable = new Id((Word) name, type, usedStorage, variablePosition);
+        usedStorage += type.getWidth();
         Dotimes loop = new Dotimes(variable, count, loopPosition);
 
         Environment enclosingSymbols = symbols;
@@ -944,12 +936,12 @@ public class Parser {
 
     private Expr condition() throws IOException {
         int delimiter = lookahead.getTag();
-        if (delimiter != '(' && delimiter != '{') {
-            error("expected a parenthesized or braced condition");
+        if (delimiter != '{') {
+            error("expected a braced condition");
         }
         move();
         Expr result = bool();
-        match(delimiter == '(' ? ')' : '}');
+        match('}');
         return result;
     }
 

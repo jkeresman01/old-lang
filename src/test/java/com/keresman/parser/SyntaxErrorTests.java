@@ -83,8 +83,8 @@ class SyntaxErrorTests {
                 {
                     int a;
                     a = 10;
-                    while(true) {
-                        if(a == 10) {
+                    while{true} {
+                        if{a == 10} {
                             break;
                         }
                     }

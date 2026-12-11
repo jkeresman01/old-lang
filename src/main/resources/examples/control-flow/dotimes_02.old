@@ -1,0 +1,29 @@
+func main {
+    int sum {
+        dotimes { int count 100 } { sum sum + count }
+    }
+
+    int sum1 {
+        dotimes { count 100 } { sum1 sum1 + count }
+    }
+
+    int sum2 {
+        dotimes { it 100 } { sum2 sum2 + it }
+    }
+
+    int sum3 {
+        dotimes { 100 } { sum3 sum3 + it }
+    }
+
+    int [20] array {
+        dotimes { int i 20 } { array[i] i + 1 }
+    }
+
+    int [30] array1 {
+        dotimes { i 30 } { array1[i] i + 1 }
+    }
+
+    int [50] array2 {
+         dotimes { 50 } { array2[it] it + 1 }
+    }
+}
