@@ -67,7 +67,7 @@ import java.util.Set;
  * stmts   -> (stmt)*
  * stmt    -> if { bool } stmt [else stmt]
  *          | while { bool } stmt | do stmt while { bool }
- *          | dotimes { type ID bool } stmt
+ *          | dotimes { [type] [ID] bool } stmt
  *          | switch guardedArm*
  *          | break | return [bool] | windowScope | block | assignment
  * bool    -> join (|| join)*
@@ -82,6 +82,9 @@ import java.util.Set;
  *
  * Each binary level loops, which makes the operators left associative.
  * Relational operators do not chain, so a < b < c is a syntax error.
+ * In a dotimes header, the type defaults to int and the iterator name defaults
+ * to {@code it}. A leading type or identifier is consumed as the optional
+ * declaration, so an implicit-iterator count cannot start with a bare ID.
  *
  * Nested blocks get their own Environment, chained to the enclosing one.
  * Loops register themselves in Stmt.ENCLOSING while their body is parsed, so
@@ -348,9 +351,6 @@ public class Parser {
         if (lookahead.getTag() == ':') {
             move();
             returnType = type();
-        }
-        if (!functionName.equals("main") && returnType == null) {
-            error("non-main functions must declare a return type");
         }
 
         FunctionInfo signature = new FunctionInfo(List.copyOf(parameterTypes), returnType);
