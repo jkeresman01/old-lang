@@ -13,16 +13,6 @@ public final class Return extends Stmt {
     private final Expr value;
     private final List<WindowClose> cleanups;
 
-    /**
-     * Creates a return statement.
-     *
-     * @param value returned expression, or {@code null} for a void return
-     * @param sourcePosition position of the {@code return} keyword
-     */
-    public Return(Expr value, SourcePosition sourcePosition) {
-        this(value, sourcePosition, List.of());
-    }
-
     public Return(Expr value, SourcePosition sourcePosition, List<WindowClose> cleanups) {
         super(sourcePosition);
         this.value = value;

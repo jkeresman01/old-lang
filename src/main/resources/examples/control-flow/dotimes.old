@@ -1,16 +1,33 @@
-func add(int left, int right): int {
-    return left + right
-}
-
 func main {
     int sum {
-        { sum 0 }
-        { dotimes { int i 100 } { sum sum + i } }
+        dotimes { int count 100 } { sum sum + count }
     }
 
-    int[100] nums {
-        dotimes { int i 100 } { nums[i] i + 1 }
+    int sum1 {
+        dotimes { count 100 } { sum1 sum1 + count }
     }
 
-    nums[80] { add nums[80] 20 }
+    int sum2 {
+        dotimes { it 100 } { sum2 sum2 + it }
+    }
+
+    int sum3 {
+        dotimes { 100 } { sum3 sum3 + it }
+    }
+
+    int [20] array {
+        dotimes { int i 20 } { array[i] i + 1 }
+    }
+
+    int [30] array1 {
+        dotimes { i 30 } { array1[i] i + 1 }
+    }
+
+    int [50] array2 {
+         dotimes { 50 } { array2[it] it + 1 }
+    }
+
+    float [50] array3 {
+         dotimes { 50 } { array3[it] it + 1 }
+    }
 }

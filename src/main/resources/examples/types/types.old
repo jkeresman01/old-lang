@@ -2,4 +2,6 @@ func main {
     int intVar { intVar 10 }
     float floatVar { floatVar 20.23 }
     bool boolVar { boolVar true }
+    float [100] floatArr { dotimes { 100 } { floatArr[it] it + 1 } }
+    float [100] intArr { dotimes { 100 } { intArr[it] it + 1 } }
 }

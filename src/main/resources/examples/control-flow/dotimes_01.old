@@ -1,5 +1,0 @@
-func main {
-    int sum {
-        dotimes { int i 100 } { sum sum + i }
-    }
-}

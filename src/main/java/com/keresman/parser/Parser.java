@@ -13,22 +13,8 @@ import com.keresman.inter.expr.Not;
 import com.keresman.inter.expr.Or;
 import com.keresman.inter.expr.Rel;
 import com.keresman.inter.expr.Unary;
-import com.keresman.inter.stmt.Break;
-import com.keresman.inter.stmt.AssignField;
-import com.keresman.inter.stmt.Do;
-import com.keresman.inter.stmt.Dotimes;
-import com.keresman.inter.stmt.Else;
+import com.keresman.inter.stmt.*;
 import com.keresman.inter.decls.FunctionDecl;
-import com.keresman.inter.stmt.If;
-import com.keresman.inter.stmt.Return;
-import com.keresman.inter.stmt.Seq;
-import com.keresman.inter.stmt.Assign;
-import com.keresman.inter.stmt.SetElem;
-import com.keresman.inter.stmt.Stmt;
-import com.keresman.inter.stmt.Switch;
-import com.keresman.inter.stmt.While;
-import com.keresman.inter.stmt.WindowClose;
-import com.keresman.inter.stmt.WindowScope;
 import com.keresman.lexer.Lexer;
 import com.keresman.types.Array;
 import com.keresman.types.Num;
@@ -721,8 +707,7 @@ public class Parser {
         match(Tag.UNLESS);
         Expr condition = condition();
         Stmt thenBranch = statement();
-        Stmt elseBranch = statement();
-        return new Else(condition, thenBranch, elseBranch);
+        return new Unless(condition, thenBranch);
 
     }
 

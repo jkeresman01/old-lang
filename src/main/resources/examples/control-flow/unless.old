@@ -1,6 +1,4 @@
 func main {
-    int i { i 10 }
-    unless { i == 10 }
-       { i 20 }
-       { i 30 }
+    int i {  i 100 }
+    unless { i == 100 } { i 20 }
 }
