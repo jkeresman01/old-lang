@@ -18,17 +18,6 @@ public class Break extends Stmt {
     private final Stmt enclosingLoop;
     private final List<WindowClose> cleanups;
 
-    /**
-     * Creates a break bound to its enclosing loop.
-     *
-     * @param enclosingLoop innermost loop targeted by this break
-     * @param sourcePosition source location of the {@code break} keyword
-     * @throws UnenclosedBreakException if no enclosing loop was supplied
-     */
-    public Break(Stmt enclosingLoop, SourcePosition sourcePosition) {
-        this(enclosingLoop, sourcePosition, List.of());
-    }
-
     public Break(Stmt enclosingLoop, SourcePosition sourcePosition, List<WindowClose> cleanups) {
         super(sourcePosition);
         if (enclosingLoop == null || enclosingLoop == Stmt.NULL) {

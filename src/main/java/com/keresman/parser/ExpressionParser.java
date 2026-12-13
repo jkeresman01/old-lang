@@ -1,0 +1,313 @@
+package com.keresman.parser;
+
+import com.keresman.diagnostics.SourcePosition;
+import com.keresman.diagnostics.SyntaxException;
+import com.keresman.diagnostics.UndeclaredSymbolException;
+import com.keresman.inter.expr.Access;
+import com.keresman.inter.expr.And;
+import com.keresman.inter.expr.Arith;
+import com.keresman.inter.expr.Call;
+import com.keresman.inter.expr.Constant;
+import com.keresman.inter.expr.Expr;
+import com.keresman.inter.expr.FieldAccess;
+import com.keresman.inter.expr.Id;
+import com.keresman.inter.expr.Not;
+import com.keresman.inter.expr.Or;
+import com.keresman.inter.expr.Rel;
+import com.keresman.inter.expr.Unary;
+import com.keresman.types.Array;
+import com.keresman.types.Tag;
+import com.keresman.types.Token;
+import com.keresman.types.Type;
+import com.keresman.types.WindowType;
+import com.keresman.types.Word;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Parses expressions, from {@code bool} down to {@code factor}, together
+ * with the lvalue forms that share their syntax: array subscripts and
+ * window member access.
+ *
+ * <p>Each binary level loops, which makes the operators left associative.
+ * Relational operators do not chain, so {@code a < b < c} is a syntax error.
+ */
+final class ExpressionParser {
+
+    private final TokenStream in;
+    private final ParseContext ctx;
+
+    ExpressionParser(TokenStream in, ParseContext ctx) {
+        this.in = in;
+        this.ctx = ctx;
+    }
+
+    Expr condition() throws IOException {
+        if (!in.is('{')) {
+            throw in.syntaxError("expected a braced condition");
+        }
+        in.move();
+        Expr result = bool();
+        in.match('}');
+        return result;
+    }
+
+    Expr bool() throws IOException {
+        Expr expr = join();
+
+        while (in.is(Tag.OR)) {
+            Token operator = in.lookahead();
+            SourcePosition position = in.position();
+            in.move();
+            expr = new Or(operator, expr, join(), position);
+        }
+        return expr;
+    }
+
+    private Expr join() throws IOException {
+        Expr expr = equality();
+
+        while (in.is(Tag.AND)) {
+            Token operator = in.lookahead();
+            SourcePosition position = in.position();
+            in.move();
+            expr = new And(operator, expr, equality(), position);
+        }
+        return expr;
+    }
+
+    private Expr equality() throws IOException {
+        Expr expr = rel();
+
+        while (in.is(Tag.EQ) || in.is(Tag.NE)) {
+            Token operator = in.lookahead();
+            SourcePosition position = in.position();
+            in.move();
+            expr = new Rel(operator, expr, rel(), position);
+        }
+        return expr;
+    }
+
+    private Expr rel() throws IOException {
+        Expr expr = expr();
+
+        if (!in.is('<') && !in.is(Tag.LE) && !in.is(Tag.GE) && !in.is('>')) {
+            return expr;
+        }
+
+        Token operator = in.lookahead();
+        SourcePosition position = in.position();
+        in.move();
+        return new Rel(operator, expr, expr(), position);
+    }
+
+    private Expr expr() throws IOException {
+        Expr expr = term();
+
+        while (in.is('+') || in.is('-')) {
+            Token operator = in.lookahead();
+            SourcePosition position = in.position();
+            in.move();
+            expr = new Arith(operator, expr, term(), position);
+        }
+        return expr;
+    }
+
+    private Expr term() throws IOException {
+        Expr expr = unary();
+
+        while (in.is('*') || in.is('/')) {
+            Token operator = in.lookahead();
+            SourcePosition position = in.position();
+            in.move();
+            expr = new Arith(operator, expr, unary(), position);
+        }
+        return expr;
+    }
+
+    private Expr unary() throws IOException {
+        if (in.is('-')) {
+            SourcePosition position = in.position();
+            in.move();
+            return new Unary(Word.MINUS, unary(), position);
+        }
+        if (in.is('!')) {
+            Token operator = in.lookahead();
+            SourcePosition position = in.position();
+            in.move();
+            return new Not(operator, unary(), position);
+        }
+        return factor();
+    }
+
+    private Expr factor() throws IOException {
+        return switch (in.tag()) {
+            case '{' -> functionCall();
+            case '(' -> parenthesized();
+            case Tag.NUM -> literal(Type.INT);
+            case Tag.REAL -> literal(Type.FLOAT);
+            case Tag.TRUE -> {
+                in.move();
+                yield Constant.TRUE;
+            }
+            case Tag.FALSE -> {
+                in.move();
+                yield Constant.FALSE;
+            }
+            case Tag.ID -> identifier();
+            default -> throw in.syntaxError("syntax error, unexpected " + in.lookahead());
+        };
+    }
+
+    private Expr parenthesized() throws IOException {
+        in.match('(');
+        Expr expr = bool();
+        in.match(')');
+        return expr;
+    }
+
+    private Expr literal(Type type) throws IOException {
+        Expr constant = new Constant(in.lookahead(), type, in.position());
+        in.move();
+        return constant;
+    }
+
+    /** A variable, array element, window member or implicit window field. */
+    private Expr identifier() throws IOException {
+        SourcePosition position = in.position();
+        Word name = in.matchId();
+
+        Id declaration = ctx.symbols.get(name);
+        if (declaration == null) {
+            FieldAccess field = ctx.implicitFieldAccess(name, position);
+            if (field == null) {
+                throw new UndeclaredSymbolException(position, name.toString());
+            }
+            return field;
+        }
+
+        Id id = reference(declaration, name, position);
+        if (in.is('[')) {
+            return arrayAccess(id);
+        }
+        return in.is('.') ? memberAccess(id) : id;
+    }
+
+    private boolean startsExpression() {
+        return switch (in.tag()) {
+            case Tag.ID, Tag.NUM, Tag.REAL, Tag.TRUE, Tag.FALSE, '(', '{', '-', '!' -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Parses {@code { name arg ... }}. Arguments may be separated by commas
+     * or by whitespace alone.
+     */
+    private Expr functionCall() throws IOException {
+        in.match('{');
+        SourcePosition callPosition = in.position();
+        Word name = in.matchId();
+
+        ParseContext.FunctionInfo function = ctx.functionTable.get(name.getLexeme());
+        if (function == null) {
+            throw new SyntaxException(callPosition, "unknown function " + name);
+        }
+        if (function.returnType() == null) {
+            throw new SyntaxException(callPosition, "void function cannot be used as an expression");
+        }
+
+        List<Expr> arguments = new ArrayList<>();
+        while (!in.is('}')) {
+            arguments.add(bool());
+            if (in.is(',')) {
+                in.move();
+            } else if (!in.is('}') && !startsExpression()) {
+                throw in.syntaxError("expected another function argument or '}'");
+            }
+        }
+        in.match('}');
+
+        List<Type> parameterTypes = function.parameterTypes();
+        if (arguments.size() != parameterTypes.size()) {
+            throw new SyntaxException(callPosition,
+                    "function %s expects %d arguments but received %d"
+                            .formatted(name, parameterTypes.size(), arguments.size()));
+        }
+        for (int i = 0; i < arguments.size(); i++) {
+            Expr argument = arguments.get(i);
+            if (!TypeUtils.isAssignable(parameterTypes.get(i), argument.getType())) {
+                throw new SyntaxException(argument.getSourcePosition(),
+                        "argument %d to %s has incompatible type".formatted(i + 1, name));
+            }
+        }
+
+        return new Call(name, function.returnType(), arguments, callPosition);
+    }
+
+    /**
+     * Parses the subscripts of an array element and builds the access node.
+     * The element's relative address is computed with ordinary arithmetic
+     * nodes: each index is multiplied by the width of what it selects, and
+     * the products are added up. For a[i][j] this gives i * w1 + j * w2.
+     *
+     * @param id the array variable being subscripted
+     * @return an access node whose type is the element type
+     */
+    Access arrayAccess(Id id) throws IOException {
+        SourcePosition accessPosition = in.position();
+        Type type = id.getType();
+        Expr location = null;
+
+        do {
+            if (!(type instanceof Array array)) {
+                throw in.syntaxError(location == null
+                        ? "%s is not an array".formatted(id)
+                        : "too many subscripts for %s".formatted(id));
+            }
+
+            in.match('[');
+            Expr index = bool();
+            in.match(']');
+
+            type = array.getElementType();
+            Expr offset = scaled(index, type.getWidth());
+            location = location == null
+                    ? offset
+                    : new Arith(new Token('+'), location, offset, accessPosition);
+        } while (in.is('['));
+
+        return new Access(id, location, type, accessPosition);
+    }
+
+    /** {@code index * width}, positioned at the index. */
+    private static Expr scaled(Expr index, int width) {
+        SourcePosition position = index.getSourcePosition();
+        return new Arith(new Token('*'), index, new Constant(width, position), position);
+    }
+
+    /** Parses {@code .field} after a window instance. */
+    FieldAccess memberAccess(Id instance) throws IOException {
+        if (!(instance.getType() instanceof WindowType windowType)) {
+            throw new SyntaxException(instance.getSourcePosition(),
+                    "%s is not a window instance".formatted(instance));
+        }
+        in.match('.');
+        SourcePosition fieldPosition = in.position();
+        Word fieldName = in.matchId();
+
+        WindowType.Field field = windowType.field(fieldName.getLexeme());
+        if (field == null) {
+            throw new SyntaxException(fieldPosition,
+                    "window %s has no field %s".formatted(windowType, fieldName));
+        }
+        return new FieldAccess(instance, field, fieldPosition);
+    }
+
+    /** A use of {@code declaration} at {@code position}. */
+    static Id reference(Id declaration, Word name, SourcePosition position) {
+        return new Id(name, declaration.getType(), declaration.getRelativeAddress(), position);
+    }
+}
