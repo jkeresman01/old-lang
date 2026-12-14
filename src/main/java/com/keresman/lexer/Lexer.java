@@ -60,6 +60,7 @@ public class Lexer {
         reserve(new Word(Tag.IF, "if"));
         reserve(new Word(Tag.ELSE, "else"));
         reserve(new Word(Tag.WHILE, "while"));
+        reserve(new Word(Tag.UNTIL, "until"));
         reserve(new Word(Tag.FOR, "for"));
         reserve(new Word(Tag.DO, "do"));
         reserve(new Word(Tag.BREAK, "break"));

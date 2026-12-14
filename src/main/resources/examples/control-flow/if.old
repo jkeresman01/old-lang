@@ -1,4 +1,4 @@
 func main {
       int i { i 2 }
-      if { i == 2 } { i 10 }
+      if { i < 100 || i > 200 && i != 3 } { i 3000 }
 }

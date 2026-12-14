@@ -27,6 +27,7 @@ import com.keresman.inter.stmt.Stmt;
 import com.keresman.inter.stmt.Switch;
 import com.keresman.inter.stmt.Typecase;
 import com.keresman.inter.stmt.Unless;
+import com.keresman.inter.stmt.Until;
 import com.keresman.inter.stmt.While;
 import com.keresman.inter.stmt.WindowClose;
 import com.keresman.inter.stmt.WindowScope;
@@ -137,6 +138,7 @@ final class StatementParser {
             case Tag.IF -> ifStatement();
             case Tag.UNLESS -> unlessStatement();
             case Tag.WHILE -> whileStatement();
+            case Tag.UNTIL -> untilStatement();
             case Tag.FOR -> forStatement();
             case Tag.SWITCH -> switchStatement();
             case Tag.COND -> condStatement();
@@ -245,6 +247,15 @@ final class StatementParser {
         Expr condition = exprs.condition();
 
         While loop = new While();
+        loop.init(condition, enclosedBy(loop, this::statement));
+        return loop;
+    }
+
+    private Stmt untilStatement() throws IOException {
+        in.match(Tag.UNTIL);
+        Expr condition = exprs.condition();
+
+        Until loop = new Until();
         loop.init(condition, enclosedBy(loop, this::statement));
         return loop;
     }

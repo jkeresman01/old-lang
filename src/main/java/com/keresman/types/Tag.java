@@ -51,5 +51,6 @@ public final class Tag {
             OPEN      =     286,
             CLOSE     =     287,
             TYPECASE  =     288,
+            UNTIL     =     289,
             EOF       =     -1;
 }
