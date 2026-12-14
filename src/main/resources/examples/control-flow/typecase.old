@@ -1,0 +1,11 @@
+func main {
+    int total { total 10 }
+    float ftotal { ftotal 10.2 }
+
+    typecase { 10 }
+        { { int n }   { total total + n } }
+        { { float f } { ftotal ftotal + f } }
+        { { default } { total 0 } }
+}
+
+

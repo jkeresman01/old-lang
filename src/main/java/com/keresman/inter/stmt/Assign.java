@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.ToString;
 
 /**
  * An assignment statement with an identifier on the left side and an
@@ -20,6 +21,7 @@ import lombok.Getter;
  */
 @Getter
 @EqualsAndHashCode(callSuper = false)
+@ToString
 public class Assign extends Stmt {
 
     private final Id target;
@@ -74,11 +76,4 @@ public class Assign extends Stmt {
         emit(target + " = " + value.generate());
     }
 
-    @Override
-    public String toString() {
-        return "Assign{" +
-                "target=" + target +
-                ", value=" + value +
-                '}';
-    }
 }

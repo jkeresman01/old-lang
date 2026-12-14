@@ -50,5 +50,6 @@ public final class Tag {
             WINDOW    =     285,
             OPEN      =     286,
             CLOSE     =     287,
+            TYPECASE  =     288,
             EOF       =     -1;
 }

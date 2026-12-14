@@ -7,6 +7,7 @@ import com.keresman.types.Tag;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
 import com.keresman.types.Word;
+import lombok.Getter;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -36,6 +37,8 @@ public class Lexer {
     private int peek = ' ';
     private int line = 1;
     private int column = 0;
+
+    @Getter
     private SourcePosition lastTokenPosition = new SourcePosition(1, 1);
 
     /**
@@ -67,6 +70,7 @@ public class Lexer {
         reserve(new Word(Tag.DOTIMES, "dotimes"));
         reserve(new Word(Tag.UNLESS, "unless"));
         reserve(new Word(Tag.FUNC, "func"));
+        reserve(new Word(Tag.TYPECASE, "typecase"));
         reserve(new Word(Tag.RETURN, "return"));
         reserve(new Word(Tag.WINDOW, "window"));
         reserve(new Word(Tag.OPEN, "open"));
@@ -102,15 +106,6 @@ public class Lexer {
      */
     public SourcePosition getPosition() {
         return new SourcePosition(line, Math.max(column, 1));
-    }
-
-    /**
-     * Returns the start position of the most recently scanned token.
-     *
-     * @return the start position of the last token
-     */
-    public SourcePosition getLastTokenPosition() {
-        return lastTokenPosition;
     }
 
     /**

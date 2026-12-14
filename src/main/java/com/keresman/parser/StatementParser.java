@@ -10,6 +10,9 @@ import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.FieldAccess;
 import com.keresman.inter.expr.Id;
 import com.keresman.inter.expr.Rel;
+import com.keresman.inter.expr.Temp;
+import com.keresman.inter.expr.TypeIs;
+import com.keresman.inter.expr.Unwrap;
 import com.keresman.inter.stmt.Assign;
 import com.keresman.inter.stmt.AssignField;
 import com.keresman.inter.stmt.Break;
@@ -22,6 +25,7 @@ import com.keresman.inter.stmt.Seq;
 import com.keresman.inter.stmt.SetElem;
 import com.keresman.inter.stmt.Stmt;
 import com.keresman.inter.stmt.Switch;
+import com.keresman.inter.stmt.Typecase;
 import com.keresman.inter.stmt.Unless;
 import com.keresman.inter.stmt.While;
 import com.keresman.inter.stmt.WindowClose;
@@ -60,9 +64,6 @@ final class StatementParser {
     @FunctionalInterface
     private interface Parse<T> {
         T get() throws IOException;
-    }
-
-    private record CondArm(Expr condition, Stmt statement) {
     }
 
     private final TokenStream in;
@@ -139,6 +140,7 @@ final class StatementParser {
             case Tag.FOR -> forStatement();
             case Tag.SWITCH -> switchStatement();
             case Tag.COND -> condStatement();
+            case Tag.TYPECASE -> typecaseStatement();
             case Tag.DO -> doStatement();
             case Tag.DOTIMES -> dotimesStatement();
             case Tag.BREAK -> breakStatement();
@@ -184,7 +186,7 @@ final class StatementParser {
         try {
             return new WindowScope(instance, windowType, block());
         } finally {
-            ctx.activeWindows.remove(ctx.activeWindows.size() - 1);
+            ctx.activeWindows.removeLast();
             ctx.symbols = enclosingSymbols;
         }
     }
@@ -383,7 +385,7 @@ final class StatementParser {
         SourcePosition condPosition = in.position();
         in.match(Tag.COND);
 
-        List<CondArm> arms = new ArrayList<>();
+        List<Switch.CaseArm> arms = new ArrayList<>();
         Stmt defaultStatement = null;
 
         while (in.is('{')) {
@@ -408,7 +410,7 @@ final class StatementParser {
             in.match('}');
             Stmt statement = block();
             in.match('}');
-            arms.add(new CondArm(condition, statement));
+            arms.add(new Switch.CaseArm(condition, statement));
         }
 
         if (defaultStatement == null) {
@@ -417,10 +419,79 @@ final class StatementParser {
 
         Stmt result = defaultStatement;
         for (int i = arms.size() - 1; i >= 0; i--) {
-            CondArm arm = arms.get(i);
-            result = new Else(arm.condition(), arm.statement(), result);
+            Switch.CaseArm arm = arms.get(i);
+            result = new Else(arm.value(), arm.statement(), result);
         }
         return result;
+    }
+
+    private Stmt typecaseStatement() throws IOException {
+        SourcePosition typecasePosition = in.position();
+        in.match(Tag.TYPECASE);
+
+        Expr value = exprs.condition();
+        Temp temp = new Temp(value.getType());
+        List<Switch.CaseArm> typecaseArms = new ArrayList<>();
+        Stmt defaultStatement = null;
+
+        while (in.is('{')) {
+            in.match('{');
+            in.match('{');
+
+            if (in.is(Tag.DEFAULT)) {
+                in.move();
+                in.match('}');
+                Environment enclosingSymbols = ctx.symbols;
+                ctx.symbols = new Environment(ctx.symbols);
+                try {
+                    defaultStatement = block();
+                } finally {
+                    ctx.symbols = enclosingSymbols;
+                }
+                in.match('}');
+                if (in.is('{')) {
+                    throw in.syntaxError("typecase default arm must be last");
+                }
+                break;
+            }
+
+            Type armType = types.type();
+            SourcePosition bindingPosition = in.position();
+            Word bindingName = in.is(Tag.ID) ? in.matchId() : null;
+            in.match('}');
+
+            Environment enclosingSymbols = ctx.symbols;
+            ctx.symbols = new Environment(ctx.symbols);
+            Stmt armStatement;
+            try {
+                if (bindingName != null) {
+                    Id binding = new Id(bindingName, armType,
+                            ctx.allocate(armType.getWidth()), bindingPosition);
+                    ctx.symbols.put(bindingName, binding);
+                    armStatement = new Seq(
+                            new Assign(binding, new Unwrap(temp, armType, bindingPosition), bindingPosition),
+                            block());
+                } else {
+                    armStatement = block();
+                }
+            } finally {
+                ctx.symbols = enclosingSymbols;
+            }
+            in.match('}');
+            typecaseArms.add(new Switch.CaseArm(
+                    new TypeIs(temp, armType, bindingPosition), armStatement));
+        }
+
+        if (defaultStatement == null) {
+            throw new SyntaxException(typecasePosition, "typecase requires a default arm");
+        }
+
+        Stmt result = defaultStatement;
+        for (int i = typecaseArms.size() - 1; i >= 0; --i) {
+            Switch.CaseArm arm = typecaseArms.get(i);
+            result = new Else(arm.value(), arm.statement(), result);
+        }
+        return new Typecase(value, temp, result);
     }
 
     /**
