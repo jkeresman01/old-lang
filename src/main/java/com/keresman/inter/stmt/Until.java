@@ -1,16 +1,11 @@
 package com.keresman.inter.stmt;
 
-import com.keresman.inter.Node;
 import com.keresman.inter.expr.Expr;
 import com.keresman.types.Type;
 
 /**
- * A until loop: the body repeats as long as the condition is true.
- *
- * The node is built in two steps. The parser creates it first, so that it can
- * be registered as the enclosing statement for break, then parses the body
- * and calls init to supply the parts. generate must not be called before init.
- */
+ * A until loop: the body repeats until the condition becomes true.
+  */
 public class Until extends Stmt {
 
     private Expr condition;

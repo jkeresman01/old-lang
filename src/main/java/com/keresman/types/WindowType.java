@@ -59,6 +59,7 @@ public final class WindowType extends Type {
         return getLexeme() + ".close";
     }
 
+    /** Computes the full instance width from the declared field offsets. */
     private static int widthOf(List<Field> fields) {
         int width = 0;
         for (Field field : fields) {

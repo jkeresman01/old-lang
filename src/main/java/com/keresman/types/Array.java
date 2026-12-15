@@ -31,6 +31,7 @@ public class Array extends Type {
         this.size = size;
     }
 
+    /** Validates the dimension and computes its storage width without overflow. */
     private static int checkedWidth(int size, Type elementType) {
         if (size <= 0) {
             throw new IllegalArgumentException("Array size must be positive: " + size);

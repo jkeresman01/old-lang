@@ -30,22 +30,27 @@ final class TokenStream {
         move();
     }
 
+    /** Returns the current token without consuming it. */
     Token lookahead() {
         return lookahead;
     }
 
+    /** Returns the tag of the current token. */
     int tag() {
         return lookahead.getTag();
     }
 
+    /** Tests whether the current token has {@code tag}. */
     boolean is(int tag) {
         return lookahead.getTag() == tag;
     }
 
+    /** Returns the source position of the current token. */
     SourcePosition position() {
         return lookaheadPosition;
     }
 
+    /** Consumes the current token by scanning its successor. */
     void move() throws IOException {
         lookahead = lexer.scan();
         lookaheadPosition = lexer.getLastTokenPosition();
@@ -71,6 +76,7 @@ final class TokenStream {
         return (Word) token;
     }
 
+    /** Consumes a semicolon if one is present. */
     void acceptSemicolon() throws IOException {
         if (is(';')) {
             move();
@@ -91,6 +97,7 @@ final class TokenStream {
         throw syntaxError(message);
     }
 
+    /** Returns the lexeme of a word token. */
     static String lexeme(Token token) {
         return ((Word) token).getLexeme();
     }

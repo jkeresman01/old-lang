@@ -16,7 +16,9 @@ import java.util.List;
  */
 public final class Switch extends Stmt {
 
+    /** One literal case value and its statement. */
     public record CaseArm(Expr value, Stmt statement) {
+        /** Emits case comparisons followed by their branch bodies and default. */
         @Override
         public String toString() {
             return "CaseArm{" +

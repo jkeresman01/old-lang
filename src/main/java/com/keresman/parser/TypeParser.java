@@ -16,15 +16,18 @@ final class TypeParser {
     private final TokenStream in;
     private final ParseContext ctx;
 
+    /** Creates a type parser using the current module's window type table. */
     TypeParser(TokenStream in, ParseContext ctx) {
         this.in = in;
         this.ctx = ctx;
     }
 
+    /** Returns whether the lookahead can begin a built-in or window type. */
     boolean startsType() {
         return in.is(Tag.BASIC) || ctx.isWindowTypeName(in.lookahead());
     }
 
+    /** Parses a built-in or declared window type, including array dimensions. */
     Type type() throws IOException {
         Type base;
         if (in.is(Tag.BASIC)) {

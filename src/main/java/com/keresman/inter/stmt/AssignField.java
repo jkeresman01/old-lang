@@ -42,6 +42,7 @@ public final class AssignField extends Stmt {
         emit(target + " = " + value.generate());
     }
 
+    /** Checks whether the field can accept a value of the supplied type. */
     private boolean compatible(Type targetType, Type valueType) {
         if (targetType.equals(valueType)) {
             return true;

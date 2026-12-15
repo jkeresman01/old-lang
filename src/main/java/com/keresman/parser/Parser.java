@@ -46,6 +46,8 @@ import java.io.IOException;
  *                | dotimes { [type] [ID] bool } stmt
  *                | switch { bool } { (case literal : stmt)* default : stmt }
  *                | cond { { bool } block }* { { default } block }
+ *                | typecase { bool } { { type [ID] } block }*
+ *                            { { default } block }
  *                | break
  *                | return [bool] ;?
  *                | windowName ID block
@@ -120,6 +122,7 @@ public class Parser {
         generateProgram(statements.blockAfterOpen());
     }
 
+    /** Emits a plain block between its entry and exit labels. */
     private void generateProgram(Stmt program) {
         int beginLabel = program.generateNewLabel();
         int afterLabel = program.generateNewLabel();
@@ -128,6 +131,10 @@ public class Parser {
         program.emitLabel(afterLabel);
     }
 
+    /**
+     * Parses a function module, validates its entry point, then emits its
+     * functions.
+     */
     private void functionProgram(boolean braced) throws IOException {
         Environment enclosingSymbols = ctx.symbols;
         ctx.symbols = new Environment(null);
@@ -151,6 +158,7 @@ public class Parser {
         ctx.symbols = enclosingSymbols;
     }
 
+    /** Requires a parameterless, valueless {@code main} function. */
     private void checkMain() {
         ParseContext.FunctionInfo main = ctx.functionTable.get("main");
         if (main == null) {

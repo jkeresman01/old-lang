@@ -32,6 +32,7 @@ public class Expr extends Node {
         this.type = type;
     }
 
+    /** Creates an expression associated with a source location. */
     Expr(Token token, Type type, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.op = token;

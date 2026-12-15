@@ -25,13 +25,37 @@ import java.util.Map;
  */
 final class ParseContext {
 
+    /**
+     * Signature information used to validate function calls.
+     *
+     * @param parameterTypes parameter types in declaration order
+     * @param returnType result type, or {@code null} for a void function
+     */
     record FunctionInfo(List<Type> parameterTypes, Type returnType) {
     }
 
+    /**
+     * A window open during parsing, together with the control-flow statement
+     * whose exit should close it.
+     *
+     * @param close cleanup action for the window
+     * @param breakTarget statement targeted by a break from this scope
+     */
     record ActiveWindow(WindowClose close, Stmt breakTarget) {
     }
 
-    /** The per-function part of the state, saved while a nested one is parsed. */
+    /**
+     * The per-function parser state saved while a nested function or window
+     * hook is parsed.
+     *
+     * @param symbols active symbol scope
+     * @param usedStorage next available storage address
+     * @param returnType expected return type, or {@code null} for void
+     * @param inFunction whether parsing is inside a function or hook
+     * @param returnSeen whether a return statement has been parsed
+     * @param windowType active window type, if parsing a hook
+     * @param windowSelf identifier representing the active hook's instance
+     */
     record Snapshot(Environment symbols, int usedStorage, Type returnType,
                     boolean inFunction, boolean returnSeen,
                     WindowType windowType, Id windowSelf) {
@@ -59,11 +83,13 @@ final class ParseContext {
         return address;
     }
 
+    /** Captures the current function and window-hook state. */
     Snapshot save() {
         return new Snapshot(symbols, usedStorage, currentReturnType, inFunction,
                 returnSeen, currentWindowType, currentWindowSelf);
     }
 
+    /** Restores state captured by {@link #save()}. */
     void restore(Snapshot saved) {
         symbols = saved.symbols();
         usedStorage = saved.usedStorage();
@@ -74,6 +100,7 @@ final class ParseContext {
         currentWindowSelf = saved.windowSelf();
     }
 
+    /** Returns whether an identifier token names a declared window type. */
     boolean isWindowTypeName(Token token) {
         return token.getTag() == Tag.ID
                 && windowTypes.containsKey(((Word) token).getLexeme());
@@ -91,6 +118,7 @@ final class ParseContext {
         return field == null ? null : new FieldAccess(currentWindowSelf, field, position);
     }
 
+    /** Returns active window cleanups in innermost-first order for a return. */
     List<WindowClose> cleanupsForReturn() {
         List<WindowClose> cleanups = new ArrayList<>();
         for (int i = activeWindows.size() - 1; i >= 0; i--) {
@@ -99,6 +127,10 @@ final class ParseContext {
         return cleanups;
     }
 
+    /**
+     * Returns cleanups for windows nested inside {@code target}, in
+     * innermost-first order.
+     */
     List<WindowClose> cleanupsForBreak(Stmt target) {
         List<WindowClose> cleanups = new ArrayList<>();
         for (int i = activeWindows.size() - 1; i >= 0; i--) {

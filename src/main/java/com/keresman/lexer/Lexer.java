@@ -19,13 +19,14 @@ import java.util.Map;
 /**
  * The lexical analyzer: turns a stream of characters into tokens.
  *
- * It recognizes the reserved words (window, open, close, func, return, if, else, while, for, do, dotimes, break, true,
- * false and the basic type names), identifiers, integer and real numbers, the
- * two-character operators &&, ||, ==, !=, <= and >=, and falls back to a
- * single-character token for anything else. Text from {@code ##} to the end
- * of its line is ignored. Identifiers are interned in a
- * table, so every occurrence of the same name yields the same Word object.
- * That is what lets the symbol table use tokens as map keys.
+ * It recognizes the language's declaration, control-flow, window-hook, and
+ * literal keywords; identifiers; integer and real numbers; and the
+ * two-character operators {@code &&}, {@code ||}, {@code ==}, {@code !=},
+ * {@code <=}, and {@code >=}. Other characters are returned as
+ * single-character tokens. Text from {@code ##} to the end of its line is
+ * ignored. Identifiers are interned in a table, so every occurrence of the
+ * same name yields the same {@link Word} object. That lets the symbol table
+ * use tokens as map keys.
  *
  * The lexer always holds one character of lookahead and records the position
  * where each returned token begins.
@@ -86,10 +87,12 @@ public class Lexer {
         reserve(Type.BOOL);
     }
 
+    /** Adds a reserved word to the identifier table. */
     private void reserve(Word word) {
         words.put(word.getLexeme(), word);
     }
 
+    /** Reads one character and updates the one-based line and column counters. */
     private void readChar() throws IOException {
         peek = input.read();
         if (peek == '\n') {
@@ -188,6 +191,7 @@ public class Lexer {
         return token;
     }
 
+    /** Advances past spaces, tabs, carriage returns, and line breaks. */
     private void skipWhitespaceAndNewLine() throws IOException {
         for (;; readChar()) {
             if (peek == ' ' || peek == '\t' || peek == '\r') {
@@ -200,6 +204,7 @@ public class Lexer {
         }
     }
 
+    /** Scans an integer or decimal literal beginning at the lookahead character. */
     private Token scanNumber() throws IOException {
         int integerPart = 0;
 
@@ -228,6 +233,7 @@ public class Lexer {
         return new Real(value);
     }
 
+    /** Scans an identifier or returns its reserved-word token. */
     private Word scanWord() throws IOException {
         var builder = new StringBuilder();
 

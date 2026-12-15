@@ -72,6 +72,7 @@ final class StatementParser {
     private final TypeParser types;
     private final ExpressionParser exprs;
 
+    /** Creates a statement parser using the shared parsing services. */
     StatementParser(TokenStream in, ParseContext ctx, TypeParser types, ExpressionParser exprs) {
         this.in = in;
         this.ctx = ctx;
@@ -79,6 +80,7 @@ final class StatementParser {
         this.exprs = exprs;
     }
 
+    /** Parses a braced block and restores the enclosing symbol scope afterward. */
     Stmt block() throws IOException {
         in.match('{');
         return blockAfterOpen();
@@ -98,6 +100,7 @@ final class StatementParser {
         }
     }
 
+    /** Parses the declarations and statements up to the current closing brace. */
     private Stmt statements() throws IOException {
         List<Stmt> parsed = new ArrayList<>();
 
@@ -129,6 +132,7 @@ final class StatementParser {
         }
     }
 
+    /** Parses one statement selected by its leading token. */
    private Stmt statement() throws IOException {
         return switch (in.tag()) {
             case ';' -> {
@@ -193,6 +197,7 @@ final class StatementParser {
         }
     }
 
+    /** Parses a return and attaches cleanup actions for open window scopes. */
     private Stmt returnStatement() throws IOException {
         SourcePosition position = in.position();
         in.match(Tag.RETURN);
@@ -216,6 +221,7 @@ final class StatementParser {
         return new Return(value, position, ctx.cleanupsForReturn());
     }
 
+    /** Parses a break and binds it to the innermost enclosing loop or switch. */
     private Stmt breakStatement() throws IOException {
         SourcePosition position = in.position();
         in.match(Tag.BREAK);
@@ -223,6 +229,7 @@ final class StatementParser {
         return new Break(target, position, ctx.cleanupsForBreak(target));
     }
 
+    /** Parses an {@code if} statement with an optional {@code else} branch. */
     private Stmt ifStatement() throws IOException {
         in.match(Tag.IF);
         Expr condition = exprs.condition();
@@ -236,12 +243,14 @@ final class StatementParser {
         return new Else(condition, thenBranch, statement());
     }
 
+    /** Parses an {@code unless} statement. */
     private Stmt unlessStatement() throws IOException {
         in.match(Tag.UNLESS);
         Expr condition = exprs.condition();
         return new Unless(condition, statement());
     }
 
+    /** Parses a pre-test {@code while} loop. */
     private Stmt whileStatement() throws IOException {
         in.match(Tag.WHILE);
         Expr condition = exprs.condition();
@@ -251,6 +260,7 @@ final class StatementParser {
         return loop;
     }
 
+    /** Parses a pre-test {@code until} loop. */
     private Stmt untilStatement() throws IOException {
         in.match(Tag.UNTIL);
         Expr condition = exprs.condition();
@@ -260,6 +270,7 @@ final class StatementParser {
         return loop;
     }
 
+    /** Parses a C-style {@code for} loop and lowers it to a while loop. */
     private Stmt forStatement() throws IOException {
         in.match(Tag.FOR);
         in.match('(');
@@ -280,6 +291,7 @@ final class StatementParser {
         return initializer == Stmt.NULL ? loop : new Seq(initializer, loop);
     }
 
+    /** Parses a post-test {@code do ... while} loop. */
     private Stmt doStatement() throws IOException {
         in.match(Tag.DO);
 
@@ -293,6 +305,7 @@ final class StatementParser {
         return loop;
     }
 
+    /** Parses a counted loop and scopes its iterator to the loop body. */
     private Stmt dotimesStatement() throws IOException {
         SourcePosition loopPosition = in.position();
         in.match(Tag.DOTIMES);
@@ -320,6 +333,7 @@ final class StatementParser {
         return loop;
     }
 
+    /** Parses a switch value and its case/default body. */
     private Stmt switchStatement() throws IOException {
         SourcePosition switchPosition = in.position();
         in.match(Tag.SWITCH);
@@ -331,6 +345,7 @@ final class StatementParser {
         return enclosedBy(result, () -> switchBody(result));
     }
 
+    /** Parses the cases and default arm of an already-created switch node. */
     private Stmt switchBody(Switch target) throws IOException {
         in.match('{');
         List<Switch.CaseArm> cases = new ArrayList<>();
@@ -359,6 +374,7 @@ final class StatementParser {
         return target;
     }
 
+    /** Parses a signed numeric or boolean literal used as a switch case. */
     private Expr caseValue() throws IOException {
         SourcePosition position = in.position();
         boolean negative = in.is('-');
@@ -389,8 +405,8 @@ final class StatementParser {
     }
 
     /**
-     * Parses {@code cond { { guard } block } ... { { default } block }} into a
-     * chain of if/else statements.
+     * Parses {@code cond { { guard } block } ... { { default } block }} into
+     * a chain of if/else statements.
      */
     private Stmt condStatement() throws IOException {
         SourcePosition condPosition = in.position();
@@ -436,6 +452,10 @@ final class StatementParser {
         return result;
     }
 
+    /**
+     * Parses typecase arms, scopes optional payload bindings to their arm, and
+     * lowers the result to a conditional chain over one saved scrutinee.
+     */
     private Stmt typecaseStatement() throws IOException {
         SourcePosition typecasePosition = in.position();
         in.match(Tag.TYPECASE);
@@ -542,6 +562,7 @@ final class StatementParser {
         return new Assign(id, assignedValue(consumeSemicolon), position);
     }
 
+    /** Parses an assignment to a window field. */
     private Stmt fieldAssignment(FieldAccess target, boolean consumeSemicolon) throws IOException {
         SourcePosition position = in.position();
         return new AssignField(target, assignedValue(consumeSemicolon), position);

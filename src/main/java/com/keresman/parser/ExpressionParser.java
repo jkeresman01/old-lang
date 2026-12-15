@@ -39,11 +39,13 @@ final class ExpressionParser {
     private final TokenStream in;
     private final ParseContext ctx;
 
+    /** Creates an expression parser using the shared token stream and context. */
     ExpressionParser(TokenStream in, ParseContext ctx) {
         this.in = in;
         this.ctx = ctx;
     }
 
+    /** Parses a condition enclosed in braces. */
     Expr condition() throws IOException {
         if (!in.is('{')) {
             throw in.syntaxError("expected a braced condition");
@@ -54,6 +56,7 @@ final class ExpressionParser {
         return result;
     }
 
+    /** Parses disjunctions, the lowest-precedence expression operators. */
     Expr bool() throws IOException {
         Expr expr = join();
 
@@ -66,6 +69,7 @@ final class ExpressionParser {
         return expr;
     }
 
+    /** Parses conjunctions, which bind more tightly than disjunctions. */
     private Expr join() throws IOException {
         Expr expr = equality();
 
@@ -78,6 +82,7 @@ final class ExpressionParser {
         return expr;
     }
 
+    /** Parses equality comparisons. */
     private Expr equality() throws IOException {
         Expr expr = rel();
 
@@ -90,6 +95,7 @@ final class ExpressionParser {
         return expr;
     }
 
+    /** Parses at most one relational comparison. */
     private Expr rel() throws IOException {
         Expr expr = expr();
 
@@ -103,6 +109,7 @@ final class ExpressionParser {
         return new Rel(operator, expr, expr(), position);
     }
 
+    /** Parses addition and subtraction. */
     private Expr expr() throws IOException {
         Expr expr = term();
 
@@ -115,6 +122,7 @@ final class ExpressionParser {
         return expr;
     }
 
+    /** Parses multiplication and division. */
     private Expr term() throws IOException {
         Expr expr = unary();
 
@@ -127,6 +135,7 @@ final class ExpressionParser {
         return expr;
     }
 
+    /** Parses unary negation or logical not before a factor. */
     private Expr unary() throws IOException {
         if (in.is('-')) {
             SourcePosition position = in.position();
@@ -142,6 +151,7 @@ final class ExpressionParser {
         return factor();
     }
 
+    /** Parses a literal, identifier, parenthesized expression, or function call. */
     private Expr factor() throws IOException {
         return switch (in.tag()) {
             case '{' -> functionCall();
@@ -161,6 +171,7 @@ final class ExpressionParser {
         };
     }
 
+    /** Parses a parenthesized expression. */
     private Expr parenthesized() throws IOException {
         in.match('(');
         Expr expr = bool();
@@ -168,6 +179,7 @@ final class ExpressionParser {
         return expr;
     }
 
+    /** Creates a constant from the current numeric token and consumes it. */
     private Expr literal(Type type) throws IOException {
         Expr constant = new Constant(in.lookahead(), type, in.position());
         in.move();
@@ -195,6 +207,7 @@ final class ExpressionParser {
         return in.is('.') ? memberAccess(id) : id;
     }
 
+    /** Returns whether the lookahead can begin a function-call argument. */
     private boolean startsExpression() {
         return switch (in.tag()) {
             case Tag.ID, Tag.NUM, Tag.REAL, Tag.TRUE, Tag.FALSE, '(', '{', '-', '!' -> true;

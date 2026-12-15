@@ -33,6 +33,7 @@ final class DeclarationParser {
     private final TypeParser types;
     private final StatementParser statements;
 
+    /** Creates a declaration parser sharing the module's parser state. */
     DeclarationParser(TokenStream in, ParseContext ctx, TypeParser types, StatementParser statements) {
         this.in = in;
         this.ctx = ctx;
@@ -40,6 +41,7 @@ final class DeclarationParser {
         this.statements = statements;
     }
 
+    /** Returns whether the lookahead begins a function or window declaration. */
     boolean startsDeclaration() {
         return in.is(Tag.FUNC) || in.is(Tag.WINDOW);
     }
@@ -53,12 +55,17 @@ final class DeclarationParser {
         }
     }
 
+    /** Rejects a function or window name already declared in the module. */
     private void requireUnusedName(String name, SourcePosition position) {
         if (ctx.windowTypes.containsKey(name) || ctx.functionTable.containsKey(name)) {
             throw new SyntaxException(position, "duplicate window or function " + name);
         }
     }
 
+    /**
+     * Parses a function signature and body, registering its signature before
+     * parsing the body so recursive calls can be checked.
+     */
     private void functionDeclaration() throws IOException {
         SourcePosition functionPosition = in.position();
         in.match(Tag.FUNC);
@@ -123,7 +130,8 @@ final class DeclarationParser {
         return parameters;
     }
 
-   private void windowDeclaration() throws IOException {
+    /** Parses a window's fields and its {@code open()} and {@code close()} hooks. */
+    private void windowDeclaration() throws IOException {
         SourcePosition windowPosition = in.position();
         in.match(Tag.WINDOW);
         String windowName = in.matchId().getLexeme();
@@ -160,6 +168,7 @@ final class DeclarationParser {
     }
 
 
+    /** Parses one window lifecycle hook in a scope containing its {@code self}. */
     private Stmt windowHook(WindowType windowType, boolean open) throws IOException {
         in.match(open ? Tag.OPEN : Tag.CLOSE);
         in.match('(');

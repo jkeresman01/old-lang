@@ -18,6 +18,13 @@ public final class Dotimes extends Stmt {
     private final Expr count;
     private Stmt body;
 
+    /**
+     * Creates a counted loop and validates its iterator and count types.
+     *
+     * @param variable iterator initialized to zero and incremented each pass
+     * @param count expression evaluated once for the iteration bound
+     * @param sourcePosition location of the {@code dotimes} keyword
+     */
     public Dotimes(Id variable, Expr count, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.variable = variable;
@@ -31,10 +38,12 @@ public final class Dotimes extends Stmt {
         }
     }
 
+    /** Supplies the statement executed on each iteration. */
     public void init(Stmt body) {
         this.body = body;
     }
 
+    /** Emits initialization, test, body, and iterator update instructions. */
     @Override
     public void generate(int beginLabel, int afterLabel) {
         after = afterLabel;

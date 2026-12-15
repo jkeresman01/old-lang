@@ -47,6 +47,7 @@ public final class Call extends Expr {
         return invoke();
     }
 
+    /** Emits arguments and the call, returning the result temporary. */
     private Expr invoke() {
         for (Expr argument : arguments) {
             emit("param " + argument.reduce());

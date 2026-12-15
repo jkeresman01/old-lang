@@ -13,6 +13,13 @@ public final class Return extends Stmt {
     private final Expr value;
     private final List<WindowClose> cleanups;
 
+    /**
+     * Creates a return with the cleanups required for active window scopes.
+     *
+     * @param value returned expression, or {@code null} for a void return
+     * @param sourcePosition location of the {@code return} keyword
+     * @param cleanups window cleanup actions in execution order
+     */
     public Return(Expr value, SourcePosition sourcePosition, List<WindowClose> cleanups) {
         super(sourcePosition);
         this.value = value;

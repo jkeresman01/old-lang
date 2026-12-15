@@ -18,6 +18,14 @@ public class Break extends Stmt {
     private final Stmt enclosingLoop;
     private final List<WindowClose> cleanups;
 
+    /**
+     * Creates a break that also closes windows exited by the jump.
+     *
+     * @param enclosingLoop statement targeted by the break
+     * @param sourcePosition source location of the break keyword
+     * @param cleanups window cleanup actions in execution order
+     * @throws UnenclosedBreakException if no enclosing target exists
+     */
     public Break(Stmt enclosingLoop, SourcePosition sourcePosition, List<WindowClose> cleanups) {
         super(sourcePosition);
         if (enclosingLoop == null || enclosingLoop == Stmt.NULL) {
