@@ -48,6 +48,8 @@ import java.io.IOException;
  *                | cond { { bool } block }* { { default } block }
  *                | typecase { bool } { { type [ID] } block }*
  *                            { { default } block }
+ *                | try block recover block
+ *                | warn bool | error bool
  *                | break
  *                | return [bool] ;?
  *                | windowName ID block

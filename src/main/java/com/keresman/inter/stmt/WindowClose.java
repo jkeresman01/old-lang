@@ -7,7 +7,7 @@ import com.keresman.types.WindowType;
 /**
  * Cleanup action that invokes a window type's {@code close()} hook.
  */
-public final class WindowClose extends Node {
+public final class WindowClose extends Node implements CleanupAction {
 
     private final Id instance;
     private final WindowType type;
@@ -26,6 +26,7 @@ public final class WindowClose extends Node {
     /**
      * Emits the instance argument and close-hook call.
      */
+    @Override
     public void generate() {
         emit("param " + instance);
         emit("call " + type.closeFunctionName() + ", 1");

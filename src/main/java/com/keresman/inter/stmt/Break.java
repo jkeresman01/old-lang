@@ -16,17 +16,17 @@ import java.util.List;
 public class Break extends Stmt {
 
     private final Stmt enclosingLoop;
-    private final List<WindowClose> cleanups;
+    private final List<CleanupAction> cleanups;
 
     /**
-     * Creates a break that also closes windows exited by the jump.
+     * Creates a break that also exits scopes crossed by the jump.
      *
      * @param enclosingLoop statement targeted by the break
      * @param sourcePosition source location of the break keyword
-     * @param cleanups window cleanup actions in execution order
+     * @param cleanups scope cleanup actions in execution order
      * @throws UnenclosedBreakException if no enclosing target exists
      */
-    public Break(Stmt enclosingLoop, SourcePosition sourcePosition, List<WindowClose> cleanups) {
+    public Break(Stmt enclosingLoop, SourcePosition sourcePosition, List<CleanupAction> cleanups) {
         super(sourcePosition);
         if (enclosingLoop == null || enclosingLoop == Stmt.NULL) {
             throw new UnenclosedBreakException(sourcePosition);
@@ -46,7 +46,7 @@ public class Break extends Stmt {
      */
     @Override
     public void generate(int begin, int after) {
-        cleanups.forEach(WindowClose::generate);
+        cleanups.forEach(CleanupAction::generate);
         emit("goto L" + enclosingLoop.after);
     }
 }

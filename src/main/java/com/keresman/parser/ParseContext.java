@@ -5,8 +5,8 @@ import com.keresman.environment.Environment;
 import com.keresman.inter.decls.FunctionDecl;
 import com.keresman.inter.expr.FieldAccess;
 import com.keresman.inter.expr.Id;
+import com.keresman.inter.stmt.CleanupAction;
 import com.keresman.inter.stmt.Stmt;
-import com.keresman.inter.stmt.WindowClose;
 import com.keresman.types.Tag;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
@@ -35,13 +35,12 @@ final class ParseContext {
     }
 
     /**
-     * A window open during parsing, together with the control-flow statement
-     * whose exit should close it.
+     * A scope cleanup active during parsing.
      *
-     * @param close cleanup action for the window
-     * @param breakTarget statement targeted by a break from this scope
+     * @param action cleanup emitted when control leaves the scope
+     * @param breakTarget statement whose break leaves the scope
      */
-    record ActiveWindow(WindowClose close, Stmt breakTarget) {
+    record ActiveCleanup(CleanupAction action, Stmt breakTarget) {
     }
 
     /**
@@ -67,7 +66,7 @@ final class ParseContext {
     final Map<String, FunctionInfo> functionTable = new HashMap<>();
     final List<FunctionDecl> functions = new ArrayList<>();
     final Map<String, WindowType> windowTypes = new HashMap<>();
-    final List<ActiveWindow> activeWindows = new ArrayList<>();
+    final List<ActiveCleanup> activeCleanups = new ArrayList<>();
 
     // The function or window hook currently being parsed.
     Type currentReturnType;
@@ -118,25 +117,25 @@ final class ParseContext {
         return field == null ? null : new FieldAccess(currentWindowSelf, field, position);
     }
 
-    /** Returns active window cleanups in innermost-first order for a return. */
-    List<WindowClose> cleanupsForReturn() {
-        List<WindowClose> cleanups = new ArrayList<>();
-        for (int i = activeWindows.size() - 1; i >= 0; i--) {
-            cleanups.add(activeWindows.get(i).close());
+    /** Returns active scope cleanups in innermost-first order for a return. */
+    List<CleanupAction> cleanupsForReturn() {
+        List<CleanupAction> cleanups = new ArrayList<>();
+        for (int i = activeCleanups.size() - 1; i >= 0; i--) {
+            cleanups.add(activeCleanups.get(i).action());
         }
         return cleanups;
     }
 
     /**
-     * Returns cleanups for windows nested inside {@code target}, in
+     * Returns cleanups for scopes nested inside {@code target}, in
      * innermost-first order.
      */
-    List<WindowClose> cleanupsForBreak(Stmt target) {
-        List<WindowClose> cleanups = new ArrayList<>();
-        for (int i = activeWindows.size() - 1; i >= 0; i--) {
-            ActiveWindow active = activeWindows.get(i);
+    List<CleanupAction> cleanupsForBreak(Stmt target) {
+        List<CleanupAction> cleanups = new ArrayList<>();
+        for (int i = activeCleanups.size() - 1; i >= 0; i--) {
+            ActiveCleanup active = activeCleanups.get(i);
             if (active.breakTarget() == target) {
-                cleanups.add(active.close());
+                cleanups.add(active.action());
             }
         }
         return cleanups;

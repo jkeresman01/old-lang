@@ -52,5 +52,9 @@ public final class Tag {
             CLOSE     =     287,
             TYPECASE  =     288,
             UNTIL     =     289,
+            TRY       =     290,
+            RECOVER   =     291,
+            WARN      =     292,
+            ERROR     =     293,
             EOF       =     -1;
 }

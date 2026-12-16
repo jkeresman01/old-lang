@@ -19,16 +19,20 @@ import com.keresman.inter.stmt.Break;
 import com.keresman.inter.stmt.Do;
 import com.keresman.inter.stmt.Dotimes;
 import com.keresman.inter.stmt.Else;
+import com.keresman.inter.stmt.FatalError;
 import com.keresman.inter.stmt.If;
+import com.keresman.inter.stmt.PopRecover;
 import com.keresman.inter.stmt.Return;
 import com.keresman.inter.stmt.Seq;
 import com.keresman.inter.stmt.SetElem;
 import com.keresman.inter.stmt.Stmt;
 import com.keresman.inter.stmt.Switch;
 import com.keresman.inter.stmt.Typecase;
+import com.keresman.inter.stmt.TryRecover;
 import com.keresman.inter.stmt.Unless;
 import com.keresman.inter.stmt.Until;
 import com.keresman.inter.stmt.While;
+import com.keresman.inter.stmt.Warn;
 import com.keresman.inter.stmt.WindowClose;
 import com.keresman.inter.stmt.WindowScope;
 import com.keresman.types.Num;
@@ -150,6 +154,9 @@ final class StatementParser {
             case Tag.DO -> doStatement();
             case Tag.DOTIMES -> dotimesStatement();
             case Tag.BREAK -> breakStatement();
+            case Tag.TRY -> tryStatement();
+            case Tag.WARN -> warnStatement();
+            case Tag.ERROR -> errorStatement();
             case Tag.RETURN -> returnStatement();
             case '{' -> block();
             default -> ctx.isWindowTypeName(in.lookahead())
@@ -187,12 +194,12 @@ final class StatementParser {
         ctx.symbols = new Environment(ctx.symbols);
         ctx.symbols.put(name, instance);
 
-        ctx.activeWindows.add(new ParseContext.ActiveWindow(
+        ctx.activeCleanups.add(new ParseContext.ActiveCleanup(
                 new WindowClose(instance, windowType), Stmt.ENCLOSING));
         try {
             return new WindowScope(instance, windowType, block());
         } finally {
-            ctx.activeWindows.removeLast();
+            ctx.activeCleanups.removeLast();
             ctx.symbols = enclosingSymbols;
         }
     }
@@ -227,6 +234,56 @@ final class StatementParser {
         in.match(Tag.BREAK);
         Stmt target = Stmt.ENCLOSING;
         return new Break(target, position, ctx.cleanupsForBreak(target));
+    }
+
+    /**
+     * Parses a protected block and a recovery block whose local {@code it}
+     * receives the warning code.
+     */
+    private Stmt tryStatement() throws IOException {
+        in.match(Tag.TRY);
+
+        ctx.activeCleanups.add(new ParseContext.ActiveCleanup(
+                new PopRecover(), Stmt.ENCLOSING));
+        Stmt body;
+        try {
+            body = block();
+        } finally {
+            ctx.activeCleanups.removeLast();
+        }
+
+        in.match(Tag.RECOVER);
+        Environment enclosingSymbols = ctx.symbols;
+        ctx.symbols = new Environment(ctx.symbols);
+        try {
+            SourcePosition bindingPosition = in.position();
+            Word bindingName = new Word(Tag.ID, "it");
+            Id recoveryCode = new Id(bindingName, Type.INT,
+                    ctx.allocate(Type.INT.getWidth()), bindingPosition);
+            ctx.symbols.put(bindingName, recoveryCode);
+            Stmt recoveryBody = block();
+            return new TryRecover(body, recoveryCode, recoveryBody);
+        } finally {
+            ctx.symbols = enclosingSymbols;
+        }
+    }
+
+    /** Parses a recoverable warning carrying an integer code. */
+    private Stmt warnStatement() throws IOException {
+        SourcePosition position = in.position();
+        in.match(Tag.WARN);
+        Expr code = exprs.bool();
+        in.acceptSemicolon();
+        return new Warn(code, position);
+    }
+
+    /** Parses a fatal error carrying an integer code. */
+    private Stmt errorStatement() throws IOException {
+        SourcePosition position = in.position();
+        in.match(Tag.ERROR);
+        Expr code = exprs.bool();
+        in.acceptSemicolon();
+        return new FatalError(code, position);
     }
 
     /** Parses an {@code if} statement with an optional {@code else} branch. */

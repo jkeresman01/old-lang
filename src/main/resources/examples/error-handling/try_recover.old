@@ -1,0 +1,14 @@
+func parse(int x): int {
+    unless { x >= 0 } { warn 1 }
+    return x * 2
+}
+
+func main {
+    int total {
+        try { total total + { parse -1 } }
+        recover {
+            unless { it == 1 } { error it }
+            total 0
+        }
+    }
+}

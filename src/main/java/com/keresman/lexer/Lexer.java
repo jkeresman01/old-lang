@@ -73,6 +73,10 @@ public class Lexer {
         reserve(new Word(Tag.UNLESS, "unless"));
         reserve(new Word(Tag.FUNC, "func"));
         reserve(new Word(Tag.TYPECASE, "typecase"));
+        reserve(new Word(Tag.TRY, "try"));
+        reserve(new Word(Tag.RECOVER, "recover"));
+        reserve(new Word(Tag.WARN, "warn"));
+        reserve(new Word(Tag.ERROR, "error"));
         reserve(new Word(Tag.RETURN, "return"));
         reserve(new Word(Tag.WINDOW, "window"));
         reserve(new Word(Tag.OPEN, "open"));

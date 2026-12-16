@@ -11,16 +11,16 @@ import java.util.List;
 public final class Return extends Stmt {
 
     private final Expr value;
-    private final List<WindowClose> cleanups;
+    private final List<CleanupAction> cleanups;
 
     /**
      * Creates a return with the cleanups required for active window scopes.
      *
      * @param value returned expression, or {@code null} for a void return
      * @param sourcePosition location of the {@code return} keyword
-     * @param cleanups window cleanup actions in execution order
+     * @param cleanups scope cleanup actions in execution order
      */
-    public Return(Expr value, SourcePosition sourcePosition, List<WindowClose> cleanups) {
+    public Return(Expr value, SourcePosition sourcePosition, List<CleanupAction> cleanups) {
         super(sourcePosition);
         this.value = value;
         this.cleanups = List.copyOf(cleanups);
@@ -32,7 +32,7 @@ public final class Return extends Stmt {
     @Override
     public void generate(int beginLabel, int afterLabel) {
         Expr result = value == null ? null : value.reduce();
-        cleanups.forEach(WindowClose::generate);
+        cleanups.forEach(CleanupAction::generate);
         emit(result == null ? "return" : "return " + result);
     }
 }

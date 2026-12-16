@@ -1,0 +1,5 @@
+func main {
+    int total { total 0 }
+    if { total == 0 } { error 3 }
+    if { total == 2 } { total 4 }
+}
