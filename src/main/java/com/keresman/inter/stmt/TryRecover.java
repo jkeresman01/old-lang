@@ -4,6 +4,10 @@ import com.keresman.inter.expr.Id;
 
 /**
  * A try body paired with a recovery body for recoverable warnings.
+ *
+ * <p>The emitted handler is dynamically scoped across function calls. A
+ * recoverable raise transfers to the nearest handler and provides its code
+ * through the {@code recover_code} operand.
  */
 public final class TryRecover extends Stmt {
 
@@ -24,6 +28,10 @@ public final class TryRecover extends Stmt {
         this.recoveryBody = recoveryBody;
     }
 
+    /**
+     * Emits handler setup, the protected body, and the recovery branch.
+     * Normal completion removes the handler; transfer to recovery consumes it.
+     */
     @Override
     public void generate(int beginLabel, int afterLabel) {
         int recoveryLabel = generateNewLabel();

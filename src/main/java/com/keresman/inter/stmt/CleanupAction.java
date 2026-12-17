@@ -6,6 +6,8 @@ package com.keresman.inter.stmt;
 @FunctionalInterface
 public interface CleanupAction {
 
-    /** Emits this cleanup action. */
+    /**
+     * Emits this cleanup action.
+     */
     void generate();
 }

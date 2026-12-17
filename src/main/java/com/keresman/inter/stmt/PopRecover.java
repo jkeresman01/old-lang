@@ -7,6 +7,7 @@ import com.keresman.inter.Node;
  */
 public final class PopRecover extends Node implements CleanupAction {
 
+    /** Emits the instruction that removes the current handler. */
     @Override
     public void generate() {
         emit("pop_recover");
