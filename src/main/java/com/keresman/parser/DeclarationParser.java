@@ -154,7 +154,6 @@ final class DeclarationParser {
 
             fields.add(new WindowType.Field(fieldName, fieldType, width));
             width = Math.addExact(width, fieldType.getWidth());
-            in.acceptSemicolon();
         }
 
         WindowType windowType = new WindowType(windowName, fields);

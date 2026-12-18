@@ -16,10 +16,9 @@ class TypeErrorTests {
         // Given
         String given = """
                 {
-                    bool isRandom;
-                    isRandom = false;
-                    isRandom = true;
-                    isRandom = 5;
+                    bool isRandom { isRandom false }
+                    isRandom true
+                    isRandom 5
                 }
                 """;
         // When / Then
@@ -31,8 +30,7 @@ class TypeErrorTests {
         // Given
         String given = """
                 {
-                    bool isTrue;
-                    isTrue = 10;
+                    bool isTrue { isTrue 10 }
                 }
                 """;
         // When / Then

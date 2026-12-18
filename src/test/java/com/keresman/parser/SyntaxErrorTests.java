@@ -18,17 +18,15 @@ class SyntaxErrorTests {
         // Given
         String given = """
                 {
-                    int a;
-                    int b;
-                    a = 10;
-                    b = 20;
-                    c = 30;
-                    a = 10 + 1;
+                    int a { a 10 }
+                    int b { b 20 }
+                    int c { c c + d }
                 }
                 """;
         // When / Then
         assertThrows(UndeclaredSymbolException.class, () -> parse(given));
     }
+
 
     @Test
     void program08RejectsMissingSemicolon() throws IOException {
@@ -52,24 +50,8 @@ class SyntaxErrorTests {
         // Given
         String given = """
                 {
-                    int a;
-                    int b;
-                    bool isTrue;
-                    a = 30;
-                    ## Syntax error
-                    ## if(a > 10 {
-                    ##    b = 30;
-                    ## }
-                    ## Type error
-                    ## if(b > isTrue) {
-                    ##    b = 10;
-                    ## }
-                    ## Type error
-                    ## if(b > 24) {
-                    ##    b = true;
-                    ## }
-                    ## Undeclared variable
-                    c = 20;
+                    int a { a 10 }
+                    int b { b 20 + c }
                 }
                 """;
         // When / Then
@@ -81,26 +63,11 @@ class SyntaxErrorTests {
         // Given
         String given = """
                 {
-                    int a;
-                    a = 10;
-                    while{true} {
-                        if{a == 10} {
-                            break;
-                        }
+                    int a { a 10 }
+                    while{ true } {
+                        if{ a == 10 } { break }
                     }
-                    ## Syntax error
-                    ## if(true {
-                    ##   a = 20;
-                    ## }
-                    ## Unenclosed break, line 17
-                    ## { break; }
-                    ## Unenclosed break, line 20
-                    ## if(true) { break; }
-                    break;
-                    ## Unenclosed break
-                    if(true) {
-                        break;
-                    }
+                    if { true } { break }
                 }
                 """;
         // When / Then

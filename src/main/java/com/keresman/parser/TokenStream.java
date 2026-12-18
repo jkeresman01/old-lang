@@ -76,13 +76,6 @@ final class TokenStream {
         return (Word) token;
     }
 
-    /** Consumes a semicolon if one is present. */
-    void acceptSemicolon() throws IOException {
-        if (is(';')) {
-            move();
-        }
-    }
-
     /** Builds an exception at the current position, for use as {@code throw syntaxError(...)}. */
     SyntaxException syntaxError(String message) {
         return new SyntaxException(lookaheadPosition, message);

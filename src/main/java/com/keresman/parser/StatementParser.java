@@ -161,7 +161,7 @@ final class StatementParser {
             case '{' -> block();
             default -> ctx.isWindowTypeName(in.lookahead())
                     ? windowScopeStatement()
-                    : assignment(true);
+                    : assignment();
         };
     }
 
@@ -273,7 +273,6 @@ final class StatementParser {
         SourcePosition position = in.position();
         in.match(Tag.WARN);
         Expr code = exprs.bool();
-        in.acceptSemicolon();
         return new Warn(code, position);
     }
 
@@ -282,7 +281,6 @@ final class StatementParser {
         SourcePosition position = in.position();
         in.match(Tag.ERROR);
         Expr code = exprs.bool();
-        in.acceptSemicolon();
         return new FatalError(code, position);
     }
 
@@ -332,13 +330,13 @@ final class StatementParser {
         in.match(Tag.FOR);
         in.match('(');
 
-        Stmt initializer = in.is(';') ? Stmt.NULL : assignment(false);
+        Stmt initializer = in.is(';') ? Stmt.NULL : assignment();
         in.match(';');
 
         Expr condition = in.is(';') ? Constant.TRUE : exprs.bool();
         in.match(';');
 
-        Stmt update = in.is(')') ? Stmt.NULL : assignment(false);
+        Stmt update = in.is(')') ? Stmt.NULL : assignment();
         in.match(')');
 
         While loop = new While();
@@ -586,11 +584,8 @@ final class StatementParser {
      * Parses an assignment to a variable, an array element or a window field.
      * The {@code =} is optional.
      *
-     * @param consumeSemicolon whether the assignment owns its terminating
-     *                         semicolon; false inside a {@code for} header,
-     *                         where the caller matches it
      */
-    private Stmt assignment(boolean consumeSemicolon) throws IOException {
+    private Stmt assignment() throws IOException {
         SourcePosition namePosition = in.position();
         Word name = in.matchId();
 
@@ -600,50 +595,31 @@ final class StatementParser {
             if (field == null) {
                 throw new UndeclaredSymbolException(namePosition, name.toString());
             }
-            return fieldAssignment(field, consumeSemicolon);
+            return fieldAssignment(field);
         }
 
         Id id = ExpressionParser.reference(declaration, name, namePosition);
 
         if (in.is('.')) {
-            return fieldAssignment(exprs.memberAccess(id), consumeSemicolon);
+            return fieldAssignment(exprs.memberAccess(id));
         }
 
         if (in.is('[')) {
             Access target = exprs.arrayAccess(id);
             SourcePosition position = in.position();
-            return new SetElem(target, assignedValue(consumeSemicolon), position);
+            Expr value = exprs.bool();
+            return new SetElem(target, value, position);
         }
 
         SourcePosition position = in.is('=') ? in.position() : namePosition;
-        return new Assign(id, assignedValue(consumeSemicolon), position);
+        Expr value = exprs.bool();
+        return new Assign(id, value, position);
     }
 
     /** Parses an assignment to a window field. */
-    private Stmt fieldAssignment(FieldAccess target, boolean consumeSemicolon) throws IOException {
+    private Stmt fieldAssignment(FieldAccess target) throws IOException {
         SourcePosition position = in.position();
-        return new AssignField(target, assignedValue(consumeSemicolon), position);
-    }
-
-    /**
-     * Parses {@code [=] bool} and the statement terminator. A written
-     * {@code =} makes the semicolon mandatory.
-     */
-    private Expr assignedValue(boolean consumeSemicolon) throws IOException {
-        boolean explicit = in.is('=');
-        if (explicit) {
-            in.move();
-        }
-
         Expr value = exprs.bool();
-
-        if (consumeSemicolon) {
-            if (explicit) {
-                in.match(';');
-            } else {
-                in.acceptSemicolon();
-            }
-        }
-        return value;
+        return new AssignField(target, value, position);
     }
 }
