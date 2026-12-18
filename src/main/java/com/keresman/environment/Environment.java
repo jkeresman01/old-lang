@@ -29,7 +29,7 @@ public final class Environment {
      * Adds or replaces a declaration in this scope.
      *
      * @param token source token for the declared name
-     * @param id identifier node associated with the declaration
+     * @param id    identifier node associated with the declaration
      */
     public void put(Token token, Id id) {
         table.put(token, id);

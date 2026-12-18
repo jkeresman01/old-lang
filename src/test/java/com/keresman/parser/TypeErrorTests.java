@@ -12,10 +12,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class TypeErrorTests {
 
     @Test
-    void program06RejectsIntegerAssignedToBoolean() throws IOException {
+    void program06RejectsIntegerAssignedToBoolean() {
         // Given
         String given = """
-                {
+                func main {
                     bool isRandom { isRandom false }
                     isRandom true
                     isRandom 5
@@ -26,10 +26,10 @@ class TypeErrorTests {
     }
 
     @Test
-    void program10RejectsIntegerAssignedToBoolean() throws IOException {
+    void program10RejectsIntegerAssignedToBoolean() {
         // Given
         String given = """
-                {
+                func main {
                     bool isTrue { isTrue 10 }
                 }
                 """;

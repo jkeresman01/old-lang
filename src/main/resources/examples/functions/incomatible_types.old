@@ -1,0 +1,9 @@
+func addSolidNine(int left, int right): int {
+    return left + right
+}
+
+func main {
+    int result { result { addSolidNine 9 10 } }
+    int result { result { addSolidNine 9 true } }
+}
+

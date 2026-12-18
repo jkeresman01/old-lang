@@ -12,6 +12,7 @@ import com.keresman.types.WindowType;
 import com.keresman.types.Word;
 
 import java.io.IOException;
+import java.io.SyncFailedException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,29 +56,23 @@ final class DeclarationParser {
         }
     }
 
-    /** Rejects a function or window name already declared in the module. */
-    private void requireUnusedName(String name, SourcePosition position) {
-        if (ctx.windowTypes.containsKey(name) || ctx.functionTable.containsKey(name)) {
-            throw new SyntaxException(position, "duplicate window or function " + name);
-        }
-    }
-
     /**
      * Parses a function signature and body, registering its signature before
      * parsing the body so recursive calls can be checked.
      */
     private void functionDeclaration() throws IOException {
-        SourcePosition functionPosition = in.position();
+        SourcePosition functionPosition = in.getLookaheadPosition();
         in.match(Tag.FUNC);
-        String functionName = in.matchId().getLexeme();
-        requireUnusedName(functionName, functionPosition);
+        String functionName = in.matchIdentifier().getLexeme();
 
-        ParseContext.Snapshot saved = ctx.save();
-        try {
-            ctx.symbols = new Environment(null);
-            ctx.usedStorage = 0;
+        if (ctx.functionTable.containsKey(functionName)) {
+            in.error("Function name %s is already in use".formatted(functionName));
+        }
 
-            List<Id> parameters = in.is('(') ? parameterList() : List.of();
+        ctx.symbols = new Environment(null);
+        ctx.usedStorage = 0;
+
+        List<Id> parameters = in.is('(') ? parseFunctionParams() : List.of();
 
             Type returnType = null;
             if (in.is(':')) {
@@ -85,8 +80,12 @@ final class DeclarationParser {
                 returnType = types.type();
             }
 
-            ctx.functionTable.put(functionName, new ParseContext.FunctionInfo(
-                    parameters.stream().map(Id::getType).toList(), returnType));
+            List<Type> paramTypes = parameters.stream()
+                    .map(Id::getType)
+                    .toList();
+
+            ParseContext.FunctionInfo functionInfo = new ParseContext.FunctionInfo(paramTypes, returnType);
+            ctx.functionTable.put(functionName, functionInfo);
             ctx.currentReturnType = returnType;
             ctx.inFunction = true;
             ctx.returnSeen = false;
@@ -96,27 +95,26 @@ final class DeclarationParser {
                 throw new SyntaxException(functionPosition,
                         "function %s must return a value".formatted(functionName));
             }
-            ctx.functions.add(new FunctionDecl(functionName,
-                    parameters.stream().map(Object::toString).toList(),
-                    returnType != null, body));
-        } finally {
-            ctx.restore(saved);
-        }
+
+            List<String> params = parameters.stream().map(Object::toString).toList();
+            FunctionDecl functionDecl = new FunctionDecl(functionName, params, returnType != null, body);
+
+            ctx.functions.add(functionDecl);
     }
 
     /**
      * Parses {@code ( type ID, ... )} and declares each parameter in the
      * current scope.
      */
-    private List<Id> parameterList() throws IOException {
+    private List<Id> parseFunctionParams() throws IOException {
         List<Id> parameters = new ArrayList<>();
         in.match('(');
         while (!in.is(')')) {
             Type type = types.type();
-            SourcePosition position = in.position();
-            Word name = in.matchId();
+            SourcePosition position = in.getLookaheadPosition();
+            Word name = in.matchIdentifier();
 
-            Id parameter = new Id(name, type, ctx.allocate(type.getWidth()), position);
+            Id parameter = new Id(name, type, ctx.allocateStorage(type.getWidth()), position);
             ctx.symbols.put(name, parameter);
             parameters.add(parameter);
 
@@ -132,18 +130,18 @@ final class DeclarationParser {
 
     /** Parses a window's fields and its {@code open()} and {@code close()} hooks. */
     private void windowDeclaration() throws IOException {
-        SourcePosition windowPosition = in.position();
+        SourcePosition windowPosition = in.getLookaheadPosition();
         in.match(Tag.WINDOW);
-        String windowName = in.matchId().getLexeme();
-        requireUnusedName(windowName, windowPosition);
+        String windowName = in.matchIdentifier().getLexeme();
+
         in.match('{');
 
         List<WindowType.Field> fields = new ArrayList<>();
         int width = 0;
         while (types.startsType()) {
             Type fieldType = types.type();
-            SourcePosition fieldPosition = in.position();
-            String fieldName = in.matchId().getLexeme();
+            SourcePosition fieldPosition = in.getLookaheadPosition();
+            String fieldName = in.matchIdentifier().getLexeme();
 
             if (fields.stream().anyMatch(field -> field.name().equals(fieldName))) {
                 throw new SyntaxException(fieldPosition, "duplicate window field " + fieldName);
@@ -173,22 +171,17 @@ final class DeclarationParser {
         in.match('(');
         in.match(')');
 
-        ParseContext.Snapshot saved = ctx.save();
-        try {
-            Word selfName = new Word(Tag.ID, "self");
-            ctx.currentWindowSelf = new Id(selfName, windowType, 0, in.position());
-            ctx.currentWindowType = windowType;
+        Word selfName = new Word(Tag.ID, "self");
+        ctx.currentWindowSelf = new Id(selfName, windowType, 0, in.getLookaheadPosition());
+        ctx.currentWindowType = windowType;
 
-            ctx.symbols = new Environment(null);
-            ctx.symbols.put(selfName, ctx.currentWindowSelf);
-            ctx.usedStorage = windowType.getWidth();
-            ctx.currentReturnType = null;
-            ctx.inFunction = true;
-            ctx.returnSeen = false;
+        ctx.symbols = new Environment(null);
+        ctx.symbols.put(selfName, ctx.currentWindowSelf);
+        ctx.usedStorage = windowType.getWidth();
+        ctx.currentReturnType = null;
+        ctx.inFunction = true;
+        ctx.returnSeen = false;
 
-            return statements.block();
-        } finally {
-            ctx.restore(saved);
-        }
+        return statements.block();
     }
 }

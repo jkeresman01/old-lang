@@ -32,6 +32,9 @@ final class ParseContext {
      * @param returnType result type, or {@code null} for a void function
      */
     record FunctionInfo(List<Type> parameterTypes, Type returnType) {
+        boolean isVoid() {
+            return returnType == null;
+        }
     }
 
     /**
@@ -41,23 +44,6 @@ final class ParseContext {
      * @param breakTarget statement whose break leaves the scope
      */
     record ActiveCleanup(CleanupAction action, Stmt breakTarget) {
-    }
-
-    /**
-     * The per-function parser state saved while a nested function or window
-     * hook is parsed.
-     *
-     * @param symbols active symbol scope
-     * @param usedStorage next available storage address
-     * @param returnType expected return type, or {@code null} for void
-     * @param inFunction whether parsing is inside a function or hook
-     * @param returnSeen whether a return statement has been parsed
-     * @param windowType active window type, if parsing a hook
-     * @param windowSelf identifier representing the active hook's instance
-     */
-    record Snapshot(Environment symbols, int usedStorage, Type returnType,
-                    boolean inFunction, boolean returnSeen,
-                    WindowType windowType, Id windowSelf) {
     }
 
     Environment symbols;
@@ -76,27 +62,10 @@ final class ParseContext {
     Id currentWindowSelf;
 
     /** Reserves {@code width} units of storage and returns the address of the first. */
-    int allocate(int width) {
+    int allocateStorage(int width) {
         int address = usedStorage;
         usedStorage = Math.addExact(usedStorage, width);
         return address;
-    }
-
-    /** Captures the current function and window-hook state. */
-    Snapshot save() {
-        return new Snapshot(symbols, usedStorage, currentReturnType, inFunction,
-                returnSeen, currentWindowType, currentWindowSelf);
-    }
-
-    /** Restores state captured by {@link #save()}. */
-    void restore(Snapshot saved) {
-        symbols = saved.symbols();
-        usedStorage = saved.usedStorage();
-        currentReturnType = saved.returnType();
-        inFunction = saved.inFunction();
-        returnSeen = saved.returnSeen();
-        currentWindowType = saved.windowType();
-        currentWindowSelf = saved.windowSelf();
     }
 
     /** Returns whether an identifier token names a declared window type. */

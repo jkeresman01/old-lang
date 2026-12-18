@@ -24,18 +24,18 @@ final class TypeParser {
 
     /** Returns whether the lookahead can begin a built-in or window type. */
     boolean startsType() {
-        return in.is(Tag.BASIC) || ctx.isWindowTypeName(in.lookahead());
+        return in.is(Tag.BASIC) || ctx.isWindowTypeName(in.getLookahead());
     }
 
     /** Parses a built-in or declared window type, including array dimensions. */
     Type type() throws IOException {
         Type base;
         if (in.is(Tag.BASIC)) {
-            base = (Type) in.lookahead();
-        } else if (ctx.isWindowTypeName(in.lookahead())) {
-            base = ctx.windowTypes.get(TokenStream.lexeme(in.lookahead()));
+            base = (Type) in.getLookahead();
+        } else if (ctx.isWindowTypeName(in.getLookahead())) {
+            base = ctx.windowTypes.get(TokenStream.toLexeme(in.getLookahead()));
         } else {
-            throw in.syntaxError("expected a type but found " + in.lookahead());
+            throw in.syntaxError("expected a type but found " + in.getLookahead());
         }
         in.move();
 
@@ -48,7 +48,7 @@ final class TypeParser {
      */
     private Type dimensions(Type elementType) throws IOException {
         in.match('[');
-        Token size = in.lookahead();
+        Token size = in.getLookahead();
         in.match(Tag.NUM);
         in.match(']');
 

@@ -129,16 +129,16 @@ final class StatementParser {
     private void declarations() throws IOException {
         while (in.is(Tag.BASIC)) {
             Type type = types.type();
-            SourcePosition position = in.position();
-            Word name = in.matchId();
+            SourcePosition position = in.getLookaheadPosition();
+            Word name = in.matchIdentifier();
 
-            ctx.symbols.put(name, new Id(name, type, ctx.allocate(type.getWidth()), position));
+            ctx.symbols.put(name, new Id(name, type, ctx.allocateStorage(type.getWidth()), position));
         }
     }
 
     /** Parses one statement selected by its leading token. */
    private Stmt statement() throws IOException {
-        return switch (in.tag()) {
+        return switch (in.getLookahead().getTag()) {
             case ';' -> {
                 in.move();
                 yield Stmt.NULL;
@@ -159,7 +159,7 @@ final class StatementParser {
             case Tag.ERROR -> errorStatement();
             case Tag.RETURN -> returnStatement();
             case '{' -> block();
-            default -> ctx.isWindowTypeName(in.lookahead())
+            default -> ctx.isWindowTypeName(in.getLookahead())
                     ? windowScopeStatement()
                     : assignment();
         };
@@ -183,12 +183,12 @@ final class StatementParser {
      * Parses an instance declaration whose block owns its lifetime.
      */
     private Stmt windowScopeStatement() throws IOException {
-        WindowType windowType = ctx.windowTypes.get(TokenStream.lexeme(in.lookahead()));
+        WindowType windowType = ctx.windowTypes.get(TokenStream.toLexeme(in.getLookahead()));
         in.move();
-        SourcePosition position = in.position();
-        Word name = in.matchId();
+        SourcePosition position = in.getLookaheadPosition();
+        Word name = in.matchIdentifier();
 
-        Id instance = new Id(name, windowType, ctx.allocate(windowType.getWidth()), position);
+        Id instance = new Id(name, windowType, ctx.allocateStorage(windowType.getWidth()), position);
 
         Environment enclosingSymbols = ctx.symbols;
         ctx.symbols = new Environment(ctx.symbols);
@@ -206,7 +206,7 @@ final class StatementParser {
 
     /** Parses a return and attaches cleanup actions for open window scopes. */
     private Stmt returnStatement() throws IOException {
-        SourcePosition position = in.position();
+        SourcePosition position = in.getLookaheadPosition();
         in.match(Tag.RETURN);
         if (!ctx.inFunction) {
             throw new SyntaxException(position, "return is only valid inside a function");
@@ -230,7 +230,7 @@ final class StatementParser {
 
     /** Parses a break and binds it to the innermost enclosing loop or switch. */
     private Stmt breakStatement() throws IOException {
-        SourcePosition position = in.position();
+        SourcePosition position = in.getLookaheadPosition();
         in.match(Tag.BREAK);
         Stmt target = Stmt.ENCLOSING;
         return new Break(target, position, ctx.cleanupsForBreak(target));
@@ -256,10 +256,10 @@ final class StatementParser {
         Environment enclosingSymbols = ctx.symbols;
         ctx.symbols = new Environment(ctx.symbols);
         try {
-            SourcePosition bindingPosition = in.position();
+            SourcePosition bindingPosition = in.getLookaheadPosition();
             Word bindingName = new Word(Tag.ID, "it");
             Id recoveryCode = new Id(bindingName, Type.INT,
-                    ctx.allocate(Type.INT.getWidth()), bindingPosition);
+                    ctx.allocateStorage(Type.INT.getWidth()), bindingPosition);
             ctx.symbols.put(bindingName, recoveryCode);
             Stmt recoveryBody = block();
             return new TryRecover(body, recoveryCode, recoveryBody);
@@ -270,7 +270,7 @@ final class StatementParser {
 
     /** Parses a recoverable warning carrying an integer code. */
     private Stmt warnStatement() throws IOException {
-        SourcePosition position = in.position();
+        SourcePosition position = in.getLookaheadPosition();
         in.match(Tag.WARN);
         Expr code = exprs.bool();
         return new Warn(code, position);
@@ -278,7 +278,7 @@ final class StatementParser {
 
     /** Parses a fatal error carrying an integer code. */
     private Stmt errorStatement() throws IOException {
-        SourcePosition position = in.position();
+        SourcePosition position = in.getLookaheadPosition();
         in.match(Tag.ERROR);
         Expr code = exprs.bool();
         return new FatalError(code, position);
@@ -362,18 +362,18 @@ final class StatementParser {
 
     /** Parses a counted loop and scopes its iterator to the loop body. */
     private Stmt dotimesStatement() throws IOException {
-        SourcePosition loopPosition = in.position();
+        SourcePosition loopPosition = in.getLookaheadPosition();
         in.match(Tag.DOTIMES);
         in.match('{');
 
         Type type = in.is(Tag.BASIC) ? types.type() : Type.INT;
-        SourcePosition variablePosition = in.position();
-        Word name = in.is(Tag.ID) ? in.matchId() : new Word(Tag.ID, "it");
+        SourcePosition variablePosition = in.getLookaheadPosition();
+        Word name = in.is(Tag.ID) ? in.matchIdentifier() : new Word(Tag.ID, "it");
 
         Expr count = exprs.bool();
         in.match('}');
 
-        Id variable = new Id(name, type, ctx.allocate(type.getWidth()), variablePosition);
+        Id variable = new Id(name, type, ctx.allocateStorage(type.getWidth()), variablePosition);
         Dotimes loop = new Dotimes(variable, count, loopPosition);
 
         Environment enclosingSymbols = ctx.symbols;
@@ -390,7 +390,7 @@ final class StatementParser {
 
     /** Parses a switch value and its case/default body. */
     private Stmt switchStatement() throws IOException {
-        SourcePosition switchPosition = in.position();
+        SourcePosition switchPosition = in.getLookaheadPosition();
         in.match(Tag.SWITCH);
         in.match('{');
         Expr value = exprs.bool();
@@ -431,13 +431,13 @@ final class StatementParser {
 
     /** Parses a signed numeric or boolean literal used as a switch case. */
     private Expr caseValue() throws IOException {
-        SourcePosition position = in.position();
+        SourcePosition position = in.getLookaheadPosition();
         boolean negative = in.is('-');
         if (negative) {
             in.move();
         }
 
-        Token token = in.lookahead();
+        Token token = in.getLookahead();
         Expr value = switch (token.getTag()) {
             case Tag.NUM -> {
                 int number = ((Num) token).getValue();
@@ -464,7 +464,7 @@ final class StatementParser {
      * a chain of if/else statements.
      */
     private Stmt condStatement() throws IOException {
-        SourcePosition condPosition = in.position();
+        SourcePosition condPosition = in.getLookaheadPosition();
         in.match(Tag.COND);
 
         List<Switch.CaseArm> arms = new ArrayList<>();
@@ -508,11 +508,11 @@ final class StatementParser {
     }
 
     /**
-     * Parses typecase arms, scopes optional payload bindings to their arm, and
+     * Parses typecase statement, scopes optional payload bindings to their arm, and
      * lowers the result to a conditional chain over one saved scrutinee.
      */
     private Stmt typecaseStatement() throws IOException {
-        SourcePosition typecasePosition = in.position();
+        SourcePosition typecasePosition = in.getLookaheadPosition();
         in.match(Tag.TYPECASE);
 
         Expr value = exprs.condition();
@@ -542,8 +542,8 @@ final class StatementParser {
             }
 
             Type armType = types.type();
-            SourcePosition bindingPosition = in.position();
-            Word bindingName = in.is(Tag.ID) ? in.matchId() : null;
+            SourcePosition bindingPosition = in.getLookaheadPosition();
+            Word bindingName = in.is(Tag.ID) ? in.matchIdentifier() : null;
             in.match('}');
 
             Environment enclosingSymbols = ctx.symbols;
@@ -552,7 +552,7 @@ final class StatementParser {
             try {
                 if (bindingName != null) {
                     Id binding = new Id(bindingName, armType,
-                            ctx.allocate(armType.getWidth()), bindingPosition);
+                            ctx.allocateStorage(armType.getWidth()), bindingPosition);
                     ctx.symbols.put(bindingName, binding);
                     armStatement = new Seq(
                             new Assign(binding, new Unwrap(temp, armType, bindingPosition), bindingPosition),
@@ -582,12 +582,10 @@ final class StatementParser {
 
     /**
      * Parses an assignment to a variable, an array element or a window field.
-     * The {@code =} is optional.
-     *
      */
     private Stmt assignment() throws IOException {
-        SourcePosition namePosition = in.position();
-        Word name = in.matchId();
+        SourcePosition namePosition = in.getLookaheadPosition();
+        Word name = in.matchIdentifier();
 
         Id declaration = ctx.symbols.get(name);
         if (declaration == null) {
@@ -606,19 +604,18 @@ final class StatementParser {
 
         if (in.is('[')) {
             Access target = exprs.arrayAccess(id);
-            SourcePosition position = in.position();
+            SourcePosition position = in.getLookaheadPosition();
             Expr value = exprs.bool();
             return new SetElem(target, value, position);
         }
 
-        SourcePosition position = in.is('=') ? in.position() : namePosition;
+        SourcePosition position = in.is('=') ? in.getLookaheadPosition() : namePosition;
         Expr value = exprs.bool();
         return new Assign(id, value, position);
     }
 
-    /** Parses an assignment to a window field. */
     private Stmt fieldAssignment(FieldAccess target) throws IOException {
-        SourcePosition position = in.position();
+        SourcePosition position = in.getLookaheadPosition();
         Expr value = exprs.bool();
         return new AssignField(target, value, position);
     }

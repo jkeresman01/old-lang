@@ -46,7 +46,7 @@ class SyntaxErrorTests {
     }
 
     @Test
-    void program11RejectsUndeclaredIdentifierAfterComments() throws IOException {
+    void program11RejectsUndeclaredIdentifierAfterComments() {
         // Given
         String given = """
                 {
@@ -59,7 +59,7 @@ class SyntaxErrorTests {
     }
 
     @Test
-    void program13RejectsBreakOutsideLoop() throws IOException {
+    void program13RejectsBreakOutsideLoop() {
         // Given
         String given = """
                 {

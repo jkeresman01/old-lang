@@ -6,7 +6,7 @@ import com.keresman.diagnostics.UndeclaredSymbolException;
 import com.keresman.inter.expr.Access;
 import com.keresman.inter.expr.And;
 import com.keresman.inter.expr.Arith;
-import com.keresman.inter.expr.Call;
+import com.keresman.inter.expr.FunctionCall;
 import com.keresman.inter.expr.Constant;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.FieldAccess;
@@ -61,8 +61,8 @@ final class ExpressionParser {
         Expr expr = join();
 
         while (in.is(Tag.OR)) {
-            Token operator = in.lookahead();
-            SourcePosition position = in.position();
+            Token operator = in.getLookahead();
+            SourcePosition position = in.getLookaheadPosition();
             in.move();
             expr = new Or(operator, expr, join(), position);
         }
@@ -74,8 +74,8 @@ final class ExpressionParser {
         Expr expr = equality();
 
         while (in.is(Tag.AND)) {
-            Token operator = in.lookahead();
-            SourcePosition position = in.position();
+            Token operator = in.getLookahead();
+            SourcePosition position = in.getLookaheadPosition();
             in.move();
             expr = new And(operator, expr, equality(), position);
         }
@@ -87,8 +87,8 @@ final class ExpressionParser {
         Expr expr = rel();
 
         while (in.is(Tag.EQ) || in.is(Tag.NE)) {
-            Token operator = in.lookahead();
-            SourcePosition position = in.position();
+            Token operator = in.getLookahead();
+            SourcePosition position = in.getLookaheadPosition();
             in.move();
             expr = new Rel(operator, expr, rel(), position);
         }
@@ -103,8 +103,8 @@ final class ExpressionParser {
             return expr;
         }
 
-        Token operator = in.lookahead();
-        SourcePosition position = in.position();
+        Token operator = in.getLookahead();
+        SourcePosition position = in.getLookaheadPosition();
         in.move();
         return new Rel(operator, expr, expr(), position);
     }
@@ -114,8 +114,8 @@ final class ExpressionParser {
         Expr expr = term();
 
         while (in.is('+') || in.is('-')) {
-            Token operator = in.lookahead();
-            SourcePosition position = in.position();
+            Token operator = in.getLookahead();
+            SourcePosition position = in.getLookaheadPosition();
             in.move();
             expr = new Arith(operator, expr, term(), position);
         }
@@ -127,8 +127,8 @@ final class ExpressionParser {
         Expr expr = unary();
 
         while (in.is('*') || in.is('/')) {
-            Token operator = in.lookahead();
-            SourcePosition position = in.position();
+            Token operator = in.getLookahead();
+            SourcePosition position = in.getLookaheadPosition();
             in.move();
             expr = new Arith(operator, expr, unary(), position);
         }
@@ -138,13 +138,13 @@ final class ExpressionParser {
     /** Parses unary negation or logical not before a factor. */
     private Expr unary() throws IOException {
         if (in.is('-')) {
-            SourcePosition position = in.position();
+            SourcePosition position = in.getLookaheadPosition();
             in.move();
             return new Unary(Word.MINUS, unary(), position);
         }
         if (in.is('!')) {
-            Token operator = in.lookahead();
-            SourcePosition position = in.position();
+            Token operator = in.getLookahead();
+            SourcePosition position = in.getLookaheadPosition();
             in.move();
             return new Not(operator, unary(), position);
         }
@@ -153,9 +153,9 @@ final class ExpressionParser {
 
     /** Parses a literal, identifier, parenthesized expression, or function call. */
     private Expr factor() throws IOException {
-        return switch (in.tag()) {
+
+        return switch (in.getLookahead().getTag()) {
             case '{' -> functionCall();
-            case '(' -> parenthesized();
             case Tag.NUM -> literal(Type.INT);
             case Tag.REAL -> literal(Type.FLOAT);
             case Tag.TRUE -> {
@@ -167,29 +167,19 @@ final class ExpressionParser {
                 yield Constant.FALSE;
             }
             case Tag.ID -> identifier();
-            default -> throw in.syntaxError("syntax error, unexpected " + in.lookahead());
+            default -> throw in.syntaxError("syntax error, unexpected " + in.getLookahead());
         };
     }
 
-    /** Parses a parenthesized expression. */
-    private Expr parenthesized() throws IOException {
-        in.match('(');
-        Expr expr = bool();
-        in.match(')');
-        return expr;
-    }
-
-    /** Creates a constant from the current numeric token and consumes it. */
     private Expr literal(Type type) throws IOException {
-        Expr constant = new Constant(in.lookahead(), type, in.position());
+        Expr constant = new Constant(in.getLookahead(), type, in.getLookaheadPosition());
         in.move();
         return constant;
     }
 
-    /** A variable, array element, window member or implicit window field. */
     private Expr identifier() throws IOException {
-        SourcePosition position = in.position();
-        Word name = in.matchId();
+        SourcePosition position = in.getLookaheadPosition();
+        Word name = in.matchIdentifier();
 
         Id declaration = ctx.symbols.get(name);
         if (declaration == null) {
@@ -209,7 +199,7 @@ final class ExpressionParser {
 
     /** Returns whether the lookahead can begin a function-call argument. */
     private boolean startsExpression() {
-        return switch (in.tag()) {
+        return switch (in.getLookahead().getTag()) {
             case Tag.ID, Tag.NUM, Tag.REAL, Tag.TRUE, Tag.FALSE, '(', '{', '-', '!' -> true;
             default -> false;
         };
@@ -217,18 +207,20 @@ final class ExpressionParser {
 
     /**
      * Parses {@code { name arg ... }}. Arguments may be separated by commas
-     * or by whitespace alone.
+     * or by whitespace aloneint res { res add }
      */
     private Expr functionCall() throws IOException {
         in.match('{');
-        SourcePosition callPosition = in.position();
-        Word name = in.matchId();
+        SourcePosition callPosition = in.getLookaheadPosition();
+        Word name = in.matchIdentifier();
 
         ParseContext.FunctionInfo function = ctx.functionTable.get(name.getLexeme());
-        if (function == null) {
+
+        if (!ctx.functionTable.containsKey(name.getLexeme())) {
             throw new SyntaxException(callPosition, "unknown function " + name);
         }
-        if (function.returnType() == null) {
+
+        if (function.isVoid()) {
             throw new SyntaxException(callPosition, "void function cannot be used as an expression");
         }
 
@@ -253,11 +245,12 @@ final class ExpressionParser {
             Expr argument = arguments.get(i);
             if (!TypeUtils.isAssignable(parameterTypes.get(i), argument.getType())) {
                 throw new SyntaxException(argument.getSourcePosition(),
-                        "argument %d to %s has incompatible type".formatted(i + 1, name));
+                        "%s was called with incompatible types, expected %s, recived: %S"
+                                .formatted(name, parameterTypes.get(i), argument.getType()));
             }
         }
 
-        return new Call(name, function.returnType(), arguments, callPosition);
+        return new FunctionCall(name, function.returnType(), arguments, in.getLookaheadPosition());
     }
 
     /**
@@ -270,7 +263,7 @@ final class ExpressionParser {
      * @return an access node whose type is the element type
      */
     Access arrayAccess(Id id) throws IOException {
-        SourcePosition accessPosition = in.position();
+        SourcePosition accessPosition = in.getLookaheadPosition();
         Type type = id.getType();
         Expr location = null;
 
@@ -286,7 +279,7 @@ final class ExpressionParser {
             in.match(']');
 
             type = array.getElementType();
-            Expr offset = scaled(index, type.getWidth());
+            Expr offset = offset(index, type.getWidth());
             location = location == null
                     ? offset
                     : new Arith(new Token('+'), location, offset, accessPosition);
@@ -296,7 +289,7 @@ final class ExpressionParser {
     }
 
     /** {@code index * width}, positioned at the index. */
-    private static Expr scaled(Expr index, int width) {
+    private static Expr offset(Expr index, int width) {
         SourcePosition position = index.getSourcePosition();
         return new Arith(new Token('*'), index, new Constant(width, position), position);
     }
@@ -307,9 +300,10 @@ final class ExpressionParser {
             throw new SyntaxException(instance.getSourcePosition(),
                     "%s is not a window instance".formatted(instance));
         }
+
         in.match('.');
-        SourcePosition fieldPosition = in.position();
-        Word fieldName = in.matchId();
+        SourcePosition fieldPosition = in.getLookaheadPosition();
+        Word fieldName = in.matchIdentifier();
 
         WindowType.Field field = windowType.field(fieldName.getLexeme());
         if (field == null) {
@@ -319,7 +313,6 @@ final class ExpressionParser {
         return new FieldAccess(instance, field, fieldPosition);
     }
 
-    /** A use of {@code declaration} at {@code position}. */
     static Id reference(Id declaration, Word name, SourcePosition position) {
         return new Id(name, declaration.getType(), declaration.getRelativeAddress(), position);
     }

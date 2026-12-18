@@ -12,7 +12,7 @@ import java.util.List;
  * Arguments are evaluated from left to right, then emitted as parameters
  * before the call instruction.
  */
-public final class Call extends Expr {
+public final class FunctionCall extends Expr {
 
     private final Word name;
     private final List<Expr> arguments;
@@ -25,7 +25,7 @@ public final class Call extends Expr {
      * @param arguments call arguments in source order
      * @param sourcePosition position of the function name
      */
-    public Call(Word name, Type returnType, List<Expr> arguments, SourcePosition sourcePosition) {
+    public FunctionCall(Word name, Type returnType, List<Expr> arguments, SourcePosition sourcePosition) {
         super(name, returnType, sourcePosition);
         this.name = name;
         this.arguments = List.copyOf(arguments);
