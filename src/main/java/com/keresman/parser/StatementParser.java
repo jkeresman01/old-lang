@@ -609,9 +609,8 @@ final class StatementParser {
             return new SetElem(target, value, position);
         }
 
-        SourcePosition position = in.is('=') ? in.getLookaheadPosition() : namePosition;
         Expr value = exprs.bool();
-        return new Assign(id, value, position);
+        return new Assign(id, value, namePosition);
     }
 
     private Stmt fieldAssignment(FieldAccess target) throws IOException {
