@@ -5,8 +5,8 @@ package com.keresman.types;
  *
  * Single-character tokens such as '+' or '{' use their character code as the
  * tag, so every named tag here starts at 256, above the range of a char.
- * The remaining named tags identify multi-character tokens: keywords,
- * identifiers, numbers and two-character operators.
+ * The remaining named tags identify keywords, identifiers, numbers and
+ * multi-character operators.
  *
  * Three of the constants, INDEX, MINUS and TEMP, are never produced by the
  * lexer. They are used as tags of nodes in the syntax tree, for array

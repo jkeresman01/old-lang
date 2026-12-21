@@ -34,4 +34,14 @@ class LexerTest {
         assertEquals("value", ((Word) token).getLexeme());
         assertEquals(new SourcePosition(2, 3), lexer.getLastTokenPosition());
     }
+
+    @Test
+    void distinguishesBitwiseAndFromLogicalAnd() throws IOException {
+        Lexer lexer = new Lexer(new StringReader("& && | ||"));
+
+        assertEquals('&', lexer.scan().getTag());
+        assertEquals(Tag.AND, lexer.scan().getTag());
+        assertEquals('|', lexer.scan().getTag());
+        assertEquals(Tag.OR, lexer.scan().getTag());
+    }
 }

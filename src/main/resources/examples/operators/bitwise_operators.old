@@ -1,0 +1,8 @@
+func main {
+    int a { a 0 }
+    int b { b 0 }
+    int c { c 0 }
+    { b a & 15 }
+    { b 16 | 8 }
+    { b a | b & c }
+}

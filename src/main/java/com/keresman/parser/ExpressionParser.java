@@ -6,6 +6,7 @@ import com.keresman.diagnostics.UndeclaredSymbolException;
 import com.keresman.inter.expr.Access;
 import com.keresman.inter.expr.And;
 import com.keresman.inter.expr.Arith;
+import com.keresman.inter.expr.Bitwise;
 import com.keresman.inter.expr.FunctionCall;
 import com.keresman.inter.expr.Constant;
 import com.keresman.inter.expr.Expr;
@@ -58,26 +59,52 @@ final class ExpressionParser {
 
     /** Parses disjunctions, the lowest-precedence expression operators. */
     Expr bool() throws IOException {
-        Expr expr = join();
+        Expr expr = logicalAnd();
 
         while (in.is(Tag.OR)) {
             Token operator = in.getLookahead();
             SourcePosition position = in.getLookaheadPosition();
             in.move();
-            expr = new Or(operator, expr, join(), position);
+            expr = new Or(operator, expr, logicalAnd(), position);
         }
         return expr;
     }
 
     /** Parses conjunctions, which bind more tightly than disjunctions. */
-    private Expr join() throws IOException {
-        Expr expr = equality();
+    private Expr logicalAnd() throws IOException {
+        Expr expr = bitwiseOr();
 
         while (in.is(Tag.AND)) {
             Token operator = in.getLookahead();
             SourcePosition position = in.getLookaheadPosition();
             in.move();
-            expr = new And(operator, expr, equality(), position);
+            expr = new And(operator, expr, bitwiseOr(), position);
+        }
+        return expr;
+    }
+
+    /** Parses bitwise disjunctions. */
+    private Expr bitwiseOr() throws IOException {
+        Expr expr = bitwiseAnd();
+
+        while (in.is('|')) {
+            Token operator = in.getLookahead();
+            SourcePosition position = in.getLookaheadPosition();
+            in.move();
+            expr = new Bitwise(operator, expr, bitwiseAnd(), position);
+        }
+        return expr;
+    }
+
+    /** Parses bitwise conjunctions, which bind more tightly than bitwise OR. */
+    private Expr bitwiseAnd() throws IOException {
+        Expr expr = equality();
+
+        while (in.is('&')) {
+            Token operator = in.getLookahead();
+            SourcePosition position = in.getLookaheadPosition();
+            in.move();
+            expr = new Bitwise(operator, expr, equality(), position);
         }
         return expr;
     }

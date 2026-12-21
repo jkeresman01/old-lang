@@ -57,8 +57,10 @@ import java.io.IOException;
  * assignment     : lvalue [=] bool ;?
  * lvalue         : ID | ID . ID | ID subscripts
  *
- * bool           : join (|| join)*
- * join           : equality (&amp;&amp; equality)*
+ * bool           : logicalAnd (|| logicalAnd)*
+ * logicalAnd     : bitwiseOr (&amp;&amp; bitwiseOr)*
+ * bitwiseOr      : bitwiseAnd (| bitwiseAnd)*
+ * bitwiseAnd     : equality (&amp; equality)*
  * equality       : rel ((== | !=) rel)*
  * rel            : expr ((&lt; | &lt;= | &gt;= | &gt;) expr)?
  * expr           : term ((+ | -) term)*
