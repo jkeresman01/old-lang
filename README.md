@@ -18,11 +18,6 @@ mvn clean package
 java -cp old-lang-frontend/target/classes com.keresman.Main < examples/program_01.txt
 ```
 
-## Modules ##
-
-- `old-lang-frontend` contains the existing compiler frontend and tests.
-- `old-lang-midle-end` and `old-lang-backend` are starter modules with sample entry points.
-
 #### Examples ####
 
 ```bash
