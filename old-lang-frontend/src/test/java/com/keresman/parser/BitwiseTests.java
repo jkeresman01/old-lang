@@ -1,5 +1,6 @@
 package com.keresman.parser;
 
+import com.keresman.diagnostics.TypeException;
 import com.keresman.lexer.Lexer;
 import org.junit.jupiter.api.Test;
 
@@ -8,7 +9,9 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.regex.Pattern;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BitwiseTests {
@@ -28,8 +31,20 @@ class BitwiseTests {
 
         assertTrue(output.contains("b = a & 15"));
         assertTrue(output.contains("b = 16 | 8"));
-        assertTrue(output.contains("t1 = b & c"));
-        assertTrue(output.contains("b = a | t1"));
+        assertTrue(Pattern.compile("(?m)\\b(t\\d+) = b & c\\R\\s*b = a \\| \\1\\b")
+                .matcher(output)
+                .find());
+    }
+
+    @Test
+    void rejectsFloatingPointOperands() {
+        assertThrows(TypeException.class, () -> parse("""
+                func main {
+                    float value { value 1.0 }
+                    int result
+                    { result value & 15 }
+                }
+                """));
     }
 
     private static void parse(String source) throws IOException {

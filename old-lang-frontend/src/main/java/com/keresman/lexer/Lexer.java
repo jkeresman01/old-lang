@@ -22,11 +22,12 @@ import java.util.Map;
  * It recognizes the language's declaration, control-flow, window-hook, and
  * literal keywords; identifiers; integer and real numbers; and the
  * two-character operators {@code &&}, {@code ||}, {@code ==}, {@code !=},
- * {@code <=}, and {@code >=}. Other characters are returned as
- * single-character tokens. Text from {@code ##} to the end of its line is
- * ignored. Identifiers are interned in a table, so every occurrence of the
- * same name yields the same {@link Word} object. That lets the symbol table
- * use tokens as map keys.
+ * {@code <=}, and {@code >=}. Single {@code &} and {@code |} are returned as
+ * single-character tokens for bitwise operations. Other characters are also
+ * returned as single-character tokens. Text from {@code ##} to the end of its
+ * line is ignored. Identifiers are interned in a table, so every occurrence
+ * of the same name yields the same {@link Word} object. That lets the symbol
+ * table use tokens as map keys.
  *
  * The lexer always holds one character of lookahead and records the position
  * where each returned token begins.

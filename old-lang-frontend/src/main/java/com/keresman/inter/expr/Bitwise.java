@@ -25,10 +25,14 @@ public class Bitwise extends Op {
         this.left = left;
         this.right = right;
 
-        if (!Type.isNumeric(left.getType()) || !Type.isNumeric(right.getType())) {
+        if (!isIntegral(left.getType()) || !isIntegral(right.getType())) {
             error("type error, bitwise operands must be int or char, left type: %s - right type: %s"
                     .formatted(left.getType(), right.getType()), sourcePosition);
         }
+    }
+
+    private static boolean isIntegral(Type type) {
+        return type == Type.INT || type == Type.CHAR;
     }
 
     @Override
