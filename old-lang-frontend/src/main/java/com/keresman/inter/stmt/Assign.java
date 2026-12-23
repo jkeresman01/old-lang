@@ -3,10 +3,7 @@ package com.keresman.inter.stmt;
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.Id;
-import com.keresman.types.Type;
-
-import java.util.Optional;
-
+import com.keresman.types.TypeUtils;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -39,28 +36,9 @@ public class Assign extends Stmt {
         this.target = target;
         this.value = value;
 
-        if (check(target.getType(), value.getType()).isEmpty()) {
+        if (!TypeUtils.isAssignable(target.getType(), value.getType())) {
             error("type error, target type: %s - value type: %s"
                     .formatted(target.getType(), value.getType()), sourcePosition);
-        }
-    }
-
-    /**
-     * Checks whether a value of one type can be assigned to a target of
-     * another. Two numeric types are compatible, and so are two booleans.
-     *
-     * @param targetType the type of the identifier being assigned to
-     * @param valueType the type of the expression being assigned
-     * @return the value type if the assignment is allowed, otherwise an empty
-     *         Optional
-     */
-    private Optional<Type> check(Type targetType, Type valueType) {
-        if (Type.isNumeric(targetType) && Type.isNumeric(valueType)) {
-            return Optional.of(valueType);
-        } else if (targetType == Type.BOOL && valueType == Type.BOOL) {
-            return Optional.of(valueType);
-        } else {
-            return Optional.empty();
         }
     }
 

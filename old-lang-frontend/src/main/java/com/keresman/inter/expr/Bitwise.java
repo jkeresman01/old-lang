@@ -3,6 +3,7 @@ package com.keresman.inter.expr;
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
+import com.keresman.types.TypeUtils;
 
 /**
  * An integer bitwise expression, such as {@code a & b} or {@code a | b}.
@@ -25,14 +26,10 @@ public class Bitwise extends Op {
         this.left = left;
         this.right = right;
 
-        if (!isIntegral(left.getType()) || !isIntegral(right.getType())) {
+        if (!TypeUtils.isIntegral(left.getType()) || !TypeUtils.isIntegral(right.getType())) {
             error("type error, bitwise operands must be int or char, left type: %s - right type: %s"
                     .formatted(left.getType(), right.getType()), sourcePosition);
         }
-    }
-
-    private static boolean isIntegral(Type type) {
-        return type == Type.INT || type == Type.CHAR;
     }
 
     @Override

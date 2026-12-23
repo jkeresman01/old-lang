@@ -16,12 +16,7 @@ import com.keresman.inter.expr.Not;
 import com.keresman.inter.expr.Or;
 import com.keresman.inter.expr.Rel;
 import com.keresman.inter.expr.Unary;
-import com.keresman.types.Array;
-import com.keresman.types.Tag;
-import com.keresman.types.Token;
-import com.keresman.types.Type;
-import com.keresman.types.WindowType;
-import com.keresman.types.Word;
+import com.keresman.types.*;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -40,13 +35,11 @@ final class ExpressionParser {
     private final TokenStream in;
     private final ParseContext ctx;
 
-    /** Creates an expression parser using the shared token stream and context. */
     ExpressionParser(TokenStream in, ParseContext ctx) {
         this.in = in;
         this.ctx = ctx;
     }
 
-    /** Parses a condition enclosed in braces. */
     Expr condition() throws IOException {
         if (!in.is('{')) {
             throw in.syntaxError("expected a braced condition");
@@ -57,7 +50,6 @@ final class ExpressionParser {
         return result;
     }
 
-    /** Parses disjunctions, the lowest-precedence expression operators. */
     Expr bool() throws IOException {
         Expr expr = logicalAnd();
 
@@ -70,7 +62,6 @@ final class ExpressionParser {
         return expr;
     }
 
-    /** Parses conjunctions, which bind more tightly than disjunctions. */
     private Expr logicalAnd() throws IOException {
         Expr expr = bitwiseOr();
 
@@ -83,7 +74,6 @@ final class ExpressionParser {
         return expr;
     }
 
-    /** Parses bitwise disjunctions. */
     private Expr bitwiseOr() throws IOException {
         Expr expr = bitwiseAnd();
 
@@ -96,7 +86,6 @@ final class ExpressionParser {
         return expr;
     }
 
-    /** Parses bitwise conjunctions, which bind more tightly than bitwise OR. */
     private Expr bitwiseAnd() throws IOException {
         Expr expr = equality();
 
@@ -109,7 +98,6 @@ final class ExpressionParser {
         return expr;
     }
 
-    /** Parses equality comparisons. */
     private Expr equality() throws IOException {
         Expr expr = rel();
 
@@ -122,7 +110,6 @@ final class ExpressionParser {
         return expr;
     }
 
-    /** Parses at most one relational comparison. */
     private Expr rel() throws IOException {
         Expr expr = expr();
 
@@ -136,7 +123,6 @@ final class ExpressionParser {
         return new Rel(operator, expr, expr(), position);
     }
 
-    /** Parses addition and subtraction. */
     private Expr expr() throws IOException {
         Expr expr = term();
 
@@ -315,13 +301,11 @@ final class ExpressionParser {
         return new Access(id, location, type, accessPosition);
     }
 
-    /** {@code index * width}, positioned at the index. */
-    private static Expr offset(Expr index, int width) {
+    private Expr offset(Expr index, int width) {
         SourcePosition position = index.getSourcePosition();
         return new Arith(new Token('*'), index, new Constant(width, position), position);
     }
 
-    /** Parses {@code .field} after a window instance. */
     FieldAccess memberAccess(Id instance) throws IOException {
         if (!(instance.getType() instanceof WindowType windowType)) {
             throw new SyntaxException(instance.getSourcePosition(),

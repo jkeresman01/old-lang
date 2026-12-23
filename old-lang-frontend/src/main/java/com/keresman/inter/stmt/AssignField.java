@@ -3,8 +3,7 @@ package com.keresman.inter.stmt;
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.FieldAccess;
-import com.keresman.types.Array;
-import com.keresman.types.Type;
+import com.keresman.types.TypeUtils;
 
 /**
  * Assigns an expression to a window instance field.
@@ -28,7 +27,7 @@ public final class AssignField extends Stmt {
         super(sourcePosition);
         this.target = target;
         this.value = value;
-        if (!compatible(target.getType(), value.getType())) {
+        if (!TypeUtils.isAssignable(target.getType(), value.getType())) {
             error("type error, field type: %s - value type: %s"
                     .formatted(target.getType(), value.getType()), sourcePosition);
         }
@@ -42,14 +41,4 @@ public final class AssignField extends Stmt {
         emit(target + " = " + value.generate());
     }
 
-    /** Checks whether the field can accept a value of the supplied type. */
-    private boolean compatible(Type targetType, Type valueType) {
-        if (targetType.equals(valueType)) {
-            return true;
-        }
-        if (targetType instanceof Array || valueType instanceof Array) {
-            return false;
-        }
-        return Type.max(targetType, valueType).filter(targetType::equals).isPresent();
     }
-}

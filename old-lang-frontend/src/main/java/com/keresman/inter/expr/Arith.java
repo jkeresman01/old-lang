@@ -3,6 +3,8 @@ package com.keresman.inter.expr;
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
+import com.keresman.types.TypeUtils;
+
 import java.util.Optional;
 
 /**
@@ -31,7 +33,7 @@ public class Arith extends Op {
         this.left = left;
         this.right = right;
 
-        Optional<Type> resultType = Type.max(left.getType(), right.getType());
+        Optional<Type> resultType = TypeUtils.max(left.getType(), right.getType());
         if (resultType.isEmpty()) {
             error("type error, left type: %s - right type: %s"
                     .formatted(left.getType(), right.getType()), sourcePosition);

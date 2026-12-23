@@ -7,6 +7,7 @@ import com.keresman.inter.expr.Rel;
 import com.keresman.inter.expr.Temp;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
+import com.keresman.types.TypeUtils;
 
 /**
  * A dotimes loop that evaluates its count once and iterates from
@@ -30,10 +31,10 @@ public final class Dotimes extends Stmt {
         this.variable = variable;
         this.count = count;
 
-        if (!Type.isNumeric(variable.getType())) {
+        if (!TypeUtils.isNumeric(variable.getType())) {
             error("dotimes variable must numeric type", variable.getSourcePosition());
         }
-        if (!Type.isNumeric(count.getType())) {
+        if (!TypeUtils.isNumeric(count.getType())) {
             error("dotimes count must numeric", count.getSourcePosition());
         }
     }

@@ -6,6 +6,7 @@ import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.Id;
 import com.keresman.types.Array;
 import com.keresman.types.Type;
+import com.keresman.types.TypeUtils;
 
 import java.util.Optional;
 
@@ -37,31 +38,9 @@ public class SetElem extends Stmt {
         this.indexExpr = target.getIndexExpr();
         this.value = value;
 
-        if (check(target.getType(), value.getType()).isEmpty()) {
+        if (!TypeUtils.isAssignable(target.getType(), value.getType())) {
             error("type error, element type: %s - value type: %s"
                     .formatted(target.getType(), value.getType()), sourcePosition);
-        }
-    }
-
-    /**
-     * Checks whether a value of one type can be stored in an array element of
-     * another. Arrays are never allowed, two numeric types are compatible,
-     * and so are two identical types such as two booleans.
-     *
-     * @param elementType the type of the array element being assigned to
-     * @param valueType the type of the expression being assigned
-     * @return the value type if the assignment is allowed, otherwise an empty
-     *         Optional
-     */
-    private Optional<Type> check(Type elementType, Type valueType) {
-        if (elementType instanceof Array || valueType instanceof Array) {
-            return Optional.empty();
-        } else if (elementType == valueType) {
-            return Optional.of(valueType);
-        } else if (Type.isNumeric(elementType) && Type.isNumeric(valueType)) {
-            return Optional.of(valueType);
-        } else {
-            return Optional.empty();
         }
     }
 

@@ -35,13 +35,7 @@ import com.keresman.inter.stmt.While;
 import com.keresman.inter.stmt.Warn;
 import com.keresman.inter.stmt.WindowClose;
 import com.keresman.inter.stmt.WindowScope;
-import com.keresman.types.Num;
-import com.keresman.types.Real;
-import com.keresman.types.Tag;
-import com.keresman.types.Token;
-import com.keresman.types.Type;
-import com.keresman.types.WindowType;
-import com.keresman.types.Word;
+import com.keresman.types.*;
 
 import java.io.IOException;
 import java.util.ArrayList;
