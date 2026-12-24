@@ -1,4 +1,4 @@
-t ts<div align="center">
+<div align="center">
 
   <h1>old-lang</h1>
 
