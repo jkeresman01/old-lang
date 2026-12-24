@@ -4,7 +4,7 @@ t ts<div align="center">
 
   <img src="https://raw.githubusercontent.com/github/explore/main/topics/java/java.png" height="100" alt="Java Logo" />
 
-  <h6>A small compiler front end in Java, based on the one in the Dragon Book..</h6>
+  <h6>A small compiler written in Java</h6>
 
   ![Java](https://img.shields.io/badge/Java-21+-blue?style=for-the-badge&logo=java)
 
@@ -81,7 +81,6 @@ java - cp out Main --no-opt --basicBlocks file.tac   # just partition
 ```
 Options: `--no-opt`, `--basicBlocks`, `--trace` (stderr, after every pass that changed s
 
-Optimizer layer, currently supported optimizations:
 
 ### Optimizations:
 
@@ -91,9 +90,8 @@ Evaluates integer operations on constants.
 
 #### Copy propagation
 
-Replaces a variable by the constant or variable it is a copy of, within
-one basic block, and folds each instruction as soon as its operands
-become constant.
+Replaces a variable by the constant or variable it is a copy of, within one basic block,
+and folds each instruction as soon as its operands become constant.
 
 That lets:
 
@@ -109,15 +107,14 @@ collapse to
 a = 15 
 ```
 in a single pass.
+
 The knowledge is dropped at block boundaries (so loops are safe), when
 either side of a copy is overwritten, and, for globals, at every call.
 
 #### Branch folding
 
-Resolves conditional jumps whose operands are both constant: an
-always-taken jump becomes a plain goto, a never-taken one is
-deleted.
-omething)
+Resolves conditional jumps whose operands are both constant: an always-taken jump
+becomes a plain goto, a never-taken one is deleted.
 
 ## Backend
 
