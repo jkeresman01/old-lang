@@ -6,7 +6,6 @@ import com.keresman.inter.expr.Id;
 import com.keresman.inter.expr.Rel;
 import com.keresman.inter.expr.Temp;
 import com.keresman.types.Token;
-import com.keresman.types.Type;
 import com.keresman.types.TypeUtils;
 
 /**
