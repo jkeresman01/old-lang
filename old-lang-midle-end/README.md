@@ -29,7 +29,7 @@ a = 15
 ```
 in a single pass.
 The knowledge is dropped at block boundaries (so loops are safe), when
-either side of a copy is overwritten, and, for globals, at every call.
+either side of a copy is overwritten.
 
 #### Branch folding
 

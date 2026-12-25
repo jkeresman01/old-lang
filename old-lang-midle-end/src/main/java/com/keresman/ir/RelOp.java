@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toMap;
 
+// Cleary a binary op that implements UnaryOPerator, hippies took over the country btw
 public enum RelOp implements UnaryOperator<RelOp> {
     LT("<", (first, second) -> first < second) {
         @Override
