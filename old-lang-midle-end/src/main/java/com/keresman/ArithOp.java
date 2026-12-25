@@ -1,8 +1,12 @@
 package com.keresman;
 
-import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.DoubleBinaryOperator;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.toMap;
 
 public enum ArithOp {
     ADD("+", Double::sum),
@@ -22,14 +26,16 @@ public enum ArithOp {
         return doubleBinaryOperator.applyAsDouble(first, second);
     }
 
-    public static boolean isArith(String symbol) {
-        return fromSymbol(symbol).isPresent();
-    }
+    private static final Map<String, ArithOp> stringToEnum =
+            Stream.of(values()).collect(
+                    toMap(Object::toString, Function.identity()));
 
     public static Optional<ArithOp> fromSymbol(String symbol) {
-        return Arrays.stream(values())
-                .filter(op -> op.symbol.equals(symbol))
-                .findFirst();
+        return Optional.ofNullable(stringToEnum.get(symbol));
+    }
+
+    public static boolean isArith(String symbol) {
+        return fromSymbol(symbol).isPresent();
     }
 
     @Override

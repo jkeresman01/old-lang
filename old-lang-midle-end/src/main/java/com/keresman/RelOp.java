@@ -1,9 +1,14 @@
 package com.keresman;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.toMap;
 
 public enum RelOp implements UnaryOperator<RelOp> {
     LT("<", (first, second) -> first < second) {
@@ -61,6 +66,14 @@ public enum RelOp implements UnaryOperator<RelOp> {
 
     public static boolean isRelational(String symbol) {
         return fromSymbol(symbol).isPresent();
+    }
+
+    private static final Map<String, RelOp> stringToEnum =
+            Stream.of(values()).collect(
+                    toMap(Object::toString, Function.identity()));
+
+    public static Optional<RelOp> fromString(String symbol) {
+        return Optional.ofNullable(stringToEnum.get(symbol));
     }
 
     public static Optional<RelOp> fromSymbol(String symbol) {

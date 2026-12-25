@@ -13,7 +13,7 @@ import java.nio.file.Path;
  * Middle end driver: three-address code in, basic blocks, optimized
  * three-address code out.
  *
- * java com.keresman.midleend.MiddleEnd [options] file.tac
+ * java com.keresman.Main [options] file.tac
  *
  *   --no-opt          only partition, do not optimize
  *   --blocks          print block headers and edges
