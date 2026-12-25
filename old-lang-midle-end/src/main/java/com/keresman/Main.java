@@ -1,9 +1,12 @@
 package com.keresman;
 
-import com.keresman.ir.cfg.CfgBuilder;
-import com.keresman.ir.text.IrFormatException;
-import com.keresman.ir.text.IrPrinter;
-import com.keresman.ir.text.IrReader;
+import com.keresman.cfg.ControlFlowGraph;
+import com.keresman.cfg.ControlFlowGraphBuilder;
+import com.keresman.io.IrPrinter;
+import com.keresman.io.IrReader;
+import com.keresman.optimizer.Optimizer;
+import com.keresman.parser.IrFormatException;
+import com.keresman.parser.LinearFunction;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,7 +22,7 @@ import java.nio.file.Path;
  *   --blocks          print block headers and edges
  *   --trace           print the function to stderr after every pass that changed it
  */
-public final class Main {
+public class Main {
 
     public static void main(String[] args) throws IOException {
         boolean optimize = true;
@@ -50,27 +53,30 @@ public final class Main {
 
             Optimizer optimizer = Optimizer.optimize();
             for (LinearFunction linear : program.functions()) {
-                IrFunction function = CfgBuilder.build(linear);
+                ControlFlowGraph function = ControlFlowGraphBuilder.build(linear);
 
                 if (optimize) {
                     Optimizer.Listener listener = trace
                             ? (pass, f) -> {
-                                System.err.println("; after " + pass + " in " + f.name);
-                                IrPrinter.print(f, false, System.err);
-                            }
+                        System.err.println("; after " + pass + " in " + f.name);
+                        IrPrinter.print(f, false, System.err);
+                    }
                             : null;
                     optimizer.run(function, listener);
                 }
                 IrPrinter.print(function, showBlocks, System.out);
             }
-        } catch (IrFormatException | IllegalStateException e) {
-            System.err.println("error: " + e.getMessage());
+        } catch (IrFormatException e) {
+            System.err.println(e.format(file));
+            System.exit(1);
+        } catch (IllegalStateException e) {
+            System.err.println(file + ": error: " + e.getMessage());
             System.exit(1);
         }
     }
 
     private static void usage() {
-        System.err.println("usage: MiddleEnd [--no-opt] [--blocks] [--trace]  <file.tac>");
+        System.err.println("usage: MiddleEnd [--no-opt] [--blocks] [--trace] [--globals=a,b] <file.tac>");
         System.exit(2);
     }
 }
