@@ -32,7 +32,7 @@ public enum RelOp implements UnaryOperator<RelOp> {
     GE(">=", (first, second) -> first >= second) {
         @Override
         public RelOp apply(RelOp relOp) {
-            return null;
+            return LE;
         }
     },
     EQ("==", (first, second) -> first == second) {
