@@ -4,6 +4,8 @@ import com.keresman.BasicBlock;
 import com.keresman.Instr;
 import com.keresman.IrFunction;
 
+import java.util.Optional;
+
 /**
  * Resolves conditional jumps whose operands are both constant: an
  * always-taken jump becomes a plain {@code goto}, a never-taken one is
@@ -19,13 +21,14 @@ public final class BranchFolding implements Pass {
             if (!(basicBlock.last() instanceof Instr.CondJump jump)) {
                 continue;
             }
-            Boolean taken = Fold.decide(jump);
-            if (taken == null) {
+            Optional<Boolean> taken = Fold.decide(jump);
+            if (taken.isPresent()) {
                 continue;
             }
 
             basicBlock.instrs.remove(basicBlock.instrs.size() - 1);
-            if (taken) {
+
+            if (taken.get()) {
                 basicBlock.instrs.add(new Instr.Jump(jump.target()));
             }
             changed = true;

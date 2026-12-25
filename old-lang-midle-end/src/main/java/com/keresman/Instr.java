@@ -132,7 +132,7 @@ public sealed interface Instr {
     }
 
     // dest = left op right
-    record Binary(Var dest, Operand left, Op op, Operand right) implements Instr {
+    record Binary(Var dest, Operand left, ArithOp op, Operand right) implements Instr {
         @Override
         public Var def() {
             return dest;
@@ -148,7 +148,7 @@ public sealed interface Instr {
          */
         @Override
         public boolean hasSideEffects() {
-            return op == Op.DIV && !(right instanceof Operand.IntConst c && c.value() != 0);
+            return op == ArithOp.DIV && !(right instanceof Operand.IntConst c && c.value() != 0);
         }
 
         @Override
@@ -278,7 +278,7 @@ public sealed interface Instr {
     }
 
     // if left op right goto target
-    record CondJump(Operand left, Op op, Operand right, String target) implements Instr {
+    record CondJump(Operand left, RelOp op, Operand right, String target) implements Instr {
         @Override
         public Set<Var> uses() {
             return Instr.varsOf(left, right);
@@ -296,7 +296,7 @@ public sealed interface Instr {
 
         @Override
         public String toString() {
-            return "if " + left + " " + op.symbol() + " " + right + " goto " + target;
+            return "if " + left + " " + op.getSymbol() + " " + right + " goto " + target;
         }
     }
 

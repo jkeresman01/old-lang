@@ -1,15 +1,11 @@
 package com.keresman.ir.text;
 
-import com.keresman.Instr;
-import com.keresman.LinearFunction;
+import com.keresman.*;
 import com.keresman.LinearFunction.Line;
-import com.keresman.Op;
-import com.keresman.Operand;
 import com.keresman.Operand.BoolConst;
 import com.keresman.Operand.FloatConst;
 import com.keresman.Operand.IntConst;
 import com.keresman.Operand.Var;
-import com.keresman.UnOp;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -172,7 +168,7 @@ public final class IrReader {
             return new Instr.Unary(variable(m.group(1), line), op, operand(m.group(3), line));
         }
         if ((m = BINARY.matcher(text)).matches()) {
-            Optional<Op> op = Op.fromSymbol(m.group(3));
+            Optional<ArithOp> op = ArithOp.fromSymbol(m.group(3));
             if (op.isEmpty()) {
                 throw new IrFormatException(line, "unknown operator '" + m.group(3) + "' in: " + text);
             }
@@ -189,11 +185,11 @@ public final class IrReader {
     private static Instr condJump(String keyword, String condition, String target, int line) {
         String[] tokens = condition.split("\\s+");
         Operand left;
-        Op op;
+        RelOp op;
         Operand right;
 
-        Optional<Op> relational = tokens.length == 3
-                ? Op.fromSymbol(tokens[1]).filter(Op::isRelational)
+        Optional<RelOp> relational = tokens.length == 3
+                ? RelOp.fromSymbol(tokens[1])
                 : Optional.empty();
 
         if (relational.isPresent()) {
@@ -202,7 +198,7 @@ public final class IrReader {
             right = operand(tokens[2], line);
         } else if (tokens.length == 1) {
             left = operand(tokens[0], line);
-            op = Op.NE;
+            op = RelOp.NE;
             right = new IntConst(0);
         } else {
             throw new IrFormatException(line,

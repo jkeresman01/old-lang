@@ -12,7 +12,6 @@ import java.util.Set;
  */
 public final class BasicBlock {
 
-    /** Stable number used when printing; it is not renumbered after passes. */
     public final int id;
     public final Set<String> labels = new LinkedHashSet<>();
     public final List<Instr> instrs = new ArrayList<>();

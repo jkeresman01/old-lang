@@ -42,7 +42,6 @@ public final class Optimizer {
 
     }
 
-    /** @return the number of rounds that ran */
     public int run(IrFunction function, Listener listener) {
         int rounds = 0;
         boolean changed;

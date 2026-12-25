@@ -5,11 +5,12 @@ import com.keresman.Instr.Binary;
 import com.keresman.Instr.Copy;
 import com.keresman.Instr.CondJump;
 import com.keresman.Instr.Unary;
-import com.keresman.Op;
 import com.keresman.Operand;
 import com.keresman.Operand.IntConst;
+import com.keresman.TypeUtils;
 import com.keresman.UnOp;
 
+import java.util.Optional;
 import java.util.OptionalLong;
 
 /**
@@ -26,7 +27,7 @@ final class Fold {
 
     static Instr simplify(Instr instr) {
         if (instr instanceof Unary u && u.op() == UnOp.NEG && u.src() instanceof IntConst c) {
-            return new Copy(u.dest(), new IntConst(Op.wrap(-c.value())));
+            return new Copy(u.dest(), new IntConst(TypeUtils.wrap(-c.value())));
         }
         if (instr instanceof Binary b) {
             return simplifyBinary(b);
@@ -39,35 +40,35 @@ final class Fold {
         Operand right = b.right();
 
         if (left instanceof IntConst x && right instanceof IntConst y) {
-            OptionalLong value = b.op().evalInt(x.value(), y.value());
-            return value.isPresent() ? new Copy(b.dest(), new IntConst(value.getAsLong())) : b;
+            double value = b.op().evaluate(x.value(), y.value());
+            return new Copy(b.dest(), new IntConst(TypeUtils.wrap((long)value)));
         }
 
         // Identities that hold whatever the operand's type is.
         switch (b.op()) {
             case ADD -> {
-                if (isInt(right, 0)) {
+                if (TypeUtils.isInt(right, 0)) {
                     return new Copy(b.dest(), left);
                 }
-                if (isInt(left, 0)) {
+                if (TypeUtils.isInt(left, 0)) {
                     return new Copy(b.dest(), right);
                 }
             }
             case SUB -> {
-                if (isInt(right, 0)) {
+                if (TypeUtils.isInt(right, 0)) {
                     return new Copy(b.dest(), left);
                 }
             }
             case MUL -> {
-                if (isInt(right, 1)) {
+                if (TypeUtils.isInt(right, 1)) {
                     return new Copy(b.dest(), left);
                 }
-                if (isInt(left, 1)) {
+                if (TypeUtils.isInt(left, 1)) {
                     return new Copy(b.dest(), right);
                 }
             }
             case DIV -> {
-                if (isInt(right, 1)) {
+                if (TypeUtils.isInt(right, 1)) {
                     return new Copy(b.dest(), left);
                 }
             }
@@ -77,17 +78,14 @@ final class Fold {
         return b;
     }
 
-    private static boolean isInt(Operand operand, long value) {
-        return operand instanceof IntConst c && c.value() == value;
-    }
-
     /** Whether the jump is always taken (TRUE), never taken (FALSE), or unknown (null). */
-    static Boolean decide(CondJump jump) {
+    static Optional<Boolean> decide(CondJump jump) {
         OptionalLong left = jump.left().asLong();
         OptionalLong right = jump.right().asLong();
+
         if (left.isPresent() && right.isPresent()) {
-            return jump.op().evalRel(left.getAsLong(), right.getAsLong());
+            Optional.of(jump.op().evaluate(left.getAsLong(), right.getAsLong()));
         }
-        return null;
+        return Optional.empty();
     }
 }
