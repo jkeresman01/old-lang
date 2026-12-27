@@ -1,6 +1,8 @@
 package com.keresman.optimizer;
 
 import com.keresman.cfg.ControlFlowGraph;
+import com.keresman.jndi.ConfigurationKey;
+import com.keresman.jndi.ConfigurationReader;
 
 import java.util.List;
 
@@ -15,8 +17,6 @@ public final class Optimizer {
     public interface Listener {
         void afterPass(String passName, ControlFlowGraph function);
     }
-
-    private static final int MAX_ROUNDS = 32;
 
     private final List<OptimizationPass> passes;
 
@@ -39,6 +39,7 @@ public final class Optimizer {
 
     public int run(ControlFlowGraph function, Listener listener) {
         int rounds = 0;
+        int maxRounds = ConfigurationReader.load().getInt(ConfigurationKey.MAX_OPTIMIZATION_ROUNDS);
         boolean changed;
 
         do {
@@ -54,7 +55,7 @@ public final class Optimizer {
                 }
             }
             rounds++;
-        } while (changed && rounds < MAX_ROUNDS);
+        } while (changed && rounds < maxRounds);
 
         return rounds;
     }
