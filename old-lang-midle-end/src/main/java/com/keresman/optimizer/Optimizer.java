@@ -38,8 +38,10 @@ public final class Optimizer {
     }
 
     public int run(ControlFlowGraph function, Listener listener) {
+        ConfigurationReader configurationReader = ConfigurationReader.getInstance();
+        int maxRounds = configurationReader.getValue(ConfigurationKey.MAX_OPTIMIZATION_ROUNDS);
+
         int rounds = 0;
-        int maxRounds = ConfigurationReader.load().getInt(ConfigurationKey.MAX_OPTIMIZATION_ROUNDS);
         boolean changed;
 
         do {

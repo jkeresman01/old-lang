@@ -2,6 +2,7 @@ package com.keresman.inter.stmt;
 
 import com.keresman.inter.expr.Id;
 import com.keresman.types.WindowType;
+import lombok.Builder;
 
 /**
  * A lexical scope that owns one window instance.
@@ -23,6 +24,7 @@ public final class WindowScope extends Stmt {
      * @param type window definition and field layout
      * @param body statements executed while the instance is open
      */
+    @Builder
     public WindowScope(Id instance, WindowType type, Stmt body) {
         this.instance = instance;
         this.type = type;

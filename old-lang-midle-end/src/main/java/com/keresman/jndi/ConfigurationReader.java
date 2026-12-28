@@ -1,7 +1,6 @@
 package com.keresman.jndi;
 
 import javax.naming.Context;
-import javax.naming.NameNotFoundException;
 import javax.naming.NamingException;
 import java.io.IOException;
 import java.io.Reader;
@@ -10,7 +9,11 @@ import java.nio.file.Path;
 import java.util.Hashtable;
 import java.util.Properties;
 
+import static com.keresman.utility.ExceptionUtils.callUnchecked;
+
 public final class ConfigurationReader {
+
+    private static final String COM_SUN_JNDI_FSCONTEXT_REF_FSCONTEXT_FACTORY = "com.sun.jndi.fscontext.RefFSContextFactory";
 
     private static final Path DEFAULT_DIRECTORY = Path.of("conf");
     private static final String FILE_NAME = "app.conf";
@@ -21,14 +24,15 @@ public final class ConfigurationReader {
         this.properties = properties;
     }
 
-    public static ConfigurationReader load() {
-        return load(DEFAULT_DIRECTORY);
+    public static ConfigurationReader getInstance() {
+        return callUnchecked(ConfigurationReader::load, "Failed to load configuration");
     }
 
-    private static ConfigurationReader load(Path directory) {
+    private static ConfigurationReader load() throws IOException, NamingException {
         Hashtable<String, String> environment = new Hashtable<>();
-        environment.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.fscontext.RefFSContextFactory");
-        environment.put(Context.PROVIDER_URL, "file:%s".formatted(directory.toAbsolutePath()));
+
+        environment.put(Context.INITIAL_CONTEXT_FACTORY, COM_SUN_JNDI_FSCONTEXT_REF_FSCONTEXT_FACTORY);
+        environment.put(Context.PROVIDER_URL, "file:%s".formatted(ConfigurationReader.DEFAULT_DIRECTORY.toAbsolutePath()));
 
         try(InitialDirContextClosable context = new InitialDirContextClosable(environment)) {
             Object configurationFile = context.lookup(FILE_NAME);
@@ -39,31 +43,11 @@ public final class ConfigurationReader {
             }
 
             return new ConfigurationReader(properties);
-        } catch (NameNotFoundException e) {
-            throw new IllegalStateException("No can do, file doesn't exists: %s"
-                    .formatted(directory.toAbsolutePath().resolve(FILE_NAME)), e);
-        } catch (NamingException | IOException e) {
-        throw new IllegalStateException("Failed to load this super important configuration shit: %s, %s"
-                .formatted(directory.resolve(FILE_NAME), e.getMessage()), e);
         }
     }
 
-    public String getString(ConfigurationKey key) {
-        String value = properties.getProperty(key.name());
-        if (value == null || value.isBlank()) {
-            throw new IllegalStateException("No configuration key found: %s".formatted(key.name()));
-        }
-
-        return value.stripTrailing();
-    }
-
-    public int getInt(ConfigurationKey key) {
-        String value = getString(key);
-
-        try {
-            return Integer.parseInt(value);
-        } catch (NumberFormatException e) {
-            throw new IllegalStateException("This shit needs to be a number %s".formatted(value), e);
-        }
+    public int getValue(ConfigurationKey key) {
+        String value = properties.getOrDefault(key.name(), "0").toString();
+        return Integer.parseInt(value.stripTrailing());
     }
 }

@@ -38,13 +38,13 @@ public class Main {
             } else if (arg.equals("--trace")) {
                 trace = true;
             } else if (arg.startsWith("--") || file != null) {
-                usage();
+                showUsage();
             } else {
                 file = arg;
             }
         }
         if (file == null) {
-            usage();
+            showUsage();
         }
 
         try {
@@ -75,7 +75,7 @@ public class Main {
         }
     }
 
-    private static void usage() {
+    private static void showUsage() {
         System.err.println("usage: MiddleEnd [--no-opt] [--blocks] [--trace] [--globals=a,b] <file.tac>");
         System.exit(2);
     }

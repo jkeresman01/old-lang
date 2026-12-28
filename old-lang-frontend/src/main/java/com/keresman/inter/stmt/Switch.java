@@ -6,6 +6,7 @@ import com.keresman.inter.expr.Logical;
 import com.keresman.inter.expr.Rel;
 import com.keresman.types.Array;
 import com.keresman.types.Word;
+import lombok.Builder;
 
 import java.util.List;
 
@@ -39,6 +40,7 @@ public final class Switch extends Stmt {
      * @param value expression evaluated once to select a branch
      * @param sourcePosition source position of the switch keyword
      */
+    @Builder
     public Switch(Expr value, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.value = value;

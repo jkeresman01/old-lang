@@ -7,6 +7,7 @@ import com.keresman.inter.expr.Id;
 import com.keresman.types.Array;
 import com.keresman.types.Type;
 import com.keresman.types.TypeUtils;
+import lombok.Builder;
 
 import java.util.Optional;
 
@@ -32,6 +33,7 @@ public class SetElem extends Stmt {
      * @param value expression assigned to the element
      * @param sourcePosition location of the assignment operator
      */
+    @Builder
     public SetElem(Access target, Expr value, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.arrayId = target.getArrayId();

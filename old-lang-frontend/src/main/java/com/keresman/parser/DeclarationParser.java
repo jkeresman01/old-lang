@@ -97,7 +97,12 @@ final class DeclarationParser {
             }
 
             List<String> params = parameters.stream().map(Object::toString).toList();
-            FunctionDecl functionDecl = new FunctionDecl(functionName, params, returnType != null, body);
+            FunctionDecl functionDecl = FunctionDecl.builder()
+                    .name(functionName)
+                    .parameters(params)
+                    .returnsValue(returnType != null)
+                    .body(body)
+                    .build();
 
             ctx.functions.add(functionDecl);
     }
@@ -160,8 +165,18 @@ final class DeclarationParser {
         Stmt closeBody = windowHook(windowType, false);
         in.match('}');
 
-        ctx.functions.add(new FunctionDecl(windowType.openFunctionName(), List.of("self"), false, openBody));
-        ctx.functions.add(new FunctionDecl(windowType.closeFunctionName(), List.of("self"), false, closeBody));
+        ctx.functions.add(FunctionDecl.builder()
+                .name(windowType.openFunctionName())
+                .parameters(List.of("self"))
+                .returnsValue(false)
+                .body(openBody)
+                .build());
+        ctx.functions.add(FunctionDecl.builder()
+                .name(windowType.closeFunctionName())
+                .parameters(List.of("self"))
+                .returnsValue(false)
+                .body(closeBody)
+                .build());
     }
 
 

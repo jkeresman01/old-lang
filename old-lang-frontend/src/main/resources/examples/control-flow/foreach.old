@@ -1,0 +1,5 @@
+func main {
+    int[100] arr {
+        foreach { arr } { it it + 1 }
+    }
+}

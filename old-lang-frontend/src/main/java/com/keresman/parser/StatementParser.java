@@ -2,9 +2,11 @@ package com.keresman.parser;
 
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.diagnostics.SyntaxException;
+import com.keresman.diagnostics.TypeException;
 import com.keresman.diagnostics.UndeclaredSymbolException;
 import com.keresman.environment.Environment;
 import com.keresman.inter.expr.Access;
+import com.keresman.inter.expr.ArrayElementId;
 import com.keresman.inter.expr.Constant;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.FieldAccess;
@@ -20,6 +22,7 @@ import com.keresman.inter.stmt.Do;
 import com.keresman.inter.stmt.Dotimes;
 import com.keresman.inter.stmt.Else;
 import com.keresman.inter.stmt.FatalError;
+import com.keresman.inter.stmt.Foreach;
 import com.keresman.inter.stmt.If;
 import com.keresman.inter.stmt.PopRecover;
 import com.keresman.inter.stmt.Return;
@@ -70,7 +73,6 @@ final class StatementParser {
     private final TypeParser types;
     private final ExpressionParser exprs;
 
-    /** Creates a statement parser using the shared parsing services. */
     StatementParser(TokenStream in, ParseContext ctx, TypeParser types, ExpressionParser exprs) {
         this.in = in;
         this.ctx = ctx;
@@ -78,13 +80,11 @@ final class StatementParser {
         this.exprs = exprs;
     }
 
-    /** Parses a braced block and restores the enclosing symbol scope afterward. */
     Stmt block() throws IOException {
         in.match('{');
         return blockAfterOpen();
     }
 
-    /** Parses a block whose opening brace has already been consumed. */
     Stmt blockAfterOpen() throws IOException {
         Environment enclosing = ctx.symbols;
         ctx.symbols = new Environment(ctx.symbols);
@@ -98,7 +98,6 @@ final class StatementParser {
         }
     }
 
-    /** Parses the declarations and statements up to the current closing brace. */
     private Stmt statements() throws IOException {
         List<Stmt> parsed = new ArrayList<>();
 
@@ -130,7 +129,6 @@ final class StatementParser {
         }
     }
 
-    /** Parses one statement selected by its leading token. */
    private Stmt statement() throws IOException {
         return switch (in.getLookahead().getTag()) {
             case ';' -> {
@@ -147,6 +145,7 @@ final class StatementParser {
             case Tag.TYPECASE -> typecaseStatement();
             case Tag.DO -> doStatement();
             case Tag.DOTIMES -> dotimesStatement();
+            case Tag.FOREACH -> foreachStatement();
             case Tag.BREAK -> breakStatement();
             case Tag.TRY -> tryStatement();
             case Tag.WARN -> warnStatement();
@@ -191,14 +190,17 @@ final class StatementParser {
         ctx.activeCleanups.add(new ParseContext.ActiveCleanup(
                 new WindowClose(instance, windowType), Stmt.ENCLOSING));
         try {
-            return new WindowScope(instance, windowType, block());
+            return WindowScope.builder()
+                    .instance(instance)
+                    .type(windowType)
+                    .body(block())
+                    .build();
         } finally {
             ctx.activeCleanups.removeLast();
             ctx.symbols = enclosingSymbols;
         }
     }
 
-    /** Parses a return and attaches cleanup actions for open window scopes. */
     private Stmt returnStatement() throws IOException {
         SourcePosition position = in.getLookaheadPosition();
         in.match(Tag.RETURN);
@@ -256,13 +258,16 @@ final class StatementParser {
                     ctx.allocateStorage(Type.INT.getWidth()), bindingPosition);
             ctx.symbols.put(bindingName, recoveryCode);
             Stmt recoveryBody = block();
-            return new TryRecover(body, recoveryCode, recoveryBody);
+            return TryRecover.builder()
+                    .body(body)
+                    .recoveryCode(recoveryCode)
+                    .recoveryBody(recoveryBody)
+                    .build();
         } finally {
             ctx.symbols = enclosingSymbols;
         }
     }
 
-    /** Parses a recoverable warning carrying an integer code. */
     private Stmt warnStatement() throws IOException {
         SourcePosition position = in.getLookaheadPosition();
         in.match(Tag.WARN);
@@ -270,7 +275,6 @@ final class StatementParser {
         return new Warn(code, position);
     }
 
-    /** Parses a fatal error carrying an integer code. */
     private Stmt errorStatement() throws IOException {
         SourcePosition position = in.getLookaheadPosition();
         in.match(Tag.ERROR);
@@ -278,7 +282,6 @@ final class StatementParser {
         return new FatalError(code, position);
     }
 
-    /** Parses an {@code if} statement with an optional {@code else} branch. */
     private Stmt ifStatement() throws IOException {
         in.match(Tag.IF);
         Expr condition = exprs.condition();
@@ -289,17 +292,19 @@ final class StatementParser {
         }
 
         in.match(Tag.ELSE);
-        return new Else(condition, thenBranch, statement());
+        return Else.builder()
+                .condition(condition)
+                .thenBranch(thenBranch)
+                .elseBranch(statement())
+                .build();
     }
 
-    /** Parses an {@code unless} statement. */
     private Stmt unlessStatement() throws IOException {
         in.match(Tag.UNLESS);
         Expr condition = exprs.condition();
         return new Unless(condition, statement());
     }
 
-    /** Parses a pre-test {@code while} loop. */
     private Stmt whileStatement() throws IOException {
         in.match(Tag.WHILE);
         Expr condition = exprs.condition();
@@ -309,7 +314,6 @@ final class StatementParser {
         return loop;
     }
 
-    /** Parses a pre-test {@code until} loop. */
     private Stmt untilStatement() throws IOException {
         in.match(Tag.UNTIL);
         Expr condition = exprs.condition();
@@ -319,7 +323,6 @@ final class StatementParser {
         return loop;
     }
 
-    /** Parses a C-style {@code for} loop and lowers it to a while loop. */
     private Stmt forStatement() throws IOException {
         in.match(Tag.FOR);
         in.match('(');
@@ -340,7 +343,6 @@ final class StatementParser {
         return initializer == Stmt.NULL ? loop : new Seq(initializer, loop);
     }
 
-    /** Parses a post-test {@code do ... while} loop. */
     private Stmt doStatement() throws IOException {
         in.match(Tag.DO);
 
@@ -354,7 +356,6 @@ final class StatementParser {
         return loop;
     }
 
-    /** Parses a counted loop and scopes its iterator to the loop body. */
     private Stmt dotimesStatement() throws IOException {
         SourcePosition loopPosition = in.getLookaheadPosition();
         in.match(Tag.DOTIMES);
@@ -368,7 +369,11 @@ final class StatementParser {
         in.match('}');
 
         Id variable = new Id(name, type, ctx.allocateStorage(type.getWidth()), variablePosition);
-        Dotimes loop = new Dotimes(variable, count, loopPosition);
+        Dotimes loop = Dotimes.builder()
+                .variable(variable)
+                .count(count)
+                .sourcePosition(loopPosition)
+                .build();
 
         Environment enclosingSymbols = ctx.symbols;
         ctx.symbols = new Environment(ctx.symbols);
@@ -382,7 +387,56 @@ final class StatementParser {
         return loop;
     }
 
-    /** Parses a switch value and its case/default body. */
+    private Stmt foreachStatement() throws IOException {
+        SourcePosition loopPosition = in.getLookaheadPosition();
+        in.match(Tag.FOREACH);
+        in.match('{');
+        Expr source = exprs.bool();
+        in.match('}');
+
+        if (!(source.getType() instanceof Array arrayType)) {
+            throw new TypeException(source.getSourcePosition(), "foreach source must be an array");
+        }
+
+        Id arrayId;
+        Expr initialOffset;
+        if (source instanceof ArrayElementId element) {
+            arrayId = element.getArrayId();
+            initialOffset = element.getByteOffset();
+        } else if (source instanceof Access access) {
+            arrayId = access.getArrayId();
+            initialOffset = access.getIndexExpr();
+        } else if (source instanceof Id id) {
+            arrayId = id;
+            initialOffset = null;
+        } else {
+            throw new SyntaxException(source.getSourcePosition(),
+                    "foreach source must be an array variable or element");
+        }
+
+        Word elementName = new Word(Tag.ID, "it");
+
+        Foreach loop = Foreach.builder()
+                .arrayId(arrayId)
+                .arrayType(arrayType)
+                .initialOffset(initialOffset)
+                .elementName(elementName)
+                .elementAddress(ctx.allocateStorage(arrayType.getElementType().getWidth()))
+                .sourcePosition(loopPosition)
+                .build();
+
+        Environment enclosingSymbols = ctx.symbols;
+        ctx.symbols = new Environment(ctx.symbols);
+        ctx.symbols.put(elementName, loop.getElement());
+        try {
+            loop.init(enclosedBy(loop, this::statement));
+        } finally {
+            ctx.symbols = enclosingSymbols;
+        }
+
+        return loop;
+    }
+
     private Stmt switchStatement() throws IOException {
         SourcePosition switchPosition = in.getLookaheadPosition();
         in.match(Tag.SWITCH);
@@ -390,11 +444,13 @@ final class StatementParser {
         Expr value = exprs.bool();
         in.match('}');
 
-        Switch result = new Switch(value, switchPosition);
+        Switch result = Switch.builder()
+                .value(value)
+                .sourcePosition(switchPosition)
+                .build();
         return enclosedBy(result, () -> switchBody(result));
     }
 
-    /** Parses the cases and default arm of an already-created switch node. */
     private Stmt switchBody(Switch target) throws IOException {
         in.match('{');
         List<Switch.CaseArm> cases = new ArrayList<>();
@@ -423,7 +479,6 @@ final class StatementParser {
         return target;
     }
 
-    /** Parses a signed numeric or boolean literal used as a switch case. */
     private Expr caseValue() throws IOException {
         SourcePosition position = in.getLookaheadPosition();
         boolean negative = in.is('-');
@@ -453,10 +508,6 @@ final class StatementParser {
         return value;
     }
 
-    /**
-     * Parses {@code cond { { guard } block } ... { { default } block }} into
-     * a chain of if/else statements.
-     */
     private Stmt condStatement() throws IOException {
         SourcePosition condPosition = in.getLookaheadPosition();
         in.match(Tag.COND);
@@ -496,7 +547,11 @@ final class StatementParser {
         Stmt result = defaultStatement;
         for (int i = arms.size() - 1; i >= 0; i--) {
             Switch.CaseArm arm = arms.get(i);
-            result = new Else(arm.value(), arm.statement(), result);
+            result = Else.builder()
+                    .condition(arm.value())
+                    .thenBranch(arm.statement())
+                    .elseBranch(result)
+                    .build();
         }
         return result;
     }
@@ -569,9 +624,18 @@ final class StatementParser {
         Stmt result = defaultStatement;
         for (int i = typecaseArms.size() - 1; i >= 0; --i) {
             Switch.CaseArm arm = typecaseArms.get(i);
-            result = new Else(arm.value(), arm.statement(), result);
+            result = Else.builder()
+                    .condition(arm.value())
+                    .thenBranch(arm.statement())
+                    .elseBranch(result)
+                    .build();
         }
-        return new Typecase(value, temp, result);
+
+        return Typecase.builder()
+                .value(value)
+                .temp(temp)
+                .arms(result)
+                .build();
     }
 
     /**
@@ -600,7 +664,11 @@ final class StatementParser {
             Access target = exprs.arrayAccess(id);
             SourcePosition position = in.getLookaheadPosition();
             Expr value = exprs.bool();
-            return new SetElem(target, value, position);
+            return SetElem.builder()
+                    .target(target)
+                    .value(value)
+                    .sourcePosition(position)
+                    .build();
         }
 
         Expr value = exprs.bool();

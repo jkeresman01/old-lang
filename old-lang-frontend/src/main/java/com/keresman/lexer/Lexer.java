@@ -71,6 +71,7 @@ public class Lexer {
         reserve(new Word(Tag.CASE, "case"));
         reserve(new Word(Tag.DEFAULT, "default"));
         reserve(new Word(Tag.DOTIMES, "dotimes"));
+        reserve(new Word(Tag.FOREACH, "foreach"));
         reserve(new Word(Tag.UNLESS, "unless"));
         reserve(new Word(Tag.FUNC, "func"));
         reserve(new Word(Tag.TYPECASE, "typecase"));

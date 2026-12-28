@@ -1,6 +1,7 @@
 package com.keresman.inter.stmt;
 
 import com.keresman.inter.expr.Id;
+import lombok.Builder;
 
 /**
  * A try body paired with a recovery body for recoverable warnings.
@@ -22,6 +23,7 @@ public final class TryRecover extends Stmt {
      * @param recoveryCode local variable receiving the warning code
      * @param recoveryBody statements run after a recoverable warning
      */
+    @Builder
     public TryRecover(Stmt body, Id recoveryCode, Stmt recoveryBody) {
         this.body = body;
         this.recoveryCode = recoveryCode;

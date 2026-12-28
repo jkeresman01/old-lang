@@ -1,6 +1,8 @@
 package com.keresman.inter.stmt;
 
 import com.keresman.diagnostics.SourcePosition;
+import com.keresman.inter.expr.Access;
+import com.keresman.inter.expr.ArrayElementId;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.Id;
 import com.keresman.types.TypeUtils;
@@ -51,6 +53,13 @@ public class Assign extends Stmt {
      */
     @Override
     public void generate(int beginLabel, int afterLabel) {
+        if (target instanceof ArrayElementId element) {
+            Access access = element.access();
+            String index = access.getIndexExpr().reduce().toString();
+            String result = value.reduce().toString();
+            emit(access.getArrayId() + " [ " + index + " ] = " + result);
+            return;
+        }
         emit(target + " = " + value.generate());
     }
 

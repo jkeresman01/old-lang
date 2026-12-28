@@ -7,6 +7,7 @@ import com.keresman.inter.expr.Rel;
 import com.keresman.inter.expr.Temp;
 import com.keresman.types.Token;
 import com.keresman.types.TypeUtils;
+import lombok.Builder;
 
 /**
  * A dotimes loop that evaluates its count once and iterates from
@@ -25,6 +26,7 @@ public final class Dotimes extends Stmt {
      * @param count expression evaluated once for the iteration bound
      * @param sourcePosition location of the {@code dotimes} keyword
      */
+    @Builder
     public Dotimes(Id variable, Expr count, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.variable = variable;

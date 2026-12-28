@@ -56,5 +56,6 @@ public final class Tag {
             RECOVER   =     291,
             WARN      =     292,
             ERROR     =     293,
+            FOREACH   =     294,
             EOF       =     -1;
 }

@@ -44,6 +44,7 @@ import java.io.IOException;
  *                | do stmt while cond ;?
  *                | for ( [assignment] ; [bool] ; [assignment] ) stmt
  *                | dotimes { [type] [ID] bool } stmt
+ *                | foreach { array } stmt
  *                | switch { bool } { (case literal : stmt)* default : stmt }
  *                | cond { { bool } block }* { { default } block }
  *                | typecase { bool } { { type [ID] } block }*

@@ -1,4 +1,4 @@
-package com.keresman.utils;
+package com.keresman.utility;
 
 import com.keresman.ir.Operand;
 import com.keresman.ir.IntConst;

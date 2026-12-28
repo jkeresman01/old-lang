@@ -2,6 +2,7 @@ package com.keresman.inter.stmt;
 
 import com.keresman.inter.expr.Expr;
 import com.keresman.types.Type;
+import lombok.Builder;
 
 /**
  * A conditional with an else part: if (condition) thenBranch else elseBranch.
@@ -24,6 +25,7 @@ public class Else extends Stmt {
      * @param thenBranch the statement executed when the condition is true
      * @param elseBranch the statement executed when the condition is false
      */
+    @Builder
     public Else(Expr condition, Stmt thenBranch, Stmt elseBranch) {
         this.condition = condition;
         this.thenBranch = thenBranch;

@@ -7,7 +7,7 @@ import com.keresman.ir.Copy;
 import com.keresman.ir.Operand;
 import com.keresman.ir.Unary;
 import com.keresman.ir.IntConst;
-import com.keresman.utils.TypeUtils;
+import com.keresman.utility.TypeUtils;
 import com.keresman.ir.UnOp;
 
 import java.util.Optional;

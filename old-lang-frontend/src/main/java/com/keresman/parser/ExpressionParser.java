@@ -6,17 +6,24 @@ import com.keresman.diagnostics.UndeclaredSymbolException;
 import com.keresman.inter.expr.Access;
 import com.keresman.inter.expr.And;
 import com.keresman.inter.expr.Arith;
+import com.keresman.inter.expr.ArrayElementId;
 import com.keresman.inter.expr.Bitwise;
-import com.keresman.inter.expr.FunctionCall;
 import com.keresman.inter.expr.Constant;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.FieldAccess;
+import com.keresman.inter.expr.FunctionCall;
 import com.keresman.inter.expr.Id;
 import com.keresman.inter.expr.Not;
 import com.keresman.inter.expr.Or;
 import com.keresman.inter.expr.Rel;
 import com.keresman.inter.expr.Unary;
-import com.keresman.types.*;
+import com.keresman.types.Array;
+import com.keresman.types.Tag;
+import com.keresman.types.Token;
+import com.keresman.types.Type;
+import com.keresman.types.TypeUtils;
+import com.keresman.types.WindowType;
+import com.keresman.types.Word;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -135,7 +142,6 @@ final class ExpressionParser {
         return expr;
     }
 
-    /** Parses multiplication and division. */
     private Expr term() throws IOException {
         Expr expr = unary();
 
@@ -148,7 +154,6 @@ final class ExpressionParser {
         return expr;
     }
 
-    /** Parses unary negation or logical not before a factor. */
     private Expr unary() throws IOException {
         if (in.is('-')) {
             SourcePosition position = in.getLookaheadPosition();
@@ -164,7 +169,6 @@ final class ExpressionParser {
         return factor();
     }
 
-    /** Parses a literal, identifier, parenthesized expression, or function call. */
     private Expr factor() throws IOException {
 
         return switch (in.getLookahead().getTag()) {
@@ -210,7 +214,6 @@ final class ExpressionParser {
         return in.is('.') ? memberAccess(id) : id;
     }
 
-    /** Returns whether the lookahead can begin a function-call argument. */
     private boolean startsExpression() {
         return switch (in.getLookahead().getTag()) {
             case Tag.ID, Tag.NUM, Tag.REAL, Tag.TRUE, Tag.FALSE, '(', '{', '-', '!' -> true;
@@ -278,7 +281,12 @@ final class ExpressionParser {
     Access arrayAccess(Id id) throws IOException {
         SourcePosition accessPosition = in.getLookaheadPosition();
         Type type = id.getType();
+        Id arrayId = id;
         Expr location = null;
+        if (id instanceof ArrayElementId element) {
+            arrayId = element.getArrayId();
+            location = element.getByteOffset();
+        }
 
         do {
             if (!(type instanceof Array array)) {
@@ -298,7 +306,7 @@ final class ExpressionParser {
                     : new Arith(new Token('+'), location, offset, accessPosition);
         } while (in.is('['));
 
-        return new Access(id, location, type, accessPosition);
+        return new Access(arrayId, location, type, accessPosition);
     }
 
     private Expr offset(Expr index, int width) {
@@ -325,6 +333,9 @@ final class ExpressionParser {
     }
 
     static Id reference(Id declaration, Word name, SourcePosition position) {
+        if (declaration instanceof ArrayElementId element) {
+            return element.atPosition(position);
+        }
         return new Id(name, declaration.getType(), declaration.getRelativeAddress(), position);
     }
 }
