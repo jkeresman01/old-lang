@@ -1,8 +1,6 @@
 package com.keresman.types;
 
 import java.util.Optional;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
 
 /**
  * A data type of the source language, such as int or float.
@@ -12,8 +10,6 @@ import lombok.Getter;
  * a width in bytes, which is used for storage allocation. Array types are
  * expected to subclass this and compute their width from the element type.
  */
-@Getter
-@EqualsAndHashCode(callSuper = true)
 public class Type extends Word {
     public static final Type INT = new Type(Tag.BASIC, "int", 4);
     public static final Type FLOAT = new Type(Tag.BASIC, "float", 8);
@@ -33,6 +29,32 @@ public class Type extends Word {
         super(tag, lexeme);
         this.width = width;
     }
+
+    public int getWidth() {
+        return width;
+    }
+
+    @Override
+    protected boolean canEqual(Object other) {
+        return other instanceof Type;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Type type) || !type.canEqual(this)) {
+            return false;
+        }
+        return super.equals(other) && width == type.width;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * super.hashCode() + Integer.hashCode(width);
+    }
+
     /**
      * Returns the type name as written in source.
      *

@@ -6,7 +6,6 @@ import com.keresman.lexer.Lexer;
 import com.keresman.types.Tag;
 import com.keresman.types.Token;
 import com.keresman.types.Word;
-import lombok.Getter;
 
 import java.io.IOException;
 
@@ -14,7 +13,6 @@ import java.io.IOException;
  * The parser's view of the lexer: one token of lookahead plus the helpers
  * every sub-parser needs to consume tokens and report errors.
  */
-@Getter
 final class TokenStream {
 
     private final Lexer lexer;
@@ -30,6 +28,18 @@ final class TokenStream {
     TokenStream(Lexer lexer) throws IOException {
         this.lexer = lexer;
         move();
+    }
+
+    public Lexer getLexer() {
+        return lexer;
+    }
+
+    public Token getLookahead() {
+        return lookahead;
+    }
+
+    public SourcePosition getLookaheadPosition() {
+        return lookaheadPosition;
     }
 
     boolean is(int tag) {

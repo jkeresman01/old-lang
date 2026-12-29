@@ -7,7 +7,6 @@ import com.keresman.types.Tag;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
 import com.keresman.types.Word;
-import lombok.Getter;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -40,7 +39,6 @@ public class Lexer {
     private int line = 1;
     private int column = 0;
 
-    @Getter
     private SourcePosition lastTokenPosition = new SourcePosition(1, 1);
 
     /**
@@ -91,6 +89,10 @@ public class Lexer {
         reserve(Type.FLOAT);
         reserve(Type.CHAR);
         reserve(Type.BOOL);
+    }
+
+    public SourcePosition getLastTokenPosition() {
+        return lastTokenPosition;
     }
 
     /** Adds a reserved word to the identifier table. */

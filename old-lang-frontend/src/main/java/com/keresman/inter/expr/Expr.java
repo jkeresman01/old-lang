@@ -4,7 +4,6 @@ import com.keresman.inter.Node;
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
-import lombok.Getter;
 
 /**
  * Base class for all expression nodes in the intermediate-representation tree.
@@ -15,10 +14,8 @@ import lombok.Getter;
  */
 public class Expr extends Node {
 
-    @Getter
     Token op;
 
-    @Getter
     Type type;
 
     /**
@@ -30,6 +27,14 @@ public class Expr extends Node {
     Expr(Token token, Type type) {
         this.op = token;
         this.type = type;
+    }
+
+    public Token getOp() {
+        return op;
+    }
+
+    public Type getType() {
+        return type;
     }
 
     /** Creates an expression associated with a source location. */

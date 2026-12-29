@@ -2,7 +2,6 @@ package com.keresman.inter;
 
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.diagnostics.TypeException;
-import lombok.Getter;
 
 /**
  * Base class for all nodes of the intermediate-representation tree
@@ -12,7 +11,6 @@ import lombok.Getter;
  * source line the node was created on, generation of unique jump labels,
  * and emission of three-address code to standard output.
  */
-@Getter
 public class Node {
 
     protected static final int FALLTHROUGH = 0;
@@ -34,6 +32,10 @@ public class Node {
      */
     protected Node(SourcePosition sourcePosition) {
         this.sourcePosition = sourcePosition;
+    }
+
+    public SourcePosition getSourcePosition() {
+        return sourcePosition;
     }
 
     /**

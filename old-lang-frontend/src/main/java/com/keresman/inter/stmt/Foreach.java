@@ -12,7 +12,6 @@ import com.keresman.types.Array;
 import com.keresman.types.Token;
 import com.keresman.types.Type;
 import com.keresman.types.Word;
-import lombok.Getter;
 
 import java.util.Objects;
 
@@ -27,7 +26,6 @@ public final class Foreach extends Stmt {
     private final Temp baseOffset;
     private final Temp offset;
     private Stmt body;
-    @Getter
     private final ArrayElementId element;
 
     private Foreach(Builder builder) {
@@ -110,6 +108,10 @@ public final class Foreach extends Stmt {
 
     public void init(Stmt body) {
         this.body = body;
+    }
+
+    public ArrayElementId getElement() {
+        return element;
     }
 
     @Override

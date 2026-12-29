@@ -2,7 +2,6 @@ package com.keresman.inter.stmt;
 
 import com.keresman.inter.expr.Expr;
 import com.keresman.types.Type;
-import lombok.Builder;
 
 /**
  * A conditional with an else part: if (condition) thenBranch else elseBranch.
@@ -25,7 +24,6 @@ public class Else extends Stmt {
      * @param thenBranch the statement executed when the condition is true
      * @param elseBranch the statement executed when the condition is false
      */
-    @Builder
     public Else(Expr condition, Stmt thenBranch, Stmt elseBranch) {
         this.condition = condition;
         this.thenBranch = thenBranch;
@@ -34,6 +32,38 @@ public class Else extends Stmt {
         if (condition.getType() != Type.BOOL) {
             error("Boolean expression is required in if (bool) stmt1 else stmt2",
                     condition.getSourcePosition());
+        }
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static final class Builder {
+        private Expr condition;
+        private Stmt thenBranch;
+        private Stmt elseBranch;
+
+        private Builder() {
+        }
+
+        public Builder condition(Expr condition) {
+            this.condition = condition;
+            return this;
+        }
+
+        public Builder thenBranch(Stmt thenBranch) {
+            this.thenBranch = thenBranch;
+            return this;
+        }
+
+        public Builder elseBranch(Stmt elseBranch) {
+            this.elseBranch = elseBranch;
+            return this;
+        }
+
+        public Else build() {
+            return new Else(condition, thenBranch, elseBranch);
         }
     }
 

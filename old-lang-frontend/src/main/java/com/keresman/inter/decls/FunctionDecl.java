@@ -2,7 +2,6 @@ package com.keresman.inter.decls;
 
 import com.keresman.inter.Node;
 import com.keresman.inter.stmt.Stmt;
-import lombok.Builder;
 
 import java.util.List;
 
@@ -27,12 +26,49 @@ public final class FunctionDecl extends Node {
      * @param returnsValue whether the function returns a value
      * @param body parsed function body
      */
-    @Builder
     public FunctionDecl(String name, List<String> parameters, boolean returnsValue, Stmt body) {
         this.name = name;
         this.parameters = List.copyOf(parameters);
         this.returnsValue = returnsValue;
         this.body = body;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static final class Builder {
+        private String name;
+        private List<String> parameters;
+        private boolean returnsValue;
+        private Stmt body;
+
+        private Builder() {
+        }
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder parameters(List<String> parameters) {
+            this.parameters = parameters;
+            return this;
+        }
+
+        public Builder returnsValue(boolean returnsValue) {
+            this.returnsValue = returnsValue;
+            return this;
+        }
+
+        public Builder body(Stmt body) {
+            this.body = body;
+            return this;
+        }
+
+        public FunctionDecl build() {
+            return new FunctionDecl(name, parameters, returnsValue, body);
+        }
     }
 
     /**

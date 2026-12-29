@@ -1,7 +1,5 @@
 package com.keresman.types;
 
-import lombok.Getter;
-
 /**
  * An array type: a fixed number of elements of one element type.
  *
@@ -12,10 +10,8 @@ import lombok.Getter;
  */
 public class Array extends Type {
 
-    @Getter
     private final Type elementType;
 
-    @Getter
     private final int size;
 
     /**
@@ -29,6 +25,14 @@ public class Array extends Type {
         super(Tag.INDEX, "[]", checkedWidth(size, elementType));
         this.elementType = elementType;
         this.size = size;
+    }
+
+    public Type getElementType() {
+        return elementType;
+    }
+
+    public int getSize() {
+        return size;
     }
 
     /** Validates the dimension and computes its storage width without overflow. */

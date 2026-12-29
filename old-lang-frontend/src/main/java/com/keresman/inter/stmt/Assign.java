@@ -6,9 +6,8 @@ import com.keresman.inter.expr.ArrayElementId;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.Id;
 import com.keresman.types.TypeUtils;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
+
+import java.util.Objects;
 
 /**
  * An assignment statement with an identifier on the left side and an
@@ -18,9 +17,6 @@ import lombok.ToString;
  * boolean. The right side is reduced to a term that can appear in a single
  * three-address instruction, and one assignment instruction is emitted.
  */
-@Getter
-@EqualsAndHashCode(callSuper = false)
-@ToString
 public class Assign extends Stmt {
 
     private final Id target;
@@ -42,6 +38,40 @@ public class Assign extends Stmt {
             error("type error, target type: %s - value type: %s"
                     .formatted(target.getType(), value.getType()), sourcePosition);
         }
+    }
+
+    public Id getTarget() {
+        return target;
+    }
+
+    public Expr getValue() {
+        return value;
+    }
+
+    protected boolean canEqual(Object other) {
+        return other instanceof Assign;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Assign assign) || !assign.canEqual(this)) {
+            return false;
+        }
+        return Objects.equals(target, assign.target)
+                && Objects.equals(value, assign.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(target, value);
+    }
+
+    @Override
+    public String toString() {
+        return "Assign(target=" + target + ", value=" + value + ")";
     }
 
     /**

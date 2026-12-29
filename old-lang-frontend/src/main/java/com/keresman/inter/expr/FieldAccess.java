@@ -3,7 +3,6 @@ package com.keresman.inter.expr;
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Token;
 import com.keresman.types.WindowType;
-import lombok.Getter;
 
 /**
  * A typed access to one field of a window instance.
@@ -15,7 +14,6 @@ public final class FieldAccess extends Op {
 
     private final Id instance;
 
-    @Getter
     private final WindowType.Field field;
 
     /**
@@ -29,6 +27,10 @@ public final class FieldAccess extends Op {
         super(new Token('.'), field.type(), sourcePosition);
         this.instance = instance;
         this.field = field;
+    }
+
+    public WindowType.Field getField() {
+        return field;
     }
 
     @Override

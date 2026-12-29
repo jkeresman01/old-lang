@@ -3,7 +3,6 @@ package com.keresman.inter.stmt;
 import com.keresman.inter.expr.Expr;
 import com.keresman.inter.expr.Logical;
 import com.keresman.inter.expr.Temp;
-import lombok.Builder;
 
 /**
  * Evaluates a typecase value once into a temporary, then executes its
@@ -22,11 +21,42 @@ public final class Typecase extends Stmt {
      * @param temp temporary holding the value for all arm tests and unwraps
      * @param arms nested conditional chain, including the default arm
      */
-    @Builder
     public Typecase(Expr value, Temp temp, Stmt arms) {
         this.value = value;
         this.temp = temp;
         this.arms = arms;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static final class Builder {
+        private Expr value;
+        private Temp temp;
+        private Stmt arms;
+
+        private Builder() {
+        }
+
+        public Builder value(Expr value) {
+            this.value = value;
+            return this;
+        }
+
+        public Builder temp(Temp temp) {
+            this.temp = temp;
+            return this;
+        }
+
+        public Builder arms(Stmt arms) {
+            this.arms = arms;
+            return this;
+        }
+
+        public Typecase build() {
+            return new Typecase(value, temp, arms);
+        }
     }
 
     /**

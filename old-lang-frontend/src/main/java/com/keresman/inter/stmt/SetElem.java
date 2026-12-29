@@ -7,7 +7,6 @@ import com.keresman.inter.expr.Id;
 import com.keresman.types.Array;
 import com.keresman.types.Type;
 import com.keresman.types.TypeUtils;
-import lombok.Builder;
 
 import java.util.Optional;
 
@@ -33,7 +32,6 @@ public class SetElem extends Stmt {
      * @param value expression assigned to the element
      * @param sourcePosition location of the assignment operator
      */
-    @Builder
     public SetElem(Access target, Expr value, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.arrayId = target.getArrayId();
@@ -43,6 +41,38 @@ public class SetElem extends Stmt {
         if (!TypeUtils.isAssignable(target.getType(), value.getType())) {
             error("type error, element type: %s - value type: %s"
                     .formatted(target.getType(), value.getType()), sourcePosition);
+        }
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static final class Builder {
+        private Access target;
+        private Expr value;
+        private SourcePosition sourcePosition;
+
+        private Builder() {
+        }
+
+        public Builder target(Access target) {
+            this.target = target;
+            return this;
+        }
+
+        public Builder value(Expr value) {
+            this.value = value;
+            return this;
+        }
+
+        public Builder sourcePosition(SourcePosition sourcePosition) {
+            this.sourcePosition = sourcePosition;
+            return this;
+        }
+
+        public SetElem build() {
+            return new SetElem(target, value, sourcePosition);
         }
     }
 

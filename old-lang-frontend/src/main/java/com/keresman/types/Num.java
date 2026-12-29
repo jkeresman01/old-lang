@@ -1,7 +1,5 @@
 package com.keresman.types;
 
-import lombok.Getter;
-
 /**
  * A token for an integer literal, such as 42.
  *
@@ -10,7 +8,6 @@ import lombok.Getter;
  */
 public class Num extends Token {
 
-    @Getter
     private final int value;
 
     /**
@@ -21,6 +18,10 @@ public class Num extends Token {
     public Num(int value) {
         super(Tag.NUM);
         this.value = value;
+    }
+
+    public int getValue() {
+        return value;
     }
 
     /**

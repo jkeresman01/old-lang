@@ -1,8 +1,6 @@
 
 package com.keresman.types;
 
-import lombok.Getter;
-
 /**
  * A token for a floating-point literal, such as 3.14.
  *
@@ -12,7 +10,6 @@ import lombok.Getter;
  */
 public class Real extends Token {
 
-    @Getter
     private final float value;
 
     /**
@@ -23,6 +20,10 @@ public class Real extends Token {
     public Real(float value) {
         super(Tag.REAL);
         this.value = value;
+    }
+
+    public float getValue() {
+        return value;
     }
 
     /**

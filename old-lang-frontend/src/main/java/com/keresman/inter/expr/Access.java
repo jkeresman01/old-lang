@@ -4,7 +4,6 @@ import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Tag;
 import com.keresman.types.Word;
 import com.keresman.types.Type;
-import lombok.Getter;
 
 /**
  * An array element access such as a[i].
@@ -13,7 +12,6 @@ import lombok.Getter;
  * is the type of a single element. Used both as an operand (reading a[i]) and
  * as the target of an assignment (writing a[i]).
  */
-@Getter
 public class Access extends Op {
 
     private static final Word INDEX_OPERATOR = new Word(Tag.INDEX, "[]");
@@ -33,6 +31,14 @@ public class Access extends Op {
         super(INDEX_OPERATOR, elementType, sourcePosition);
         this.arrayId = arrayId;
         this.indexExpr = indexExpr;
+    }
+
+    public Id getArrayId() {
+        return arrayId;
+    }
+
+    public Expr getIndexExpr() {
+        return indexExpr;
     }
 
     /**

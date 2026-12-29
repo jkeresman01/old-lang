@@ -3,7 +3,6 @@ package com.keresman.inter.expr;
 import com.keresman.diagnostics.SourcePosition;
 import com.keresman.types.Word;
 import com.keresman.types.Type;
-import lombok.Getter;
 
 /**
  * A declared variable (identifier) in the source program.
@@ -14,7 +13,6 @@ import lombok.Getter;
  */
 public class Id extends Expr {
 
-    @Getter
     private final int relativeAddress;
 
     /**
@@ -31,5 +29,9 @@ public class Id extends Expr {
             throw new IllegalArgumentException("Negative address: " + relativeAddress);
         }
         this.relativeAddress = relativeAddress;
+    }
+
+    public int getRelativeAddress() {
+        return relativeAddress;
     }
 }

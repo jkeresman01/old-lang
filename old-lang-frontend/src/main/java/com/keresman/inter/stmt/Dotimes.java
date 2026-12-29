@@ -7,7 +7,6 @@ import com.keresman.inter.expr.Rel;
 import com.keresman.inter.expr.Temp;
 import com.keresman.types.Token;
 import com.keresman.types.TypeUtils;
-import lombok.Builder;
 
 /**
  * A dotimes loop that evaluates its count once and iterates from
@@ -26,7 +25,6 @@ public final class Dotimes extends Stmt {
      * @param count expression evaluated once for the iteration bound
      * @param sourcePosition location of the {@code dotimes} keyword
      */
-    @Builder
     public Dotimes(Id variable, Expr count, SourcePosition sourcePosition) {
         super(sourcePosition);
         this.variable = variable;
@@ -37,6 +35,38 @@ public final class Dotimes extends Stmt {
         }
         if (!TypeUtils.isNumeric(count.getType())) {
             error("dotimes count must numeric", count.getSourcePosition());
+        }
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static final class Builder {
+        private Id variable;
+        private Expr count;
+        private SourcePosition sourcePosition;
+
+        private Builder() {
+        }
+
+        public Builder variable(Id variable) {
+            this.variable = variable;
+            return this;
+        }
+
+        public Builder count(Expr count) {
+            this.count = count;
+            return this;
+        }
+
+        public Builder sourcePosition(SourcePosition sourcePosition) {
+            this.sourcePosition = sourcePosition;
+            return this;
+        }
+
+        public Dotimes build() {
+            return new Dotimes(variable, count, sourcePosition);
         }
     }
 
