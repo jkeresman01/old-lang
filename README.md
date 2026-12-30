@@ -79,7 +79,7 @@ java - cp out Main file.tac
 ```bash
 java - cp out Main --no-opt --basicBlocks file.tac   # just partition
 ```
-Options: `--no-opt`, `--basicBlocks`, `--trace` (stderr, after every pass that changed s
+Options: `--no-opt`, `--basicBlocks`, `--trace` (stderr, after every pass that changed)
 
 
 ### Optimizations:
