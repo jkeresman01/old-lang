@@ -33,7 +33,7 @@ import com.keresman.inter.stmt.Switch;
 import com.keresman.inter.stmt.Typecase;
 import com.keresman.inter.stmt.TryRecover;
 import com.keresman.inter.stmt.Unless;
-import com.keresman.inter.stmt.Until;
+import com.keresman.inter.stmt.DoUntil;
 import com.keresman.inter.stmt.While;
 import com.keresman.inter.stmt.Warn;
 import com.keresman.inter.stmt.WindowClose;
@@ -137,8 +137,8 @@ final class StatementParser {
             }
             case Tag.IF -> ifStatement();
             case Tag.UNLESS -> unlessStatement();
-            case Tag.WHILE -> whileStatement();
-            case Tag.UNTIL -> untilStatement();
+            case Tag.DOWHILE -> dowhileStatement();
+            case Tag.DOUNTIL -> dountil();
             case Tag.FOR -> forStatement();
             case Tag.SWITCH -> switchStatement();
             case Tag.COND -> condStatement();
@@ -147,7 +147,7 @@ final class StatementParser {
             case Tag.DOTIMES -> dotimesStatement();
             case Tag.FOREACH -> foreachStatement();
             case Tag.BREAK -> breakStatement();
-            case Tag.TRY -> tryStatement();
+            case Tag.TRYRECOVER -> tryRecoverStatement();
             case Tag.WARN -> warnStatement();
             case Tag.ERROR -> errorStatement();
             case Tag.RETURN -> returnStatement();
@@ -196,7 +196,7 @@ final class StatementParser {
                     .body(block())
                     .build();
         } finally {
-            ctx.activeCleanups.removeLast();
+            ctx.activeCleanups.remove(ctx.activeCleanups.size() - 1);
             ctx.symbols = enclosingSymbols;
         }
     }
@@ -236,8 +236,8 @@ final class StatementParser {
      * Parses a protected block and a recovery block whose local {@code it}
      * receives the warning code.
      */
-    private Stmt tryStatement() throws IOException {
-        in.match(Tag.TRY);
+    private Stmt tryRecoverStatement() throws IOException {
+        in.match(Tag.TRYRECOVER);
 
         ctx.activeCleanups.add(new ParseContext.ActiveCleanup(
                 new PopRecover(), Stmt.ENCLOSING));
@@ -245,10 +245,9 @@ final class StatementParser {
         try {
             body = block();
         } finally {
-            ctx.activeCleanups.removeLast();
+            ctx.activeCleanups.remove(ctx.activeCleanups.size() - 1);
         }
 
-        in.match(Tag.RECOVER);
         Environment enclosingSymbols = ctx.symbols;
         ctx.symbols = new Environment(ctx.symbols);
         try {
@@ -305,8 +304,8 @@ final class StatementParser {
         return new Unless(condition, statement());
     }
 
-    private Stmt whileStatement() throws IOException {
-        in.match(Tag.WHILE);
+    private Stmt dowhileStatement() throws IOException {
+        in.match(Tag.DOWHILE);
         Expr condition = exprs.condition();
 
         While loop = new While();
@@ -314,11 +313,11 @@ final class StatementParser {
         return loop;
     }
 
-    private Stmt untilStatement() throws IOException {
-        in.match(Tag.UNTIL);
+    private Stmt dountil() throws IOException {
+        in.match(Tag.DOUNTIL);
         Expr condition = exprs.condition();
 
-        Until loop = new Until();
+        DoUntil loop = new DoUntil();
         loop.init(condition, enclosedBy(loop, this::statement));
         return loop;
     }
@@ -349,7 +348,7 @@ final class StatementParser {
         Do loop = new Do();
         Stmt body = enclosedBy(loop, this::statement);
 
-        in.match(Tag.WHILE);
+        in.match(Tag.DOWHILE);
         Expr condition = exprs.condition();
 
         loop.init(condition, body);

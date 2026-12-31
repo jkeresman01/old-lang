@@ -66,7 +66,7 @@ class WindowTests {
                     close() { value 1 }
                 }
                 func main {
-                    while { true } {
+                    dowhile { true } {
                         Counter counter { break }
                     }
                 }

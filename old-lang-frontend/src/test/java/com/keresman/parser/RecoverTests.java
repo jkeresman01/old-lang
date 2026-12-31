@@ -26,9 +26,9 @@ class RecoverTests {
                 }
                 func main {
                     int total
-                    try {
+                    tryrecover {
                         total total + { parse -1 }
-                    } recover {
+                    } {
                         unless { it == 1 } { error it }
                         total 0
                     }
@@ -46,7 +46,7 @@ class RecoverTests {
     void recoveryBindingIsScopedToRecoverBlock() {
         assertThrows(UndeclaredSymbolException.class, () -> parse("""
                 func main {
-                    try { } recover { }
+                    tryrecover { } { }
                     int value { value it }
                 }
                 """));
@@ -62,8 +62,8 @@ class RecoverTests {
     void breakPopsHandlerScopesItExits() throws IOException {
         String output = compile("""
                 func main {
-                    while { true } {
-                        try { break } recover { }
+                    dowhile { true } {
+                        tryrecover { break } { }
                     }
                 }
                 """);

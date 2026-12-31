@@ -3,7 +3,7 @@ package com.keresman.inter.stmt;
 import com.keresman.inter.expr.Id;
 
 /**
- * A try body paired with a recovery body for recoverable warnings.
+ * A protected body paired with a recovery body for recoverable warnings.
  *
  * <p>The emitted handler is dynamically scoped across function calls. A
  * recoverable raise transfers to the nearest handler and provides its code
@@ -28,12 +28,12 @@ public final class TryRecover extends Stmt {
         this.recoveryBody = recoveryBody;
     }
 
-    /** Creates a builder for a try/recover statement. */
+    /** Creates a builder for a tryrecover statement. */
     public static Builder builder() {
         return new Builder();
     }
 
-    /** Fluent builder for the protected and recovery bodies. */
+    /** Fluent builder for the protected body, recovery binding, and recovery body. */
     public static final class Builder {
         private Stmt body;
         private Id recoveryCode;
@@ -57,7 +57,7 @@ public final class TryRecover extends Stmt {
             return this;
         }
 
-        /** Creates the try/recover statement from the configured fields. */
+        /** Creates the tryrecover statement from the configured fields. */
         public TryRecover build() {
             return new TryRecover(body, recoveryCode, recoveryBody);
         }

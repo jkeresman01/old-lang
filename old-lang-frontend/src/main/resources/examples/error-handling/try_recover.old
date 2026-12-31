@@ -5,10 +5,6 @@ func parse(int x): int {
 
 func main {
     int total {
-        try { total total + { parse -1 } }
-        recover {
-            unless { it == 1 } { error it }
-            total 0
-        }
+        tryrecover { total total + { parse -1 } } { total 0 }
     }
 }

@@ -6,7 +6,7 @@ import com.keresman.types.Type;
 /**
  * A until loop: the body repeats until the condition becomes true.
   */
-public class Until extends Stmt {
+public class DoUntil extends Stmt {
 
     private Expr condition;
     private Stmt body;

@@ -40,8 +40,8 @@ import java.io.IOException;
  *                | block
  *                | if cond stmt [else stmt]
  *                | unless cond stmt
- *                | while cond stmt
- *                | do stmt while cond ;?
+ *                | dowhile cond stmt
+ *                | do stmt dowhile cond ;?
  *                | for ( [assignment] ; [bool] ; [assignment] ) stmt
  *                | dotimes { [type] [ID] bool } stmt
  *                | foreach { array } stmt
@@ -49,7 +49,7 @@ import java.io.IOException;
  *                | cond { { bool } block }* { { default } block }
  *                | typecase { bool } { { type [ID] } block }*
  *                            { { default } block }
- *                | try block recover block
+ *                | tryrecover block block
  *                | warn bool | error bool
  *                | break
  *                | return [bool] ;?

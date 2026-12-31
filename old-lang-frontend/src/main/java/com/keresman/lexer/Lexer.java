@@ -59,8 +59,8 @@ public class Lexer {
 
         reserve(new Word(Tag.IF, "if"));
         reserve(new Word(Tag.ELSE, "else"));
-        reserve(new Word(Tag.WHILE, "while"));
-        reserve(new Word(Tag.UNTIL, "until"));
+        reserve(new Word(Tag.DOWHILE, "dowhile"));
+        reserve(new Word(Tag.DOUNTIL, "dountil"));
         reserve(new Word(Tag.FOR, "for"));
         reserve(new Word(Tag.DO, "do"));
         reserve(new Word(Tag.BREAK, "break"));
@@ -73,8 +73,7 @@ public class Lexer {
         reserve(new Word(Tag.UNLESS, "unless"));
         reserve(new Word(Tag.FUNC, "func"));
         reserve(new Word(Tag.TYPECASE, "typecase"));
-        reserve(new Word(Tag.TRY, "try"));
-        reserve(new Word(Tag.RECOVER, "recover"));
+        reserve(new Word(Tag.TRYRECOVER, "tryrecover"));
         reserve(new Word(Tag.WARN, "warn"));
         reserve(new Word(Tag.ERROR, "error"));
         reserve(new Word(Tag.RETURN, "return"));

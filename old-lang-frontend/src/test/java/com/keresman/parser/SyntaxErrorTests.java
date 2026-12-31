@@ -64,7 +64,7 @@ class SyntaxErrorTests {
         String given = """
                 {
                     int a { a 10 }
-                    while{ true } {
+                    dowhile{ true } {
                         if{ a == 10 } { break }
                     }
                     if { true } { break }

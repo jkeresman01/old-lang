@@ -24,7 +24,7 @@ class ControlFlowTests {
         String given = """
                 {
                     int x { x 0 }
-                    while {x < 10} { x x + 1 }
+                    dowhile {x < 10} { x x + 1 }
                 }
                 """;
         // When / Then
@@ -43,7 +43,7 @@ class ControlFlowTests {
         String given = """
                 {
                     int a
-                    while { true } {
+                    dowhile { true } {
                         { a  a + 1 }
                         if { a >= 10 } { break }
                     }
