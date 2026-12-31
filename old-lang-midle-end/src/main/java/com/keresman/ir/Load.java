@@ -3,6 +3,13 @@ package com.keresman.ir;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
+/**
+ * Loads one array element into a variable.
+ *
+ * @param dest destination variable
+ * @param array array variable
+ * @param index element index operand
+ */
 public record Load(Var dest, Var array, Operand index) implements Instr {
 
     @Override

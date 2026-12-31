@@ -8,8 +8,15 @@ import com.keresman.cfg.ControlFlowGraph;
  */
 public interface OptimizationPass {
 
+    /**
+     * Applies this pass in place.
+     *
+     * @param controlFlowGraph function to transform
+     * @return {@code true} if the graph changed
+     */
     boolean run(ControlFlowGraph controlFlowGraph);
 
+    /** Returns the pass name used in optimization traces. */
     default String name() {
         return getClass().getSimpleName();
     }

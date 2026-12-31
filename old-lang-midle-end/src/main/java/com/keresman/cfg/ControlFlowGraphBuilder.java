@@ -25,6 +25,13 @@ public final class ControlFlowGraphBuilder {
     private ControlFlowGraphBuilder() {
     }
 
+    /**
+     * Partitions a linear function into basic blocks and builds its edges.
+     *
+     * @param linear function with labels attached to instructions
+     * @return graph whose edges have been rebuilt
+     * @throws IllegalStateException if an instruction targets an unknown label
+     */
     public static ControlFlowGraph build(LinearFunction linear) {
         List<LinearFunction.Line> code = linear.code();
         int n = code.size();

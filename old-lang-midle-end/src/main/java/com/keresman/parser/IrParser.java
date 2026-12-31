@@ -48,20 +48,34 @@ public final class IrParser {
     private final int lineNo;
     private int pos = 0;
 
+    /**
+     * Creates a parser for one source line of TAC.
+     *
+     * @param source original line, retained for diagnostics
+     * @param lineNo one-based line number in the input file
+     */
     public IrParser(String source, int lineNo) {
         this.source = source;
         this.lineNo = lineNo;
         this.tokens = IrLexer.lex(source);
     }
 
+    /** Returns whether the next token is the end-of-line marker. */
     public boolean atEnd() {
         return peek().kind() == TokenKind.NEWLINE;
     }
 
+    /** Returns whether the current line starts a {@code function NAME:} header. */
     public boolean atFunctionHeader() {
         return atWord("function") && peek(1).kind() == TokenKind.IDENT;
     }
 
+    /**
+     * Consumes and returns the function name from a function header.
+     *
+     * @return the declared function name
+     * @throws IrFormatException if the remaining line is not a valid header
+     */
     public String functionHeader() {
         next();
         String name = expect(TokenKind.IDENT).lexeme();
@@ -70,6 +84,11 @@ public final class IrParser {
         return name;
     }
 
+    /**
+     * Consumes and returns all labels at the current position.
+     *
+     * @return labels preceding the next instruction
+     */
     public List<String> labels() {
         List<String> labels = new ArrayList<>();
         while (peek().kind() == TokenKind.IDENT && peek(1).kind() == TokenKind.COLON) {
@@ -79,11 +98,17 @@ public final class IrParser {
         return labels;
     }
 
+    /** Returns whether the current line starts an {@code end NAME} marker. */
     public boolean atEndMarker() {
         return atWord("end") && peek(1).kind() == TokenKind.IDENT;
     }
 
-    /** Parses {@code end NAME}, which must name the function it closes. */
+    /**
+     * Parses {@code end NAME}, which must name the function it closes.
+     *
+     * @param expectedFunction name of the open function
+     * @throws IrFormatException if the marker names another function
+     */
     public void endMarker(String expectedFunction) {
         next();
         Token name = expect(TokenKind.IDENT);
@@ -93,10 +118,22 @@ public final class IrParser {
         expectEnd();
     }
 
+    /**
+     * Attaches a format error to the start of this line.
+     *
+     * @param message diagnostic description
+     * @return the formatted input error
+     */
     public IrFormatException errorAtStart(String message) {
         return error(tokens.get(0), message);
     }
 
+    /**
+     * Parses one instruction and requires it to consume the rest of the line.
+     *
+     * @return the parsed instruction
+     * @throws IrFormatException if the line does not contain a valid instruction
+     */
     public Instr instr() {
         Token first = peek();
         if (first.kind() != TokenKind.IDENT) {

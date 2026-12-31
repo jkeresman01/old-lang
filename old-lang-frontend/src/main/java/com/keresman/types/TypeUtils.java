@@ -2,12 +2,33 @@ package com.keresman.types;
 
 import java.util.Optional;
 
+
+/**
+ * Santa Claus observing this circus:
+ *
+ *          /\
+ *         /  \
+ *        /____\
+ *       ( o  o )
+ *       /| ^ |\
+ *      / |___| \
+ *        /___\
+ *
+ *
+ **/
 public final class TypeUtils {
 
     private TypeUtils() {
         // Suppresses default constructor, ensuring non-instantiability.
     }
 
+    /**
+     * Tests whether a value of one type may be assigned to a target type.
+     *
+     * @param targetType type required by the destination
+     * @param valueType type of the assigned expression
+     * @return {@code true} when the assignment is valid
+     */
     public static boolean isAssignable(Type targetType, Type valueType) {
         if (targetType.equals(valueType)) {
             return true;
@@ -29,13 +50,19 @@ public final class TypeUtils {
      * expressions. Everything except bool counts as numeric.
      *
      * @param type the type to test
-     * @return true if the type is not bool
+     * @return {@code true} for {@code char}, {@code int}, and {@code float}
      */
     public static boolean isNumeric(Type type) {
         return type == Type.CHAR || type == Type.INT || type == Type.FLOAT;
     }
 
 
+    /**
+     * Returns whether the type supports integral operations.
+     *
+     * @param type type to test
+     * @return {@code true} for {@code char} or {@code int}
+     */
     public static boolean isIntegral(Type type) {
         return type == Type.INT || type == Type.CHAR;
     }

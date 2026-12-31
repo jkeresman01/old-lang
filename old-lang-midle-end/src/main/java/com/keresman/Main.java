@@ -24,6 +24,12 @@ import java.nio.file.Path;
  */
 public class Main {
 
+    /**
+     * Reads TAC, optionally optimizes each function, and writes TAC to stdout.
+     *
+     * @param args flags followed by the input file path
+     * @throws IOException if the input file cannot be read
+     */
     public static void main(String[] args) throws IOException {
         boolean optimize = true;
         boolean showBlocks = false;

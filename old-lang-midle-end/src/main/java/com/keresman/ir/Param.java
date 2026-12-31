@@ -3,6 +3,11 @@ package com.keresman.ir;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
+/**
+ * Supplies one argument value to the following call.
+ *
+ * @param value argument operand
+ */
 public record Param(Operand value) implements Instr {
 
     @Override

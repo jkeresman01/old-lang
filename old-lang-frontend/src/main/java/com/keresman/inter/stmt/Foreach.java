@@ -49,10 +49,12 @@ public final class Foreach extends Stmt {
                 .build();
     }
 
+    /** Creates a builder for a foreach loop and its write-through binding. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the source array and implicit {@code it} binding. */
     public static final class Builder {
         private Id arrayId;
         private Array arrayType;
@@ -94,6 +96,7 @@ public final class Foreach extends Stmt {
             return this;
         }
 
+        /** Creates the loop after validating its required fields. */
         public Foreach build() {
             Objects.requireNonNull(arrayId, "arrayId");
             Objects.requireNonNull(arrayType, "arrayType");
@@ -106,10 +109,12 @@ public final class Foreach extends Stmt {
         }
     }
 
+    /** Supplies the statement executed for each array element. */
     public void init(Stmt body) {
         this.body = body;
     }
 
+    /** Returns the alias used for the current element inside the loop body. */
     public ArrayElementId getElement() {
         return element;
     }

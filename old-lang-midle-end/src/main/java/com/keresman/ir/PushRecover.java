@@ -2,6 +2,11 @@ package com.keresman.ir;
 
 import java.util.Set;
 
+/**
+ * Installs a recover handler at the given label.
+ *
+ * @param handler destination label used when a recoverable warning is raised
+ */
 public record PushRecover(String handler) implements Instr {
 
     @Override

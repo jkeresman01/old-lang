@@ -2,6 +2,7 @@ package com.keresman.ir;
 
 import java.util.Set;
 
+/** Removes the most recently installed recover handler. */
 public record PopRecover() implements Instr {
 
     @Override

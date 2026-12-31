@@ -27,10 +27,12 @@ public final class Typecase extends Stmt {
         this.arms = arms;
     }
 
+    /** Creates a builder for a typecase statement. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the inspected value, temporary, and arm chain. */
     public static final class Builder {
         private Expr value;
         private Temp temp;
@@ -54,6 +56,7 @@ public final class Typecase extends Stmt {
             return this;
         }
 
+        /** Creates the typecase from the configured fields. */
         public Typecase build() {
             return new Typecase(value, temp, arms);
         }

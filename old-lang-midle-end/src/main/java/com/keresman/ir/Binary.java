@@ -3,6 +3,14 @@ package com.keresman.ir;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
+/**
+ * Computes a binary arithmetic operation and stores its result.
+ *
+ * @param dest destination variable
+ * @param left left operand
+ * @param op arithmetic operator
+ * @param right right operand
+ */
 public record Binary(Var dest, Operand left, ArithOp op, Operand right) implements Instr {
 
     @Override

@@ -25,6 +25,12 @@ final class InstructionRewriter {
     private InstructionRewriter() {
     }
 
+    /**
+     * Rewrites an instruction using constant folding and safe identities.
+     *
+     * @param instr instruction to rewrite
+     * @return simplified instruction, or the original when no rewrite applies
+     */
     static Instr rewrite(Instr instr) {
         if (instr instanceof Unary u && u.op() == UnOp.NEG && u.src() instanceof IntConst c) {
             return new Copy(u.dest(), new IntConst(TypeUtils.wrap(-c.value())));
@@ -78,6 +84,12 @@ final class InstructionRewriter {
         return b;
     }
 
+    /**
+     * Evaluates a conditional jump when both operands are integral constants.
+     *
+     * @param jump conditional branch to evaluate
+     * @return branch outcome, or empty when either operand is unknown
+     */
     static Optional<Boolean> evaluateCondition(CondJump jump) {
         OptionalLong left = jump.left().asLong();
         OptionalLong right = jump.right().asLong();

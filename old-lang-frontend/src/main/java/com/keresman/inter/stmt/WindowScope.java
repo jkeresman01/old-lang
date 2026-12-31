@@ -29,10 +29,12 @@ public final class WindowScope extends Stmt {
         this.body = body;
     }
 
+    /** Creates a builder for a window scope. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the scoped instance, type, and body. */
     public static final class Builder {
         private Id instance;
         private WindowType type;
@@ -56,6 +58,7 @@ public final class WindowScope extends Stmt {
             return this;
         }
 
+        /** Creates the scope from the configured fields. */
         public WindowScope build() {
             return new WindowScope(instance, type, body);
         }

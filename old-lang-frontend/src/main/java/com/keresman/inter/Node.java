@@ -10,6 +10,18 @@ import com.keresman.diagnostics.TypeException;
  * Provides three services to subclasses: error reporting tagged with the
  * source line the node was created on, generation of unique jump labels,
  * and emission of three-address code to standard output.
+ * 
+ * Santa Claus observing this circus:
+ *
+ *          /\
+ *         /  \
+ *        /____\
+ *       ( o  o )
+ *       /| ^ |\
+ *      / |___| \
+ *        /___\
+ *
+ *
  */
 public class Node {
 
@@ -34,6 +46,7 @@ public class Node {
         this.sourcePosition = sourcePosition;
     }
 
+    /** Returns the source location associated with this node. */
     public SourcePosition getSourcePosition() {
         return sourcePosition;
     }

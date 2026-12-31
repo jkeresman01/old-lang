@@ -3,6 +3,12 @@ package com.keresman.ir;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
+/**
+ * Raises a recoverable warning with a code operand.
+ *
+ * @param kind warning kind
+ * @param code warning code
+ */
 public record Raise(String kind, Operand code) implements Instr {
 
     @Override

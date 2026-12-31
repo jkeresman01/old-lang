@@ -2,6 +2,11 @@ package com.keresman.ir;
 
 import java.util.Set;
 
+/**
+ * Unconditional branch to a label.
+ *
+ * @param target destination label
+ */
 public record Jump(String target) implements Instr {
 
     @Override

@@ -20,6 +20,7 @@ public class Num extends Token {
         this.value = value;
     }
 
+    /** Returns the integer value of this token. */
     public int getValue() {
         return value;
     }

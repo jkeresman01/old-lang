@@ -24,6 +24,12 @@ import java.util.Set;
  */
 public final class CleanupBlocks implements OptimizationPass {
 
+    /**
+     * Removes unreachable, redundant, and mergeable blocks in place.
+     *
+     * @param controlFlowGraph function to clean up
+     * @return {@code true} if blocks or instructions were removed or merged
+     */
     @Override
     public boolean run(ControlFlowGraph controlFlowGraph) {
         boolean changed = false;

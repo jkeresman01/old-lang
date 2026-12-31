@@ -22,10 +22,12 @@ public final class ArrayElementId extends Id {
         this.byteOffset = byteOffset;
     }
 
+    /** Creates a builder for a write-through array-element binding. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the aliased array element and its source location. */
     public static final class Builder {
         private Word name;
         private Type type;
@@ -67,27 +69,33 @@ public final class ArrayElementId extends Id {
             return this;
         }
 
+        /** Creates the alias identifier from the configured fields. */
         public ArrayElementId build() {
             return new ArrayElementId(name, type, relativeAddress, sourcePosition, arrayId, byteOffset);
         }
     }
 
+    /** Returns the token used as this binding's local name. */
     public Word getName() {
         return name;
     }
 
+    /** Returns the backing array identifier. */
     public Id getArrayId() {
         return arrayId;
     }
 
+    /** Returns the byte offset of this element within the backing array. */
     public Expr getByteOffset() {
         return byteOffset;
     }
 
+    /** Creates an array access to the currently bound element. */
     public Access access() {
         return new Access(arrayId, byteOffset, getType(), getSourcePosition());
     }
 
+    /** Recreates this alias at a different source location. */
     public ArrayElementId atPosition(SourcePosition position) {
         return ArrayElementId.builder()
                 .name(name)

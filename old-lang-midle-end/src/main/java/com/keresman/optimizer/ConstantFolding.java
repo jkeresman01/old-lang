@@ -11,6 +11,12 @@ import com.keresman.cfg.ControlFlowGraph;
  */
 public final class ConstantFolding implements OptimizationPass {
 
+    /**
+     * Folds constant expressions and removes self-copies in place.
+     *
+     * @param controlFlowGraph function to transform
+     * @return {@code true} if any instruction changed
+     */
     @Override
     public boolean run(ControlFlowGraph controlFlowGraph) {
         boolean changed = false;

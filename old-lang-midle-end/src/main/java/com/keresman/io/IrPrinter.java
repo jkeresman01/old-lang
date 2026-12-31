@@ -19,6 +19,13 @@ public final class IrPrinter {
     private IrPrinter() {
     }
 
+    /**
+     * Prints a function in TAC form.
+     *
+     * @param controlFlowGrap graph to print; its edges are rebuilt first
+     * @param showBlocks whether to include block identifiers and successor edges
+     * @param out destination stream
+     */
     public static void print(ControlFlowGraph controlFlowGrap, boolean showBlocks, PrintStream out) {
         controlFlowGrap.rebuild();
         out.println("        controlFlowGrap " + controlFlowGrap.name + ":");

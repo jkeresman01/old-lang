@@ -22,6 +22,7 @@ public class Real extends Token {
         this.value = value;
     }
 
+    /** Returns the floating-point value of this token. */
     public float getValue() {
         return value;
     }

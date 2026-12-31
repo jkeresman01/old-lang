@@ -3,6 +3,13 @@ package com.keresman.ir;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
+/**
+ * Stores a value into one array element.
+ *
+ * @param array array variable
+ * @param index element index operand
+ * @param value value to store
+ */
 public record Store(Var array, Operand index, Operand value) implements Instr {
 
     @Override

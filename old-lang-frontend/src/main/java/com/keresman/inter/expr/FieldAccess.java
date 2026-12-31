@@ -29,6 +29,7 @@ public final class FieldAccess extends Op {
         this.field = field;
     }
 
+    /** Returns the resolved metadata for this field. */
     public WindowType.Field getField() {
         return field;
     }

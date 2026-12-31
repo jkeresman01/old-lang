@@ -33,10 +33,12 @@ public class Access extends Op {
         this.indexExpr = indexExpr;
     }
 
+    /** Returns the array identifier being accessed. */
     public Id getArrayId() {
         return arrayId;
     }
 
+    /** Returns the expression that computes the accessed element's offset. */
     public Expr getIndexExpr() {
         return indexExpr;
     }

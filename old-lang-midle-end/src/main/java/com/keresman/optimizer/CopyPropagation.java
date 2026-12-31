@@ -22,6 +22,12 @@ import java.util.Map;
 public final class CopyPropagation implements OptimizationPass {
 
 
+    /**
+     * Rewrites uses from known copies within each basic block.
+     *
+     * @param controlFlowGraph function to transform
+     * @return {@code true} if any instruction changed
+     */
     @Override
     public boolean run(ControlFlowGraph controlFlowGraph) {
         boolean changed = false;

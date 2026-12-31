@@ -2,6 +2,11 @@ package com.keresman.ir;
 
 import java.util.Set;
 
+/**
+ * Copies the active recover code into a local variable.
+ *
+ * @param dest receiving variable
+ */
 public record RecoverCode(Var dest) implements Instr {
 
     @Override

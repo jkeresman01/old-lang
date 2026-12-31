@@ -28,10 +28,12 @@ public final class TryRecover extends Stmt {
         this.recoveryBody = recoveryBody;
     }
 
+    /** Creates a builder for a try/recover statement. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the protected and recovery bodies. */
     public static final class Builder {
         private Stmt body;
         private Id recoveryCode;
@@ -55,6 +57,7 @@ public final class TryRecover extends Stmt {
             return this;
         }
 
+        /** Creates the try/recover statement from the configured fields. */
         public TryRecover build() {
             return new TryRecover(body, recoveryCode, recoveryBody);
         }

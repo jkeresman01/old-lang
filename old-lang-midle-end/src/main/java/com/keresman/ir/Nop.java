@@ -2,6 +2,7 @@ package com.keresman.ir;
 
 import java.util.Set;
 
+/** No-operation instruction, typically removed during cleanup. */
 public record Nop() implements Instr {
 
     @Override

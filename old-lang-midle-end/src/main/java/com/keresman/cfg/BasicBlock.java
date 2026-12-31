@@ -20,14 +20,29 @@ public final class BasicBlock {
     public final List<BasicBlock> successors = new ArrayList<>();
     public final List<BasicBlock> predecessors = new ArrayList<>();
 
+    /**
+     * Creates an empty block.
+     *
+     * @param id block identifier
+     */
     public BasicBlock(int id) {
         this.id = id;
     }
 
+    /** 
+     *
+     * Returns whether the block contains no instructions. 
+     *
+     * */
     public boolean isEmpty() {
         return instrs.isEmpty();
     }
 
+    /**
+     * Returns the final instruction, or {@code null} for an empty block.
+     *
+     * @return final instruction or {@code null}
+     */
     public Instr last() {
         return instrs.isEmpty() ? null : instrs.getLast();
     }

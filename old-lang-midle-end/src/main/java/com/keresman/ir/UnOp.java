@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toMap;
 
+/** Unary operations represented in TAC. */
 public enum UnOp {
     NEG("minus"),
     NOT("!");
@@ -17,6 +18,7 @@ public enum UnOp {
         this.symbol = symbol;
     }
 
+    /** Returns the TAC symbol for this operator. */
     public String symbol() {
         return symbol;
     }
@@ -25,6 +27,12 @@ public enum UnOp {
             Stream.of(values()).collect(
                     toMap(Object::toString, Function.identity()));
 
+    /**
+     * Looks up a unary operator by its TAC symbol.
+     *
+     * @param symbol operator spelling
+     * @return matching operator, or empty when unsupported
+     */
     public static Optional<UnOp> fromSymbol(String symbol) {
         return Optional.ofNullable(stringToEnum.get(symbol));
     }

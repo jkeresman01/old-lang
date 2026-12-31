@@ -33,10 +33,12 @@ public final class FunctionDecl extends Node {
         this.body = body;
     }
 
+    /** Creates a builder for a function declaration. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the function name, parameters, return shape, and body. */
     public static final class Builder {
         private String name;
         private List<String> parameters;
@@ -66,6 +68,7 @@ public final class FunctionDecl extends Node {
             return this;
         }
 
+        /** Creates the declaration using the configured fields. */
         public FunctionDecl build() {
             return new FunctionDecl(name, parameters, returnsValue, body);
         }

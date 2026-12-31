@@ -3,6 +3,11 @@ package com.keresman.ir;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
+/**
+ * Returns from the current function.
+ *
+ * @param value return value, or {@code null} for a valueless return
+ */
 public record Return(Operand value) implements Instr {
 
     @Override

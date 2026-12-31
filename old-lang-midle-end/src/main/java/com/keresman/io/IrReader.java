@@ -23,12 +23,25 @@ import java.util.List;
  */
 public final class IrReader {
 
+    /**
+     * Parsed TAC preamble and functions.
+     *
+     * @param preamble lines before the first function
+     * @param functions parsed function bodies
+     */
     public record Program(List<String> preamble, List<LinearFunction> functions) {
     }
 
     private IrReader() {
     }
 
+    /**
+     * Parses TAC lines into an optional preamble and named functions.
+     *
+     * @param lines input lines, in source order
+     * @return the parsed program
+     * @throws IrFormatException if a function, label, or instruction is malformed
+     */
     public static Program read(List<String> lines) {
         List<String> preamble = new ArrayList<>();
         List<LinearFunction> functions = new ArrayList<>();

@@ -2,6 +2,14 @@ package com.keresman.ir;
 
 import java.util.Set;
 
+/**
+ * Calls a function with arguments previously emitted as {@link Param}
+ * instructions.
+ *
+ * @param dest result variable, or {@code null} for a valueless call
+ * @param function callee name
+ * @param argCount number of arguments
+ */
 public record Call(Var dest, String function, int argCount) implements Instr {
 
     @Override

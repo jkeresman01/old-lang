@@ -11,6 +11,10 @@ import java.util.Properties;
 
 import static com.keresman.utility.ExceptionUtils.callUnchecked;
 
+/**
+ * Loads optimizer settings from {@code conf/app.conf} through the filesystem
+ * JNDI provider.
+ */
 public final class ConfigurationReader {
 
     private static final String COM_SUN_JNDI_FSCONTEXT_REF_FSCONTEXT_FACTORY = "com.sun.jndi.fscontext.RefFSContextFactory";
@@ -24,6 +28,13 @@ public final class ConfigurationReader {
         this.properties = properties;
     }
 
+    /**
+     * Loads the configuration from the default location.
+     *
+     * @return reader for the loaded properties
+     * @throws RuntimeException if the filesystem context or configuration
+     *                          cannot be read
+     */
     public static ConfigurationReader getInstance() {
         return callUnchecked(ConfigurationReader::load, "Failed to load configuration");
     }
@@ -46,6 +57,13 @@ public final class ConfigurationReader {
         }
     }
 
+    /**
+     * Returns the integer value for a key, or zero when it is not configured.
+     *
+     * @param key configuration key to read
+     * @return configured integer value
+     * @throws NumberFormatException if the property is not an integer
+     */
     public int getValue(ConfigurationKey key) {
         String value = properties.getOrDefault(key.name(), "0").toString();
         return Integer.parseInt(value.stripTrailing());

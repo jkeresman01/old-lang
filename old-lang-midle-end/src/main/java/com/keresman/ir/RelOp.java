@@ -10,7 +10,7 @@ import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toMap;
 
-// Clearly a binary op that implements UnaryOPerator, hippies took over the country btw
+/** Relational operators and their logical negations. */
 public enum RelOp implements UnaryOperator<RelOp> {
     LT("<", (first, second) -> first < second) {
         @Override
@@ -57,14 +57,28 @@ public enum RelOp implements UnaryOperator<RelOp> {
         this.operator = operator;
     }
 
+    /** Returns the complementary comparison operator. */
     public RelOp negate() {
         return this.apply(this);
     }
 
+    /**
+     * Evaluates this comparison.
+     *
+     * @param first left value
+     * @param second right value
+     * @return comparison result
+     */
     public boolean evaluate(double first, double second) {
         return operator.test(first, second);
     }
 
+    /**
+     * Returns whether the symbol represents a supported comparison.
+     *
+     * @param symbol candidate operator symbol
+     * @return {@code true} when it is a relational operator
+     */
     public static boolean isRelational(String symbol) {
         return fromSymbol(symbol).isPresent();
     }
@@ -73,16 +87,29 @@ public enum RelOp implements UnaryOperator<RelOp> {
             Stream.of(values()).collect(
                     toMap(Object::toString, Function.identity()));
 
+    /**
+     * Looks up a relation by its textual representation.
+     *
+     * @param symbol comparison symbol
+     * @return matching relation, or empty when unsupported
+     */
     public static Optional<RelOp> fromString(String symbol) {
         return Optional.ofNullable(stringToEnum.get(symbol));
     }
 
+    /**
+     * Looks up a relation by its operator symbol.
+     *
+     * @param symbol comparison symbol
+     * @return matching relation, or empty when unsupported
+     */
     public static Optional<RelOp> fromSymbol(String symbol) {
         return Arrays.stream(values())
                 .filter(op -> op.symbol.equals(symbol))
                 .findFirst();
     }
 
+    /** Returns this relation's source-language symbol. */
     public String getSymbol() {
         return symbol;
     }

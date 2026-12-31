@@ -7,6 +7,13 @@ import java.util.OptionalLong;
  */
 public sealed interface Operand permits Var, IntConst, FloatConst, BoolConst {
 
+    /**
+     * Returns an integral representation when this operand is an integer or
+     * boolean constant.
+     *
+     * @return constant value, with booleans represented as zero or one;
+     *         otherwise an empty result
+     */
     default OptionalLong asLong() {
         if (this instanceof IntConst c) {
             return OptionalLong.of(c.value());

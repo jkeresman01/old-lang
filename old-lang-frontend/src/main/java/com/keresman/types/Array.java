@@ -27,10 +27,12 @@ public class Array extends Type {
         this.size = size;
     }
 
+    /** Returns the type of each array element. */
     public Type getElementType() {
         return elementType;
     }
 
+    /** Returns the number of elements in this array dimension. */
     public int getSize() {
         return size;
     }

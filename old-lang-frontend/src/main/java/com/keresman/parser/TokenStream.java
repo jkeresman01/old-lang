@@ -30,14 +30,17 @@ final class TokenStream {
         move();
     }
 
+    /** Returns the lexer that supplies this stream. */
     public Lexer getLexer() {
         return lexer;
     }
 
+    /** Returns the current lookahead token. */
     public Token getLookahead() {
         return lookahead;
     }
 
+    /** Returns the source position of the current lookahead token. */
     public SourcePosition getLookaheadPosition() {
         return lookaheadPosition;
     }

@@ -16,15 +16,27 @@ public final class ControlFlowGraph {
     public final String name;
     public final List<BasicBlock> basicBlocks;
 
+    /**
+     * Creates a graph from blocks in layout order.
+     *
+     * @param name function name
+     * @param basicBlocks blocks; the first block is the entry
+     */
     public ControlFlowGraph(String name, List<BasicBlock> basicBlocks) {
         this.name = name;
         this.basicBlocks = basicBlocks;
     }
 
+    /** Returns the first block, which is the function entry point. */
     public BasicBlock entry() {
         return basicBlocks.getFirst();
     }
 
+    /**
+     * Builds a lookup from every block label to its owning block.
+     *
+     * @return label-to-block map
+     */
     public Map<String, BasicBlock> labelMap() {
         Map<String, BasicBlock> byLabel = new HashMap<>();
         for (BasicBlock basicBlock : basicBlocks) {

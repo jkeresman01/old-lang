@@ -44,6 +44,7 @@ public class Word extends Token {
         this.lexeme = lexeme;
     }
 
+    /** Returns the exact text carried by this word token. */
     public String getLexeme() {
         return lexeme;
     }

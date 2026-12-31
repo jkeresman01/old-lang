@@ -38,10 +38,12 @@ public final class Dotimes extends Stmt {
         }
     }
 
+    /** Creates a builder for a counted loop. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the iterator, iteration count, and source location. */
     public static final class Builder {
         private Id variable;
         private Expr count;
@@ -65,6 +67,7 @@ public final class Dotimes extends Stmt {
             return this;
         }
 
+        /** Creates the loop; its body is supplied with {@link Dotimes#init(Stmt)}. */
         public Dotimes build() {
             return new Dotimes(variable, count, sourcePosition);
         }

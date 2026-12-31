@@ -40,10 +40,12 @@ public class Assign extends Stmt {
         }
     }
 
+    /** Returns the identifier receiving the assigned value. */
     public Id getTarget() {
         return target;
     }
 
+    /** Returns the expression assigned to the target. */
     public Expr getValue() {
         return value;
     }

@@ -15,6 +15,7 @@ public class Token {
         this.tag = tag;
     }
 
+    /** Returns this token's kind tag. */
     public int getTag() {
         return tag;
     }

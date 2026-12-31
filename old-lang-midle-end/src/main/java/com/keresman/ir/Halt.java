@@ -3,7 +3,12 @@ package com.keresman.ir;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
-/** Halts execution with a fatal error code. */
+/**
+ * Halts execution with a fatal error code.
+ *
+ * @param kind fatal error kind
+ * @param code error code operand
+ */
 public record Halt(String kind, Operand code) implements Instr {
 
     @Override

@@ -3,11 +3,18 @@ package com.keresman.lexer;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Tokenizes one line of the textual TAC format. */
 public final class IrLexer {
 
     private IrLexer() {
     }
 
+    /**
+     * Converts a line into tokens, including a trailing end-of-line token.
+     *
+     * @param line source line
+     * @return tokens with one-based source columns
+     */
     public static List<Token> lex(String line) {
         List<Token> tokens = new ArrayList<>();
         int n = line.length();

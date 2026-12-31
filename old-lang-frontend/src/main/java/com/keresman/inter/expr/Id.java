@@ -31,6 +31,7 @@ public class Id extends Expr {
         this.relativeAddress = relativeAddress;
     }
 
+    /** Returns this identifier's relative storage address. */
     public int getRelativeAddress() {
         return relativeAddress;
     }

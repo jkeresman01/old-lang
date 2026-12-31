@@ -3,6 +3,14 @@ package com.keresman.ir;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
+/**
+ * Branches to a label when a comparison is true.
+ *
+ * @param left left operand
+ * @param op comparison operator
+ * @param right right operand
+ * @param target branch destination
+ */
 public record CondJump(Operand left, RelOp op, Operand right, String target) implements Instr {
 
     @Override

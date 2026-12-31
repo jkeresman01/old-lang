@@ -44,10 +44,12 @@ public class SetElem extends Stmt {
         }
     }
 
+    /** Creates a builder for an array-element assignment. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the target access, assigned value, and source location. */
     public static final class Builder {
         private Access target;
         private Expr value;
@@ -71,6 +73,7 @@ public class SetElem extends Stmt {
             return this;
         }
 
+        /** Creates the assignment and performs its normal type validation. */
         public SetElem build() {
             return new SetElem(target, value, sourcePosition);
         }

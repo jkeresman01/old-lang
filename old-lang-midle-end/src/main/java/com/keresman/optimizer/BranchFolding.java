@@ -14,6 +14,12 @@ import java.util.Optional;
  */
 public final class BranchFolding implements OptimizationPass {
 
+    /**
+     * Replaces constant conditional branches with a jump or fall-through.
+     *
+     * @param controlFlowGraph function to transform
+     * @return {@code true} if any conditional branch was folded
+     */
     @Override
     public boolean run(ControlFlowGraph controlFlowGraph) {
         boolean changed = false;

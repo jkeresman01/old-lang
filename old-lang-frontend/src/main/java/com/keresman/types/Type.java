@@ -30,6 +30,7 @@ public class Type extends Word {
         this.width = width;
     }
 
+    /** Returns the storage width of this type in bytes. */
     public int getWidth() {
         return width;
     }

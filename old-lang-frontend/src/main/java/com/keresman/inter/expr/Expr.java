@@ -29,10 +29,12 @@ public class Expr extends Node {
         this.type = type;
     }
 
+    /** Returns the operator or token represented by this expression. */
     public Token getOp() {
         return op;
     }
 
+    /** Returns the static type of this expression. */
     public Type getType() {
         return type;
     }

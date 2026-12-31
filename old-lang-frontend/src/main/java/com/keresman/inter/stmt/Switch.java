@@ -47,10 +47,12 @@ public final class Switch extends Stmt {
         }
     }
 
+    /** Creates a builder for a switch shell. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the value and source location used by the switch. */
     public static final class Builder {
         private Expr value;
         private SourcePosition sourcePosition;
@@ -68,6 +70,7 @@ public final class Switch extends Stmt {
             return this;
         }
 
+        /** Creates the switch shell; call {@link Switch#init(List, Stmt)} after parsing its arms. */
         public Switch build() {
             return new Switch(value, sourcePosition);
         }

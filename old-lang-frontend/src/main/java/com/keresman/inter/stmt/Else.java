@@ -35,10 +35,12 @@ public class Else extends Stmt {
         }
     }
 
+    /** Creates a builder for a conditional with an else branch. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Fluent builder for the condition and its two branches. */
     public static final class Builder {
         private Expr condition;
         private Stmt thenBranch;
@@ -62,6 +64,7 @@ public class Else extends Stmt {
             return this;
         }
 
+        /** Creates the conditional from the configured fields. */
         public Else build() {
             return new Else(condition, thenBranch, elseBranch);
         }

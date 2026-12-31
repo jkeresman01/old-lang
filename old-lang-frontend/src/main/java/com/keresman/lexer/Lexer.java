@@ -91,6 +91,7 @@ public class Lexer {
         reserve(Type.BOOL);
     }
 
+    /** Returns the source location where the most recently scanned token began. */
     public SourcePosition getLastTokenPosition() {
         return lastTokenPosition;
     }
