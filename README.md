@@ -24,7 +24,7 @@
 
 ### Do statements
 
-**`dowhile`** — [control-flow/while.old](old-lang-frontend/src/main/resources/examples/control-flow/while.old)
+**`dowhile`**
 
 ```bash
 func main {
@@ -34,7 +34,7 @@ func main {
 }
 ```
 
-**`dotimes`** — [control-flow/dotimes.old](old-lang-frontend/src/main/resources/examples/control-flow/dotimes.old)
+**`dotimes`**
 
 ```lisp
 func main {
@@ -100,9 +100,9 @@ func main {
 
 ```
 
-**`dountil`** — [control-flow/dountil.old](old-lang-frontend/src/main/resources/examples/control-flow/dountil.old)
+**`dountil`**
 
-```old
+```lisp
 func main {
      int var {
          dountil { var >= 10 } { var var + 1 }
@@ -110,9 +110,9 @@ func main {
 }
 ```
 
-**`foreach`** — [control-flow/foreach.old](old-lang-frontend/src/main/resources/examples/control-flow/foreach.old)
+**`foreach`**
 
-```old
+```go
 func main {
     int[100] arr {
         foreach { arr } { it it + 1 }
@@ -122,9 +122,9 @@ func main {
 
 ### Error handling
 
-**`tryrecover`** — [error-handling/try_recover.old](old-lang-frontend/src/main/resources/examples/error-handling/try_recover.old)
+**`tryrecover`**
 
-```old
+```go
 func parse(int x): int {
     unless { x >= 0 } { warn 1 }
     return x * 2
@@ -139,18 +139,18 @@ func main {
 
 ### Conditional execution
 
-**`if`** — [control-flow/if.old](old-lang-frontend/src/main/resources/examples/control-flow/if.old)
+**`if`**
 
-```old
+```go
 func main {
       int i { i 2 }
       if { i < 100 || i > 200 && i != 3 } { i 3000 }
 }
 ```
 
-**`if` / `else`** — [control-flow/if_else.old](old-lang-frontend/src/main/resources/examples/control-flow/if_else.old)
+**`if` / `else`**
 
-```old
+```go
 func main {
       int i { i 2 }
       if { i <= 2 } { i 10 }
@@ -158,22 +158,18 @@ func main {
 }
 ```
 
-**`unless`** — [control-flow/unless.old](old-lang-frontend/src/main/resources/examples/control-flow/unless.old)
+**`unless`**
 
-```old
+```lisp
 func main {
     int i { i 100 }
     unless { i == 100 } { i 20 }
 }
 ```
 
-
-
 ### Arrays
 
-These examples are from `old-lang-frontend/src/main/resources/examples/arrays/`.
-
-**Array initialization with `dotimes`** — [arrays/arrays_01.old](old-lang-frontend/src/main/resources/examples/arrays/arrays_01.old)
+**Array initialization with `dotimes`**
 
 ```old
 func main {
@@ -183,9 +179,9 @@ func main {
 }
 ```
 
-**Array element assignments** — [arrays/arrays_02.old](old-lang-frontend/src/main/resources/examples/arrays/arrays_02.old)
+**Array element assignments**
 
-```old
+```go
 func main {
     int[4] a {
         { a[0] 200 }
@@ -196,7 +192,7 @@ func main {
 }
 ```
 
-**Array initialization with `dotimes`** — from [control-flow/dotimes.old](old-lang-frontend/src/main/resources/examples/control-flow/dotimes.old)
+**Array initialization with `dotimes`**
 
 ```lisp
 func main {
@@ -235,9 +231,9 @@ func main {
 Functions use typed parameters and may declare a return type. Call a function by
 its name followed by its arguments.
 
-**Arithmetic functions** — [functions.old](old-lang-frontend/src/main/resources/examples/functions/functions.old)
+**Arithmetic functions**
 
-```old
+```go
 func add(int left, int right): int {
     return left + right
 }
@@ -263,9 +259,9 @@ func main {
 }
 ```
 
-**Function call inside `dotimes`** — [functions_01.old](old-lang-frontend/src/main/resources/examples/functions/functions_01.old)
+**Function call inside `dotimes`**
 
-```old
+```go
 func add(int left, int right): int {
     return left + right
 }
@@ -279,7 +275,7 @@ func main {
 
 **Function call inside `foreach`**
 
-```old
+```go
 func increment(int value): int {
     return value + 1
 }
@@ -289,14 +285,15 @@ func main {
         { numbers[0] 1 }
         { numbers[1] 2 }
         { numbers[2] 3 }
-        foreach { numbers } { it { increment it } }
     }
+    
+    foreach { numbers } { it { increment it } }
 }
 ```
 
-**Argument type mismatch (invalid example)** — [functions_02.old](old-lang-frontend/src/main/resources/examples/functions/functions_02.old)
+**Argument type mismatch (invalid example)**
 
-```old
+```go
 func addSolidNine(int left, int right): int {
     return left + right
 }
