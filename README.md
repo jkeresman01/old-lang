@@ -14,7 +14,6 @@
 ## Table of Contents
 
 - [Language Syntax](#language-syntax)
-- [Functions](#functions)
 - [Frontend](#frontend)
 - [Middleend](#middle-end)
 - [Backend](#backend)
