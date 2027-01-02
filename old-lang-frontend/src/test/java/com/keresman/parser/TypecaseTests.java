@@ -22,7 +22,7 @@ class TypecaseTests {
                     int total
                     typecase { { make } }
                         { { int n } { total total + n } }
-                        { { default } { total 0 } }
+                        { { maybe } { total 0 } }
                 }
                 """);
 

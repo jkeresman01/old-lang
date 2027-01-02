@@ -99,6 +99,27 @@ func main {
 
 ```
 
+**`dooption`**
+
+```go
+func calculateScore(float score): float {
+    float fallFactor { fallFactor 0.8 }
+    return fallFactor * score
+}
+
+func main {
+   float score {
+       int age { age 20 }
+       score { calculateScore 10.0 }
+       dooption { { age >= 10 } { score 32 } }
+                { { age >= 20 } { score 22 } }
+                { { age >= 30 } { score 32 } }
+                { { age >= 40 } { score 42 } }
+                { { maybe } { score 42 } }
+   }
+}
+```
+
 **`dountil`**
 
 ```lisp
@@ -170,7 +191,7 @@ func main {
 
 **Array initialization with `dotimes`**
 
-```old
+```lisp
 func main {
     int[100] a {
         dotimes { int i 100 } { a[i] i + 1 }

@@ -149,7 +149,7 @@ final class StatementParser {
             case Tag.DOUNTIL -> dountil();
             case Tag.FOR -> forStatement();
             case Tag.SWITCH -> switchStatement();
-            case Tag.COND -> condStatement();
+            case Tag.DOOPTION -> dooptionStatement();
             case Tag.TYPECASE -> typecaseStatement();
             case Tag.DO -> doStatement();
             case Tag.DOTIMES -> dotimesStatement();
@@ -477,12 +477,12 @@ final class StatementParser {
             cases.add(new Switch.CaseArm(caseValue, statement));
         }
 
-        in.match(Tag.DEFAULT);
+        in.match(Tag.MAYBE);
         in.match(':');
-        Stmt defaultStatement = statement();
+        Stmt maybeStatement = statement();
         in.match('}');
 
-        target.init(cases, defaultStatement);
+        target.init(cases, maybeStatement);
         return target;
     }
 
@@ -515,31 +515,31 @@ final class StatementParser {
         return value;
     }
 
-    private Stmt condStatement() throws IOException {
-        SourcePosition condPosition = in.getLookaheadPosition();
-        in.match(Tag.COND);
+    private Stmt dooptionStatement() throws IOException {
+        SourcePosition dooptionStatement = in.getLookaheadPosition();
+        in.match(Tag.DOOPTION);
 
         List<Switch.CaseArm> arms = new ArrayList<>();
-        Stmt defaultStatement = null;
+        Stmt maybeStatement = null;
 
         while (in.is('{')) {
             in.match('{');
             in.match('{');
 
-            if (in.is(Tag.DEFAULT)) {
+            if (in.is(Tag.MAYBE)) {
                 in.move();
                 in.match('}');
-                defaultStatement = block();
+                maybeStatement = block();
                 in.match('}');
                 if (in.is('{')) {
-                    throw in.syntaxError("cond default arm must be last");
+                    throw in.syntaxError("dooption maybe arm must be last");
                 }
                 break;
             }
 
             Expr condition = exprs.bool();
             if (!(condition instanceof Rel)) {
-                throw in.syntaxError("cond guards must be relational expressions");
+                throw in.syntaxError("dooption guards must be relational expressions");
             }
             in.match('}');
             Stmt statement = block();
@@ -547,11 +547,11 @@ final class StatementParser {
             arms.add(new Switch.CaseArm(condition, statement));
         }
 
-        if (defaultStatement == null) {
-            throw new SyntaxException(condPosition, "cond requires a default arm");
+        if (maybeStatement == null) {
+            throw new SyntaxException(dooptionStatement, "doption requires a maybe arm");
         }
 
-        Stmt result = defaultStatement;
+        Stmt result = maybeStatement;
         for (int i = arms.size() - 1; i >= 0; i--) {
             Switch.CaseArm arm = arms.get(i);
             result = Else.builder()
@@ -574,25 +574,25 @@ final class StatementParser {
         Expr value = exprs.condition();
         Temp temp = new Temp(value.getType());
         List<Switch.CaseArm> typecaseArms = new ArrayList<>();
-        Stmt defaultStatement = null;
+        Stmt maybeStatement = null;
 
         while (in.is('{')) {
             in.match('{');
             in.match('{');
 
-            if (in.is(Tag.DEFAULT)) {
+            if (in.is(Tag.MAYBE)) {
                 in.move();
                 in.match('}');
                 Environment enclosingSymbols = ctx.symbols;
                 ctx.symbols = new Environment(ctx.symbols);
                 try {
-                    defaultStatement = block();
+                    maybeStatement = block();
                 } finally {
                     ctx.symbols = enclosingSymbols;
                 }
                 in.match('}');
                 if (in.is('{')) {
-                    throw in.syntaxError("typecase default arm must be last");
+                    throw in.syntaxError("typecase maybe arm must be last");
                 }
                 break;
             }
@@ -624,11 +624,11 @@ final class StatementParser {
                     new TypeIs(temp, armType, bindingPosition), armStatement));
         }
 
-        if (defaultStatement == null) {
+        if (maybeStatement == null) {
             throw new SyntaxException(typecasePosition, "typecase requires a default arm");
         }
 
-        Stmt result = defaultStatement;
+        Stmt result = maybeStatement;
         for (int i = typecaseArms.size() - 1; i >= 0; --i) {
             Switch.CaseArm arm = typecaseArms.get(i);
             result = Else.builder()

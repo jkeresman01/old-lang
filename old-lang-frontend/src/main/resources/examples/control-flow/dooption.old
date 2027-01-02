@@ -1,0 +1,16 @@
+func calculateScore(float score): float {
+    float fallFactor { fallFactor 0.8 }
+    return fallFactor * score
+}
+
+func main {
+   float score {
+       int age { age 20 }
+       score { calculateScore 10.0 }
+       dooption { { age >= 10 } { score 32 } }
+                { { age >= 20 } { score 22 } }
+                { { age >= 30 } { score 32 } }
+                { { age >= 40 } { score 42 } }
+                { { maybe } { score 42 } }
+   }
+}
