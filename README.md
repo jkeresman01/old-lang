@@ -133,10 +133,18 @@ func main {
 **`foreach`**
 
 ```go
+func increment(int value): int {
+    return value + 1
+}
+
 func main {
-    int[100] arr {
-        foreach { arr } { it it + 1 }
+    int[3] numbers {
+        { numbers[0] 1 }
+        { numbers[1] 2 }
+        { numbers[2] 3 }
     }
+    
+    foreach { numbers } { it { increment it } }
 }
 ```
 
@@ -224,24 +232,24 @@ func main {
 
 ```lisp
 func main {
-    int [30] array1 {
-        dotimes { i 30 } { array1[i] i + 1 }
+    int [30] array {
+        dotimes { i 30 } { array[i] i + 1 }
     }
 }
 ```
 
 ```lisp
 func main {
-    int [50] array2 {
-        dotimes { 50 } { array2[it] it + 1 }
+    int [50] array {
+        dotimes { 50 } { array[it] it + 1 }
     }
 }
 ```
 
 ```lisp
 func main {
-    float [50] array3 {
-        dotimes { 50 } { array3[it] it + 1 }
+    float [50] array {
+        dotimes { 50 } { array[it] it + 1 }
     }
 }
 ```
@@ -288,26 +296,8 @@ func add(int left, int right): int {
 
 func main {
     int var {
-        dotimes { 100 } { variable { add var it } }
+        dotimes { 100 } { var { add var it } }
     }
-}
-```
-
-**Function call inside `foreach`**
-
-```go
-func increment(int value): int {
-    return value + 1
-}
-
-func main {
-    int[3] numbers {
-        { numbers[0] 1 }
-        { numbers[1] 2 }
-        { numbers[2] 3 }
-    }
-    
-    foreach { numbers } { it { increment it } }
 }
 ```
 
