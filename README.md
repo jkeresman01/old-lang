@@ -308,7 +308,7 @@ func main {
 ### Usage
 ```bash
 mvn clean package
-java -cp old-lang-frontend/target/classes com.keresman.Main < old-lang-frontend/src/main/resources/examples/control-flow/dotimes.old
+java -cp old-lang-frontend/target/classes com.keresman.Main output.jir < old-lang-frontend/src/main/resources/examples/control-flow/dotimes.old
 ```
 
 ```bash
